@@ -9,11 +9,11 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 public class CornerButton extends AbstractButton {
-	private final @Nullable Identifier sprite;
+	private final @Nullable ResourceLocation sprite;
 	private final Runnable action;
 
 	public CornerButton(int x, int y, @Nullable String sprite, Component tooltip, Runnable action) {

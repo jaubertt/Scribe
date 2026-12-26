@@ -52,8 +52,8 @@ public final class ContentsLinks {
 	}
 
 	public static Component link(Component page, int pageCount) {
-		if (page.getContents() instanceof PlainTextContents.LiteralContents(String text) && page.getSiblings().isEmpty() && page.getStyle().isEmpty()) {
-			Component linked = linkText(text, pageCount);
+		if (page.getContents() instanceof PlainTextContents.LiteralContents literal && page.getSiblings().isEmpty() && page.getStyle().isEmpty()) {
+			Component linked = linkText(literal.text(), pageCount);
 			return linked == null ? page : linked;
 		}
 		return page;

@@ -12,7 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
@@ -114,7 +114,7 @@ public final class BookInfoTooltip {
 				.map(holder -> holder.value().description())
 				.orElse(null);
 			if (material == null) {
-				Identifier id = trim.identifier();
+				ResourceLocation id = trim.identifier();
 				material = Component.translatable("trim_material." + id.getNamespace() + "." + id.getPath()).withStyle(ChatFormatting.GRAY);
 			}
 			out.add(CommonComponents.space().append(material));
@@ -133,7 +133,7 @@ public final class BookInfoTooltip {
 		}
 		MutableComponent name = Component.translatable("scribe.metal." + clasp);
 		if (registries != null) {
-			ResourceKey<TrimMaterial> key = ResourceKey.create(Registries.TRIM_MATERIAL, Identifier.withDefaultNamespace(clasp));
+			ResourceKey<TrimMaterial> key = ResourceKey.create(Registries.TRIM_MATERIAL, new ResourceLocation("minecraft", clasp));
 			registries.lookup(Registries.TRIM_MATERIAL).flatMap(lookup -> lookup.get(key))
 				.map(holder -> holder.value().description().getStyle())
 				.ifPresent(name::setStyle);

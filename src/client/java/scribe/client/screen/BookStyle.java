@@ -12,17 +12,17 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public final class BookStyle {
-	public static final Identifier BOOK_TEXTURE = Scribe.id("textures/gui/book.png");
+	public static final ResourceLocation BOOK_TEXTURE = Scribe.id("textures/gui/book.png");
 	public static final int TEXTURE_SIZE = 512;
-	public static final Identifier VANILLA_BOOK = Identifier.withDefaultNamespace("textures/gui/book.png");
-	public static final Identifier SINGLE_PAGE = Scribe.id("textures/gui/single_page.png");
+	public static final ResourceLocation VANILLA_BOOK = new ResourceLocation("minecraft", "textures/gui/book.png");
+	public static final ResourceLocation SINGLE_PAGE = Scribe.id("textures/gui/single_page.png");
 
 	public static final int INK = 0xFF7B593D;
 	public static final int INK_SOFT = 0xFFB49C7A;
@@ -71,7 +71,7 @@ public final class BookStyle {
 	public static final int CORNER_SIZE = 16;
 	public static final int DESIGN_SIZE = 14;
 
-	public record Piece(Identifier id, int x, int y, int width, int height) {
+	public record Piece(ResourceLocation id, int x, int y, int width, int height) {
 	}
 
 	public static @Nullable String corner(ItemStack stack) {
@@ -123,7 +123,7 @@ public final class BookStyle {
 		return spread ? List.of("tl", "bl", "tr", "br") : List.of("tr", "br");
 	}
 
-	private static Piece placed(Identifier id, String corner, int width, int size) {
+	private static Piece placed(ResourceLocation id, String corner, int width, int size) {
 		return new Piece(id, corner.charAt(1) == 'l' ? 0 : width - size, corner.charAt(0) == 't' ? 0 : BookGeometry.HEIGHT - size, size, size);
 	}
 
@@ -155,7 +155,7 @@ public final class BookStyle {
 		return ARGB.color(255, ARGB.red(color) * 3 / 5, ARGB.green(color) * 3 / 5, ARGB.blue(color) * 3 / 5);
 	}
 
-	public static Identifier sprite(String name) {
+	public static ResourceLocation sprite(String name) {
 		return Scribe.id(name);
 	}
 }

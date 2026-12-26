@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,7 +27,7 @@ public final class BookData {
 	private BookData() {
 	}
 
-	public record Found(Identifier book, Map<Identifier, Float> lootTables, OptionalInt generation) {
+	public record Found(ResourceLocation book, Map<ResourceLocation, Float> lootTables, OptionalInt generation) {
 	}
 
 	public static DataResult<ItemStack> readBook(JsonElement json, HolderLookup.Provider registries) {
@@ -76,15 +76,15 @@ public final class BookData {
 			return DataResult.error(() -> "a found book file is a JSON object");
 		}
 		JsonObject file = json.getAsJsonObject();
-		Identifier book = file.has("book") ? Identifier.tryParse(file.get("book").getAsString()) : null;
+		ResourceLocation book = file.has("book") ? ResourceLocation.tryParse(file.get("book").getAsString()) : null;
 		if (book == null) {
 			return DataResult.error(() -> "a found book file names its \"book\"");
 		}
-		Map<Identifier, Float> tables = new LinkedHashMap<>();
+		Map<ResourceLocation, Float> tables = new LinkedHashMap<>();
 		JsonElement lootTables = file.get("loot_tables");
 		if (lootTables != null && lootTables.isJsonObject()) {
 			for (Map.Entry<String, JsonElement> entry : lootTables.getAsJsonObject().entrySet()) {
-				Identifier table = Identifier.tryParse(entry.getKey());
+				ResourceLocation table = ResourceLocation.tryParse(entry.getKey());
 				float chance = entry.getValue().getAsFloat();
 				if (table != null && chance > 0) {
 					tables.put(table, Math.min(1.0F, chance));
@@ -93,7 +93,7 @@ public final class BookData {
 		} else if (lootTables != null && lootTables.isJsonArray()) {
 			float chance = file.has("chance") ? Math.clamp(file.get("chance").getAsFloat(), 0.0F, 1.0F) : 1.0F;
 			for (JsonElement entry : lootTables.getAsJsonArray()) {
-				Identifier table = Identifier.tryParse(entry.getAsString());
+				ResourceLocation table = ResourceLocation.tryParse(entry.getAsString());
 				if (table != null && chance > 0) {
 					tables.put(table, chance);
 				}

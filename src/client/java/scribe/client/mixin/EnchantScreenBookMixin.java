@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.Level;
@@ -35,7 +35,7 @@ public abstract class EnchantScreenBookMixin extends AbstractContainerScreen<Enc
 	}
 
 	@WrapOperation(method = "extractBook", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;book(Lnet/minecraft/client/model/object/book/BookModel;Lnet/minecraft/resources/Identifier;FFFIIII)V"))
-	private void scribe$dyedBook(GuiGraphicsExtractor graphics, BookModel model, Identifier texture, float scale, float open, float flip,
+	private void scribe$dyedBook(GuiGraphicsExtractor graphics, BookModel model, ResourceLocation texture, float scale, float open, float flip,
 		int x0, int y0, int x1, int y1, Operation<Void> original) {
 		float partialTick = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float clock = this.minecraft.level == null ? 0.0F : this.minecraft.level.getGameTime() + partialTick;

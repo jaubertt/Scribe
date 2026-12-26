@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -16,14 +16,14 @@ import scribe.Scribe;
 
 public final class SetBookFunction extends LootItemConditionalFunction {
 	public static final MapCodec<SetBookFunction> CODEC = RecordCodecBuilder.mapCodec(i -> commonFields(i).and(i.group(
-		Identifier.CODEC.fieldOf("book").forGetter(f -> f.book),
+		ResourceLocation.CODEC.fieldOf("book").forGetter(f -> f.book),
 		Codec.intRange(0, WrittenBookContent.MAX_GENERATION).optionalFieldOf("generation").forGetter(f -> f.generation)
 	)).apply(i, SetBookFunction::new));
 
-	private final Identifier book;
+	private final ResourceLocation book;
 	private final Optional<Integer> generation;
 
-	private SetBookFunction(Optional<Holder<LootItemCondition>> condition, Identifier book, Optional<Integer> generation) {
+	private SetBookFunction(Optional<Holder<LootItemCondition>> condition, ResourceLocation book, Optional<Integer> generation) {
 		super(condition);
 		this.book = book;
 		this.generation = generation;

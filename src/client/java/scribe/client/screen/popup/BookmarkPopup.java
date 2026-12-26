@@ -11,14 +11,14 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 public class BookmarkPopup extends Popup {
 	private static final int SWATCH_STEP = 12;
 	private static final int FIELD_Y = 45;
-	static final Identifier TRASH = Scribe.id("popup/trash");
-	static final Identifier TRASH_HIGHLIGHTED = Scribe.id("popup/trash_highlighted");
+	static final ResourceLocation TRASH = Scribe.id("popup/trash");
+	static final ResourceLocation TRASH_HIGHLIGHTED = Scribe.id("popup/trash_highlighted");
 	static final int TRASH_WIDTH = 8;
 	static final int TRASH_HEIGHT = 7;
 

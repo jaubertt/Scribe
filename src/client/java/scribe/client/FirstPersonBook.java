@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
@@ -103,7 +103,7 @@ public final class FirstPersonBook {
 			lower(state, hand);
 		}
 		AvatarRenderer<?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(avatar);
-		Identifier skin = avatar.skin.body().texturePath();
+		ResourceLocation skin = avatar.skin.body().texturePath();
 		draw(poseStack, collector, avatar, book, hand, state, partialTicks, BUILT, model, sprites, renderer.getModel(), (pose, right) -> {
 			if (right) {
 				renderer.renderRightHand(pose, collector, avatar.lightCoords, skin, avatar.showRightSleeve);

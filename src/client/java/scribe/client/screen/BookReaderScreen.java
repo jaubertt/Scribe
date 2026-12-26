@@ -536,13 +536,13 @@ public class BookReaderScreen extends PagedBookScreen {
 			return false;
 		}
 		LocalPlayer player = Objects.requireNonNull(this.minecraft.player, "Player not available");
-		switch (event) {
-			case ClickEvent.ChangePage(int target) -> this.jumpTo(target - 1);
-			case ClickEvent.RunCommand(String command) -> {
-				this.closeContainerOnServer();
-				clickCommandAction(player, command, null);
-			}
-			default -> defaultHandleGameClickEvent(event, this.minecraft, this);
+		if (event instanceof ClickEvent.ChangePage change) {
+			return this.jumpTo(change.target() - 1);
+		} else if (event instanceof ClickEvent.RunCommand run) {
+			this.closeContainerOnServer();
+			clickCommandAction(player, run.command(), null);
+		} else {
+			defaultHandleGameClickEvent(event, this.minecraft, this);
 		}
 		return true;
 	}

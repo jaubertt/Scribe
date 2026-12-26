@@ -1,116 +1,102 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
-version = "${project.mod_version}+${project.minecraft_version}"
-group = project.maven_group
+version = mod_version
+group = mod_group_id
 
 base {
-	archivesName = project.archives_base_name
+    archivesName = mod_id
 }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+    }
+}
+
+sourceSets.main.java.srcDir 'src/client/java'
+sourceSets.main.resources.srcDir 'src/client/resources'
 
 repositories {
-}
-
-loom {
-	splitEnvironmentSourceSets()
-
-	mods {
-		"scribe" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-
-	runs {
-		client {
-			programArguments.addAll("--username", "Jaubert_")
-		}
-		secondClient {
-			client()
-			configName = "Minecraft Client 2"
-			runDirectory.set(file("run2"))
-			programArguments.addAll("--username", "Player2")
-		}
-	}
+    mavenCentral()
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-	clientCompileOnly files("libs/modmenu-api-stub.jar")
+    implementation 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    implementation fg.deobf('io.github.llamalad7:mixinextras-forge:0.4.1')
+    implementation 'io.github.llamalad7:mixinextras-common:0.4.1'
+    jarJar('io.github.llamalad7:mixinextras-forge:0.4.1')
+
+    implementation 'org.jspecify:jspecify:1.0.0'
 }
 
-processResources {
-	def version = project.version
-	inputs.property "version", version
+mixin {
+    add sourceSets.main, 'scribe.refmap.json'
+    config 'scribe.mixins.json'
+    config 'scribe.client.mixins.json'
+}
 
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+    finalizedBy 'reobfJar'
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-	it.options.encoding = 'UTF-8'
-}
-
-java {
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
-
-jar {
-	def projectName = project.base.archivesName.get()
-	inputs.property "projectName", projectName
-
-	from("LICENSE") {
-		rename { "${it}_${projectName}" }
-	}
-}
-
-def isICloudCopyName = { String name -> name ==~ /.+ \d+(\.[^.]+)?/ }
-def isICloudCopy = { element -> element.relativePath.segments.any { isICloudCopyName(it) } }
-def removeICloudCopies = { File root ->
-	if (!root.isDirectory()) {
-		return
-	}
-	def copies = []
-	root.eachFileRecurse { file -> if (isICloudCopyName(file.name)) copies << file }
-	copies.each { file -> file.isDirectory() ? file.deleteDir() : file.delete() }
-}
-
-sourceSets.configureEach {
-	java.exclude(isICloudCopy)
-	resources.exclude(isICloudCopy)
-}
-
-tasks.withType(AbstractCopyTask).configureEach {
-	exclude(isICloudCopy)
-}
-
-tasks.withType(ProcessResources).configureEach { task ->
-	doLast { removeICloudCopies(task.destinationDir) }
-}
-
-tasks.withType(JavaCompile).configureEach { task ->
-	doLast { removeICloudCopies(task.destinationDirectory.get().asFile) }
-}
-
-tasks.withType(AbstractArchiveTask).configureEach {
-	exclude 'com/terraformersmc/**'
-}
-
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_base_name
-			from components.java
-		}
-	}
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '5000']
 }

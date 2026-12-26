@@ -2,7 +2,7 @@ package scribe.client.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
 import scribe.binding.Bookbinding;
@@ -58,19 +58,19 @@ public final class Metalwork {
 		return "ornate".equals(design) || plaque(design);
 	}
 
-	static Identifier sprite(String design, String metal) {
+	static ResourceLocation sprite(String design, String metal) {
 		return Scribe.id("gui/cover/metalwork/" + (plaque(design) ? "ornate" : design) + "_" + metal);
 	}
 
-	static Identifier strapEndSprite(String metal) {
+	static ResourceLocation strapEndSprite(String metal) {
 		return Scribe.id("gui/cover/metalwork/strap_end_" + metal);
 	}
 
-	public static Identifier miniSprite(String design, String metal) {
+	public static ResourceLocation miniSprite(String design, String metal) {
 		return Scribe.id("gui/cover/metalwork/mini_" + design + "_" + metal);
 	}
 
-	static Identifier plaqueSprite(String metal) {
+	static ResourceLocation plaqueSprite(String metal) {
 		return Scribe.id("cover/plaque/" + metal);
 	}
 

@@ -10,13 +10,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 public final class ColorSetup {
 	public static final String SHELF_VARIANTS_MOD = "lolmcbv";
-	public static final Identifier BOOKS_PACK = Scribe.id("books");
+	public static final ResourceLocation BOOKS_PACK = Scribe.id("books");
 
 	private ColorSetup() {
 	}

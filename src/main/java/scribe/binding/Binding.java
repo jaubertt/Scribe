@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +74,7 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 		ResourceKey<TrimMaterial> trim = null;
 		String material = data.getString(TRIM);
 		if (material != null && !material.isEmpty()) {
-			Identifier id = Identifier.tryParse(material);
+			ResourceLocation id = ResourceLocation.tryParse(material);
 			if (id != null) {
 				trim = ResourceKey.create(Registries.TRIM_MATERIAL, id);
 			}

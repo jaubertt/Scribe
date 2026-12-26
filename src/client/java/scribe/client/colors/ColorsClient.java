@@ -31,7 +31,7 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class ColorsClient {
 	public static final SpriteId BOOK_SPRITE = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Scribe.id("entity/enchanting_table_book"));
-	public static final Identifier BOOK_TEXTURE = Scribe.id("textures/entity/enchanting_table_book.png");
+	public static final ResourceLocation BOOK_TEXTURE = Scribe.id("textures/entity/enchanting_table_book.png");
 	public static final SpriteId CORNERS_SPRITE = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Scribe.id("entity/enchanting_table_book_corners"));
 	public static final SpriteId CORNER_PAGES_SPRITE = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Scribe.id("entity/enchanting_table_book_corner_pages"));
 	public static final int UNDYED_CORNERS = 0xFFB77831;
@@ -64,8 +64,8 @@ public final class ColorsClient {
 	public static final int GLINT_ORDER = 6;
 	public static final BookModel.State CLOSED_BOOK = BookModel.State.forAnimation(0.0F, 0.0F, 0.0F, 0.0F);
 	public static final float CLOSED_PAGES_INSET = 0.25F;
-	public static final Identifier GUI_BOOK = Scribe.id("textures/gui/tinted/book.png");
-	public static final Identifier GUI_BOOK_OVERLAY = Scribe.id("textures/gui/tinted/book_overlay.png");
+	public static final ResourceLocation GUI_BOOK = Scribe.id("textures/gui/tinted/book.png");
+	public static final ResourceLocation GUI_BOOK_OVERLAY = Scribe.id("textures/gui/tinted/book_overlay.png");
 
 	private static final String[] MCBV_SHELVES = {
 		"spruce", "birch", "jungle", "acacia", "dark_oak", "pale_oak", "mangrove", "cherry", "bamboo", "crimson", "warped"
@@ -86,7 +86,7 @@ public final class ColorsClient {
 		List<Block> mcbvShelves = new ArrayList<>();
 		if (FabricLoader.getInstance().isModLoaded("lolmcbv")) {
 			for (String wood : MCBV_SHELVES) {
-				BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("lolmcbv", wood + "_chiseled_bookshelf")).ifPresent(block -> {
+				BuiltInRegistries.BLOCK.getOptional(new ResourceLocation("lolmcbv", wood + "_chiseled_bookshelf")).ifPresent(block -> {
 					BlockColorRegistry.register(ShelfTint.SLOTS, new Block[] {block});
 					mcbvShelves.add(block);
 				});

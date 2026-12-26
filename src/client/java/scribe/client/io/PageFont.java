@@ -17,16 +17,16 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 public final class PageFont {
 	public interface Files {
-		@Nullable InputStream open(Identifier id) throws IOException;
+		@Nullable InputStream open(ResourceLocation id) throws IOException;
 	}
 
 	public interface Images {
-		@Nullable Image read(Identifier id) throws IOException;
+		@Nullable Image read(ResourceLocation id) throws IOException;
 	}
 
 	public record Image(int width, int height, int[] argb) {
@@ -61,19 +61,19 @@ public final class PageFont {
 
 	public static PageFont load(Files files, Images images, Set<Integer> needed) throws IOException {
 		PageFont font = new PageFont();
-		JsonObject space = json(files, Identifier.withDefaultNamespace("font/include/space.json"));
+		JsonObject space = json(files, new ResourceLocation("minecraft", "font/include/space.json"));
 		if (space != null) {
 			for (JsonElement p : space.getAsJsonArray("providers")) {
 				font.readSpace(p.getAsJsonObject());
 			}
 		}
-		JsonObject bitmap = json(files, Identifier.withDefaultNamespace("font/include/default.json"));
+		JsonObject bitmap = json(files, new ResourceLocation("minecraft", "font/include/default.json"));
 		if (bitmap != null) {
 			for (JsonElement p : bitmap.getAsJsonArray("providers")) {
 				font.readBitmap(p.getAsJsonObject(), images);
 			}
 		}
-		JsonObject unifont = json(files, Identifier.withDefaultNamespace("font/include/unifont.json"));
+		JsonObject unifont = json(files, new ResourceLocation("minecraft", "font/include/unifont.json"));
 		if (unifont != null) {
 			List<Integer> wanted = new ArrayList<>();
 			for (int cp : needed) {
@@ -96,7 +96,7 @@ public final class PageFont {
 		return font;
 	}
 
-	private static @Nullable JsonObject json(Files files, Identifier id) throws IOException {
+	private static @Nullable JsonObject json(Files files, ResourceLocation id) throws IOException {
 		try (InputStream in = files.open(id)) {
 			if (in == null) {
 				return null;
@@ -119,7 +119,7 @@ public final class PageFont {
 		if (!"bitmap".equals(p.get("type").getAsString()) || filteredOut(p)) {
 			return;
 		}
-		Identifier file = Identifier.parse(p.get("file").getAsString());
+		ResourceLocation file = new ResourceLocation(p.get("file").getAsString());
 		Image image = images.read(file.withPrefix("textures/"));
 		if (image == null) {
 			return;
@@ -176,7 +176,7 @@ public final class PageFont {
 					o.get("right").getAsInt()});
 			}
 		}
-		Identifier zip = Identifier.parse(p.get("hex_file").getAsString());
+		ResourceLocation zip = new ResourceLocation(p.get("hex_file").getAsString());
 		try (InputStream in = files.open(zip)) {
 			if (in == null) {
 				return;

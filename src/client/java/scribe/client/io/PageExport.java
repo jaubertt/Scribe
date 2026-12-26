@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FormattedCharSequence;
@@ -113,12 +113,12 @@ public final class PageExport {
 		}, Util.backgroundExecutor());
 	}
 
-	private static @Nullable InputStream open(ResourceManager resources, Identifier id) throws IOException {
+	private static @Nullable InputStream open(ResourceManager resources, ResourceLocation id) throws IOException {
 		Optional<Resource> resource = resources.getResource(id);
 		return resource.isPresent() ? resource.get().open() : null;
 	}
 
-	private static PageFont.@Nullable Image image(ResourceManager resources, Identifier id) throws IOException {
+	private static PageFont.@Nullable Image image(ResourceManager resources, ResourceLocation id) throws IOException {
 		try (InputStream in = open(resources, id)) {
 			if (in == null) {
 				Scribe.LOGGER.warn("Page pictures: {} not found", id);

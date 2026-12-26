@@ -40,7 +40,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Util;
@@ -56,7 +56,7 @@ public final class EnchantedPages {
 	private static final Style SOFT = Style.EMPTY.withColor(BookStyle.INK_SOFT & 0xFFFFFF);
 	private static final Style NONE = SOFT.withItalic(true);
 	private static final Style INK = Style.EMPTY.withColor(BookStyle.INK & 0xFFFFFF);
-	public static final FontDescription GALACTIC_FONT = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
+	public static final FontDescription GALACTIC_FONT = new FontDescription.Resource(new ResourceLocation("minecraft", "alt"));
 	private static final Style GALACTIC_TITLE = TITLE.withFont(GALACTIC_FONT);
 	private static final Style CURSE_GALACTIC_TITLE = CURSE.withBold(true).withFont(GALACTIC_FONT);
 	public static final String APPLIES_KEY = "scribe.enchanted.applies.";
@@ -82,7 +82,7 @@ public final class EnchantedPages {
 
 	@FunctionalInterface
 	public interface Tags {
-		@Nullable Collection<Identifier> items(TagKey<Item> tag);
+		@Nullable Collection<ResourceLocation> items(TagKey<Item> tag);
 
 		Tags GAME = tag -> BuiltInRegistries.ITEM.get(tag).map(EnchantedPages::ids).orElse(null);
 	}
@@ -271,14 +271,14 @@ public final class EnchantedPages {
 		if (items.isEmpty()) {
 			return "";
 		}
-		Map<Identifier, Holder<Item>> left = new LinkedHashMap<>();
+		Map<ResourceLocation, Holder<Item>> left = new LinkedHashMap<>();
 		for (Holder<Item> item : items) {
 			left.putIfAbsent(id(item), item);
 		}
-		Set<Identifier> all = Set.copyOf(left.keySet());
+		Set<ResourceLocation> all = Set.copyOf(left.keySet());
 		for (HolderSet<Item> tag : own) {
 			Optional<TagKey<Item>> key = tag.unwrapKey();
-			List<Identifier> whole = key.isPresent() ? ids(tag) : null;
+			List<ResourceLocation> whole = key.isPresent() ? ids(tag) : null;
 			if (whole != null && all.equals(Set.copyOf(whole))) {
 				String words = tagWords(key.get());
 				if (words != null) {
@@ -288,7 +288,7 @@ public final class EnchantedPages {
 		}
 		List<String> parts = new ArrayList<>();
 		for (String kind : KINDS) {
-			Collection<Identifier> group = kindItems(kind, tags);
+			Collection<ResourceLocation> group = kindItems(kind, tags);
 			String words = kindWords(kind);
 			if (words != null && group != null && !group.isEmpty() && all.containsAll(group) && !Collections.disjoint(left.keySet(), group)) {
 				parts.add(parts.isEmpty() ? words : lowerFirst(words));
@@ -296,7 +296,7 @@ public final class EnchantedPages {
 			}
 		}
 		List<String> names = new ArrayList<>();
-		for (Map.Entry<Identifier, Holder<Item>> item : left.entrySet()) {
+		for (Map.Entry<ResourceLocation, Holder<Item>> item : left.entrySet()) {
 			String name = itemName(item.getKey(), item.getValue());
 			if (!names.contains(name)) {
 				names.add(name);
@@ -311,12 +311,12 @@ public final class EnchantedPages {
 		return join(words);
 	}
 
-	public static @Nullable Collection<Identifier> kindItems(String kind, Tags tags) {
-		return kind.startsWith("#") ? tags.items(TagKey.create(Registries.ITEM, Identifier.parse(kind.substring(1)))) : List.of(Identifier.parse(kind));
+	public static @Nullable Collection<ResourceLocation> kindItems(String kind, Tags tags) {
+		return kind.startsWith("#") ? tags.items(TagKey.create(Registries.ITEM, new ResourceLocation(kind.substring(1)))) : List.of(new ResourceLocation(kind));
 	}
 
 	public static @Nullable String kindWords(String kind) {
-		Identifier id = Identifier.parse(kind.startsWith("#") ? kind.substring(1) : kind);
+		ResourceLocation id = new ResourceLocation(kind.startsWith("#") ? kind.substring(1) : kind);
 		String key = (kind.startsWith("#") ? APPLIES_KEY : ITEM_KEY) + id.getNamespace() + "." + id.getPath().replace('/', '.');
 		return Language.getInstance().has(key) ? Component.translatable(key).getString() : null;
 	}
@@ -326,7 +326,7 @@ public final class EnchantedPages {
 		return new StringBuilder().appendCodePoint(Character.toLowerCase(first)).append(words, Character.charCount(first), words.length()).toString();
 	}
 
-	private static String itemName(Identifier id, Holder<Item> item) {
+	private static String itemName(ResourceLocation id, Holder<Item> item) {
 		try {
 			return new ItemStack(item).getHoverName().getString();
 		} catch (RuntimeException noComponents) {
@@ -334,7 +334,7 @@ public final class EnchantedPages {
 		}
 	}
 
-	private static Identifier id(Holder<Item> item) {
+	private static ResourceLocation id(Holder<Item> item) {
 		return BuiltInRegistries.ITEM.getKey(item.value());
 	}
 
@@ -346,13 +346,13 @@ public final class EnchantedPages {
 		}
 	}
 
-	public static @Nullable List<Identifier> ids(HolderSet<Item> items) {
+	public static @Nullable List<ResourceLocation> ids(HolderSet<Item> items) {
 		List<Holder<Item>> contents = contents(items);
 		return contents == null ? null : contents.stream().map(EnchantedPages::id).toList();
 	}
 
 	static @Nullable String tagWords(TagKey<Item> tag) {
-		Identifier id = tag.location();
+		ResourceLocation id = tag.location();
 		String path = id.getNamespace() + "." + id.getPath().replace('/', '.');
 		Language language = Language.getInstance();
 		for (String key : new String[] {APPLIES_KEY + path, "tag.item." + path}) {

@@ -21,18 +21,18 @@ import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
 public final class WrittenBookGlint {
-	public static final Identifier TEXTURE = Scribe.id("textures/misc/written_book_glint.png");
+	public static final ResourceLocation TEXTURE = Scribe.id("textures/misc/written_book_glint.png");
 
 	private WrittenBookGlint() {
 	}
 
-	private static RenderType glint(String name, RenderPipeline pipeline, @Nullable OitPipelineSet oit, Identifier atlas) {
+	private static RenderType glint(String name, RenderPipeline pipeline, @Nullable OitPipelineSet oit, ResourceLocation atlas) {
 		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline);
 		if (oit != null) {
 			setup.setOitPipelines(oit);
@@ -50,9 +50,9 @@ public final class WrittenBookGlint {
 		return RenderTypeInvoker.scribe$create("scribe_written_book_" + name, setup.createRenderSetup());
 	}
 
-	public static boolean isWrittenBook(Identifier sprite) {
+	public static boolean isWrittenBook(ResourceLocation sprite) {
 		String path = sprite.getPath();
-		if (sprite.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
+		if (sprite.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
 			return path.equals("item/written_book");
 		}
 		return sprite.getNamespace().equals(Scribe.MOD_ID)
@@ -88,7 +88,7 @@ public final class WrittenBookGlint {
 		static final Map<RenderType, RenderType> GLINTS = new IdentityHashMap<>();
 
 		static {
-			for (Identifier atlas : new Identifier[] {TextureAtlas.LOCATION_ITEMS, TextureAtlas.LOCATION_BLOCKS}) {
+			for (ResourceLocation atlas : new ResourceLocation[] {TextureAtlas.LOCATION_ITEMS, TextureAtlas.LOCATION_BLOCKS}) {
 				boolean items = atlas.equals(TextureAtlas.LOCATION_ITEMS);
 				GLINTS.put(items ? Sheets.cutoutItemGlintSheet() : Sheets.cutoutBlockItemGlintSheet(),
 					glint("item_cutout_glint", RenderPipelines.ITEM_CUTOUT_GLINT, null, atlas));

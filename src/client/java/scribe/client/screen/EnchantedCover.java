@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -38,7 +38,7 @@ public final class EnchantedCover {
 	static final int TITLE_LINES = 5;
 	static final int PLAQUE_LEVEL = 5;
 	static final int TITLE_LINES_ON_PLAQUE = 4;
-	static final Identifier PLAQUE = Scribe.id("cover/enchanted/plaque");
+	static final ResourceLocation PLAQUE = Scribe.id("cover/enchanted/plaque");
 	static final int PLAQUE_FRAME = 5;
 	static final int PLAQUE_PAD_X = 6;
 	static final int PLAQUE_PAD_Y = 3;
@@ -247,7 +247,7 @@ public final class EnchantedCover {
 		return LEVEL_DESIGNS.get(Math.clamp(level - ColorsClient.FIRST_CLASP, 0, LEVEL_DESIGNS.size() - 1));
 	}
 
-	Identifier strap() {
+	ResourceLocation strap() {
 		return this.clasp != null ? CoverView.STRAP : CoverView.STRAP_KEEPER;
 	}
 

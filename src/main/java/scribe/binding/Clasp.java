@@ -1,6 +1,6 @@
 package scribe.binding;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
@@ -32,8 +32,8 @@ public final class Clasp {
 		if (LEATHER.equals(clasp)) {
 			return LEATHER;
 		}
-		Identifier id = Identifier.tryParse(clasp);
-		return id != null && Identifier.DEFAULT_NAMESPACE.equals(id.getNamespace()) && Bookbinding.MATERIALS.contains(id.getPath()) ? id.getPath() : null;
+		ResourceLocation id = ResourceLocation.tryParse(clasp);
+		return id != null && ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace()) && Bookbinding.MATERIALS.contains(id.getPath()) ? id.getPath() : null;
 	}
 
 	public static boolean isLeather(@Nullable String clasp) {

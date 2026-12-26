@@ -67,7 +67,7 @@ public final class BookScreens {
 		}
 	}
 
-	public static final net.minecraft.resources.Identifier FIRST = Scribe.id("before_other_mods");
+	public static final net.minecraft.resources.ResourceLocation FIRST = Scribe.id("before_other_mods");
 
 	public static InteractionResult useItem(Player player, Level level, InteractionHand hand) {
 		if (!level.isClientSide() || !(player instanceof LocalPlayer)) {

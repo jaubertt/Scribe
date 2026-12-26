@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
@@ -28,7 +28,7 @@ public final class InkPots {
 	public static final String MARK = "scribe:ink_pot";
 	public static final int MAX_STACK = 16;
 	public static final String NAME_KEY = "scribe.ink.";
-	public static final ResourceKey<CreativeModeTab> INGREDIENTS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("ingredients"));
+	public static final ResourceKey<CreativeModeTab> INGREDIENTS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("minecraft", "ingredients"));
 	private static final CompoundTag MARK_TAG = markTag();
 
 	private InkPots() {

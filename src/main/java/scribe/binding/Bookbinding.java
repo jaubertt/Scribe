@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -25,8 +25,8 @@ public final class Bookbinding {
 	}
 
 	public static boolean isSupported(ResourceKey<TrimMaterial> material) {
-		Identifier id = material.identifier();
-		return Identifier.DEFAULT_NAMESPACE.equals(id.getNamespace()) && MATERIALS.contains(id.getPath());
+		ResourceLocation id = material.identifier();
+		return ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace()) && MATERIALS.contains(id.getPath());
 	}
 
 	public static @Nullable String materialName(Binding binding) {

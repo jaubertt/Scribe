@@ -6,7 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
@@ -40,7 +40,7 @@ public final class DesignPanel {
 	public static final int HINT_LINE = 10;
 	public static final int HINT_LINES = 3;
 	public static final int HINT_WIDTH = WIDTH - 2 * PAD - HINT_TEXT_X;
-	public static final Identifier SMITHING_TABLE = Identifier.withDefaultNamespace("textures/block/smithing_table_front.png");
+	public static final ResourceLocation SMITHING_TABLE = new ResourceLocation("minecraft", "textures/block/smithing_table_front.png");
 	public static final String BLANK = "tool/blank";
 	public static final int TICK_X = 79;
 	public static final int TICK_LABEL_X = TICK_X + BUTTON_WIDTH + LABEL_GAP;
@@ -257,11 +257,11 @@ public final class DesignPanel {
 		return c + (int) Math.round((255 - c) * CARVED_EDGE_ALPHA / 255.0);
 	}
 
-	public static Identifier cornerSprite(String design, String material) {
+	public static ResourceLocation cornerSprite(String design, String material) {
 		return Scribe.id("gui/corner/" + design + "_open_tl_" + material);
 	}
 
-	public static Identifier colorSprite(int color, Face face) {
+	public static ResourceLocation colorSprite(int color, Face face) {
 		return Scribe.id("tool/color_" + COLOR_CODES.charAt(color) + suffix(face));
 	}
 

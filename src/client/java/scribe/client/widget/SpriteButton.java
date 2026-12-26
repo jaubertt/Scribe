@@ -11,13 +11,13 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 public class SpriteButton extends AbstractButton {
-	private final Identifier normal;
-	private final Identifier highlighted;
-	private final Identifier disabled;
+	private final ResourceLocation normal;
+	private final ResourceLocation highlighted;
+	private final ResourceLocation disabled;
 	private Consumer<InputWithModifiers> action;
 	private boolean selected;
 	private int tint = -1;
@@ -68,7 +68,7 @@ public class SpriteButton extends AbstractButton {
 
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		Identifier sprite = !this.active ? this.disabled : this.isHoveredOrFocused() || this.selected ? this.highlighted : this.normal;
+		ResourceLocation sprite = !this.active ? this.disabled : this.isHoveredOrFocused() || this.selected ? this.highlighted : this.normal;
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.tint);
 	}
 

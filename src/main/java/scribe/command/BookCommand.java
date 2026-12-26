@@ -32,7 +32,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
@@ -83,11 +83,11 @@ public final class BookCommand {
 				.then(Commands.literal("list").executes(c -> list(c.getSource())))));
 	}
 
-	private static List<Identifier> lootTables(MinecraftServer server) {
+	private static List<ResourceLocation> lootTables(MinecraftServer server) {
 		return server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(key -> key.identifier()).sorted().toList();
 	}
 
-	private static int save(CommandSourceStack source, Identifier id) throws CommandSyntaxException {
+	private static int save(CommandSourceStack source, ResourceLocation id) throws CommandSyntaxException {
 		ServerPlayer player = source.getPlayerOrException();
 		ItemStack book = player.getMainHandItem();
 		if (!book.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
@@ -107,10 +107,10 @@ public final class BookCommand {
 		return 1;
 	}
 
-	private static int found(CommandSourceStack source, Identifier id, Identifier table, float chance) throws CommandSyntaxException {
+	private static int found(CommandSourceStack source, ResourceLocation id, ResourceLocation table, float chance) throws CommandSyntaxException {
 		try {
 			Path file = file(source.getServer(), id, BookData.FOUND);
-			Map<Identifier, Float> tables = new LinkedHashMap<>();
+			Map<ResourceLocation, Float> tables = new LinkedHashMap<>();
 			OptionalInt generation = OptionalInt.empty();
 			if (Files.isRegularFile(file)) {
 				JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
@@ -145,7 +145,7 @@ public final class BookCommand {
 		return 1;
 	}
 
-	private static int give(CommandSourceStack source, Identifier id, Collection<ServerPlayer> players) throws CommandSyntaxException {
+	private static int give(CommandSourceStack source, ResourceLocation id, Collection<ServerPlayer> players) throws CommandSyntaxException {
 		ItemStack book = ScribeBooks.book(id);
 		if (book == null) {
 			throw UNKNOWN.create(id);
@@ -169,17 +169,17 @@ public final class BookCommand {
 				"No data pack has a book yet. Save the written book in your hand with /scribe book save <name>."), false);
 			return 0;
 		}
-		Map<Identifier, List<Identifier>> foundIn = ScribeBooks.foundIn();
+		Map<ResourceLocation, List<ResourceLocation>> foundIn = ScribeBooks.foundIn();
 		source.sendSuccess(() -> Component.translatableWithFallback("scribe.command.book.list", "Books from data packs (%s):", ids.size())
 			.withStyle(ChatFormatting.GOLD), false);
-		for (Identifier id : ids) {
+		for (ResourceLocation id : ids) {
 			String command = "/scribe book give " + id;
 			MutableComponent line = Component.literal(" - " + id).withStyle(style -> style.withClickEvent(new ClickEvent.SuggestCommand(command))
 				.withColor(ChatFormatting.AQUA));
-			List<Identifier> tables = foundIn.getOrDefault(id, List.of());
+			List<ResourceLocation> tables = foundIn.getOrDefault(id, List.of());
 			if (!tables.isEmpty()) {
 				line.append(Component.literal(" ").append(Component.translatableWithFallback("scribe.command.book.found_in", "found in %s",
-					String.join(", ", tables.stream().map(Identifier::toString).toList()))).withStyle(ChatFormatting.GRAY));
+					String.join(", ", tables.stream().map(ResourceLocation::toString).toList()))).withStyle(ChatFormatting.GRAY));
 			}
 			source.sendSuccess(() -> line, false);
 		}
@@ -191,7 +191,7 @@ public final class BookCommand {
 			.withColor(ChatFormatting.AQUA).withUnderlined(true));
 	}
 
-	static Path file(MinecraftServer server, Identifier id, String folder) throws IOException {
+	static Path file(MinecraftServer server, ResourceLocation id, String folder) throws IOException {
 		Path pack = server.getWorldPath(LevelResource.DATAPACK_DIR).resolve(PACK).toAbsolutePath().normalize();
 		writePackMeta(pack);
 		Path data = pack.resolve("data").resolve(id.getNamespace()).resolve(folder);
