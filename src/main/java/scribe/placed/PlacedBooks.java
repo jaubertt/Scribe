@@ -287,12 +287,11 @@ public final class PlacedBooks {
 		if (!mayChange(player, level, box.blockPosition())) {
 			return InteractionResult.FAIL;
 		}
-		SwingAnimation swing = stack.getInteractAnimation();
 		ItemStack book = oneBook(player, stack, blockClick);
 		insert(level, box, spot, PlacedLayout.addAt(spot.kind(), spot.facing(), spot.count(), box.position(), at), book);
 		putDown(level, player, box.blockPosition(), blockClick);
 		if (!blockClick) {
-			player.swing(hand, swing, true);
+			player.swing(hand);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -302,7 +301,7 @@ public final class PlacedBooks {
 			return stack.split(1);
 		}
 		ItemStack book = stack.copyWithCount(1);
-		if (!player.hasInfiniteMaterials()) {
+		if (!player.isCreative()) {
 			stack.shrink(1);
 		}
 		return book;
@@ -326,10 +325,9 @@ public final class PlacedBooks {
 		if (!canStart(level, spot.kind(), next, next.relative(facing))) {
 			return InteractionResult.CONSUME;
 		}
-		SwingAnimation swing = stack.getInteractAnimation();
 		createSpot(level, next, spot.kind(), facing, oneBook(player, stack, false));
 		putDown(level, player, next, false);
-		player.swing(hand, swing, true);
+		player.swing(hand);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -349,7 +347,7 @@ public final class PlacedBooks {
 		level.addFreshEntity(item);
 		level.playSound(null, where.x, where.y, where.z, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
-		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		player.swing(InteractionHand.MAIN_HAND);
 		return InteractionResult.SUCCESS;
 	}
 

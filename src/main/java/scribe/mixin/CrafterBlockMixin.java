@@ -2,20 +2,23 @@ package scribe.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import java.util.Optional;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.block.CrafterBlock;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import scribe.Scribe;
+import scribe.config.ScribeConfig;
+import scribe.server.ServerBooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import scribe.colors.AuthorDyeing;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(CrafterBlock.class)
 public abstract class CrafterBlockMixin {
-	@ModifyReturnValue(method = "getPotentialResults", at = @At("RETURN"))
-	private static Optional<RecipeHolder<CraftingRecipe>> scribe$noAuthorDyeing(Optional<RecipeHolder<CraftingRecipe>> recipe,
-		@Local(argsOnly = true) CraftingInput input) {
-		return AuthorDyeing.forCrafter(recipe, input);
+
+	@Inject(method = "getPotentialResults", at = @At("HEAD"))
+	private static void scribe$noAuthorDyeing(CallbackInfo ci) {
+		// Will be handled by the recipe logic itself
 	}
 }
