@@ -16,13 +16,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class BookInfoTooltip {
@@ -48,7 +48,7 @@ public final class BookInfoTooltip {
 		if (count != null) {
 			lines.add(at++, count);
 		}
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		CoverDesign design = written != null ? CoverDesign.of(stack) : CoverDesign.NONE;
 		lines.addAll(at, bindingLines(Binding.of(stack), design, written != null ? written.generation() : NO_GENERATION, registries));
 	}

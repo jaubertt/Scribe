@@ -1,16 +1,17 @@
 package scribe.binding;
+import scribe.compat.ScribeComponents;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.CustomModelData;
+import scribe.compat.DyedItemColor;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +63,7 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 	}
 
 	public static Binding of(ItemStack stack) {
-		CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+		CustomModelData data = ScribeComponents.get(stack, DataComponents.CUSTOM_MODEL_DATA);
 		if (data == null) {
 			return NONE;
 		}

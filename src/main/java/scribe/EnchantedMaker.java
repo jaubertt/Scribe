@@ -1,19 +1,20 @@
 package scribe;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.CustomData;
+import scribe.compat.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 public record EnchantedMaker(@Nullable UUID id, String name) {
@@ -28,29 +29,29 @@ public record EnchantedMaker(@Nullable UUID id, String name) {
 	}
 
 	public static @Nullable EnchantedMaker of(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
 		if (data == null || data.isEmpty()) {
 			return null;
 		}
 		Tag tag = data.copyTag().get(KEY);
 		EnchantedMaker maker = tag == null ? null : CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(null);
-		return maker == null || StringUtil.isBlank(maker.name()) ? null : maker;
+		return maker == null || maker.getName().isBlank() ? null : maker;
 	}
 
 	public static ItemStack stamp(ItemStack book, Player maker) {
-		return stamp(book, maker.getUUID(), maker.getGameProfile().name());
+		return stamp(book, maker.getUUID(), maker.getGameProfile().getName());
 	}
 
 	public static ItemStack stamp(ItemStack book, UUID id, String name) {
 		if (EnchantedBooks.is(book)) {
 			EnchantedMaker maker = new EnchantedMaker(id, name);
-			CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> tag.store(KEY, CODEC, maker));
+			CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> scribe.compat.NbtCodec.store(tag, KEY, CODEC, maker));
 		}
 		return book;
 	}
 
 	public static ItemStack forget(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
 		if (data != null && data.copyTag().contains(KEY)) {
 			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(KEY));
 		}
@@ -63,7 +64,7 @@ public record EnchantedMaker(@Nullable UUID id, String name) {
 
 	public static boolean madeAtAnvil(ItemStack input, ItemStack addition, ItemStack result) {
 		return EnchantedBooks.is(input) && EnchantedBooks.is(result) && EnchantedBooks.is(addition)
-			&& !addition.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
+			&& !ScribeComponents.getOrDefault(addition, DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
 	}
 
 	public static ItemStack ground(ItemStack result) {

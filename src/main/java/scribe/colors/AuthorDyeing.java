@@ -1,7 +1,8 @@
 package scribe.colors;
 
+import scribe.compat.ScribeComponents;
 import java.util.Optional;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -56,10 +57,10 @@ public final class AuthorDyeing {
 	}
 
 	public static @Nullable InteractionResult wash(Level level, Player player, ItemStack item) {
-		if (item.has(DataComponents.DYED_COLOR) && BookDyeing.isBook(item) && !BookDyeing.books(level)) {
+		if (ScribeComponents.has(item, DataComponents.DYED_COLOR) && BookDyeing.isBook(item) && !BookDyeing.books(level)) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
-		if (!item.has(DataComponents.DYED_COLOR) || RealAuthor.mayRecolor(item, player)) {
+		if (!ScribeComponents.has(item, DataComponents.DYED_COLOR) || RealAuthor.mayRecolor(item, player)) {
 			return null;
 		}
 		if (!level.isClientSide()) {

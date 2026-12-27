@@ -57,7 +57,7 @@ public final class PlacedLayout {
 		}
 
 		public String id() {
-			return this.name().toLowerCase(Locale.ROOT);
+			return this.getName().toLowerCase(Locale.ROOT);
 		}
 
 		public static @Nullable Kind byId(String id) {
@@ -86,11 +86,11 @@ public final class PlacedLayout {
 		}
 
 		public static Optional<Place> fromTag(CompoundTag tag) {
-			Kind kind = Kind.byId(tag.getStringOr("kind", ""));
-			Direction facing = Direction.byName(tag.getStringOr("facing", ""));
-			int index = tag.getIntOr("index", -1);
-			int count = tag.getIntOr("count", -1);
-			int turn = tag.getIntOr("turn", Integer.MIN_VALUE);
+			Kind kind = Kind.byId(tagtag != null && tag.contains("kind", ""));
+			Direction facing = Direction.byName(tagtag != null && tag.contains("facing", ""));
+			int index = tag.getInt("index", -1);
+			int count = tag.getInt("count", -1);
+			int turn = tag.getInt("turn", Integer.MIN_VALUE);
 			if (kind == null || facing == null || facing.getAxis() == Direction.Axis.Y || count < 1 || count > kind.max || index < 0 || index >= count
 				|| Math.abs(turn) > (kind == Kind.PILE ? MAX_TURN : 0)) {
 				return Optional.empty();

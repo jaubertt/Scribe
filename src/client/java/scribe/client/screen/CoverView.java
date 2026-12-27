@@ -16,16 +16,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.ItemLore;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class CoverView {
@@ -121,7 +121,7 @@ public final class CoverView {
 	}
 
 	public static boolean wanted(ItemStack stack) {
-		return ScribeConfig.get().coversShown() && stack.has(DataComponents.WRITTEN_BOOK_CONTENT);
+		return ScribeConfig.get().coversShown() && ScribeComponents.has(stack, WRITTEN_BOOK_CONTENT);
 	}
 
 	public static @Nullable CoverView of(ItemStack stack, Font font, boolean filtered) {
@@ -129,7 +129,7 @@ public final class CoverView {
 	}
 
 	static @Nullable CoverView build(ItemStack stack, int cover, Font font, boolean filtered) {
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		if (written == null) {
 			return null;
 		}
@@ -205,7 +205,7 @@ public final class CoverView {
 	}
 
 	static List<String> subtitleLines(ItemStack stack) {
-		ItemLore lore = stack.get(DataComponents.LORE);
+		ItemLore lore = ScribeComponents.get(stack, LORE);
 		List<String> out = new ArrayList<>();
 		if (lore != null) {
 			for (Component line : lore.lines()) {

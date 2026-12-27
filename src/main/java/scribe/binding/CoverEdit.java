@@ -2,12 +2,11 @@ package scribe.binding;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
+import scribe.network.Buf;
 import scribe.network.Payloads;
 
 public record CoverEdit(String part, String value, String look) {
@@ -34,12 +33,18 @@ public record CoverEdit(String part, String value, String look) {
 	private static final List<String> AUTHOR_WORDS = List.of(SHOW, HIDE);
 	private static final List<String> METALWORK_WORDS = words(AUTO, CoverDesign.METALWORKS);
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, CoverEdit> CODEC = StreamCodec.composite(
-		ByteBufCodecs.stringUtf8(Payloads.SignDetails.DESIGN_ID_MAX), CoverEdit::part,
-		ByteBufCodecs.stringUtf8(Payloads.SignDetails.DESIGN_ID_MAX), CoverEdit::value,
-		ByteBufCodecs.stringUtf8(Payloads.SignDetails.DESIGN_ID_MAX), CoverEdit::look,
-		CoverEdit::new
-	);
+	public static void encode(CoverEdit edit, FriendlyByteBuf buf) {
+		Buf.string(buf, Payloads.SignDetails.DESIGN_ID_MAX, edit.part());
+		Buf.string(buf, Payloads.SignDetails.DESIGN_ID_MAX, edit.value());
+		Buf.string(buf, Payloads.SignDetails.DESIGN_ID_MAX, edit.look());
+	}
+
+	public static CoverEdit decode(FriendlyByteBuf buf) {
+		return new CoverEdit(
+			Buf.string(buf, Payloads.SignDetails.DESIGN_ID_MAX),
+			Buf.string(buf, Payloads.SignDetails.DESIGN_ID_MAX),
+			Buf.string(buf, Payloads.SignDetails.DESIGN_ID_MAX));
+	}
 
 	public CoverEdit {
 		part = Payloads.SignDetails.cleanId(part);

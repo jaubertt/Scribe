@@ -115,7 +115,7 @@ public class InkRecipe extends NormalCraftingRecipe {
 	public SlotDisplay inkDisplay() {
 		List<SlotDisplay> pots = new ArrayList<>();
 		for (DyeColor color : DyeColor.values()) {
-			if (this.ink.acceptsItem(Items.DYE.pick(color).builtInRegistryHolder())) {
+			if (this.ink.acceptsItem(Items.DataComponents.DYE.pick(color).builtInRegistryHolder())) {
 				pots.add(new SlotDisplay.ItemStackSlotDisplay(InkPots.template(color)));
 			}
 		}

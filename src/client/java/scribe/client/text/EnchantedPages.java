@@ -28,7 +28,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
@@ -47,7 +47,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 public final class EnchantedPages {
@@ -98,7 +98,7 @@ public final class EnchantedPages {
 	}
 
 	public static List<Entry> entries(ItemStack stack, Font font) {
-		ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+		ItemEnchantments stored = ScribeComponents.getOrDefault(stack, STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
 		Registry<Enchantment> registry = registry();
 		HolderSet<Enchantment> order = tooltipOrder(registry);
 		IntPredicate glyphs = galacticGlyphs(font);

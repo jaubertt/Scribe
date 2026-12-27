@@ -1,4 +1,5 @@
 package scribe;
+import scribe.compat.ScribeComponents;
 
 import scribe.access.LecternAccess;
 import scribe.access.LecternMenuAccess;
@@ -6,9 +7,9 @@ import scribe.config.ScribeConfig;
 import scribe.network.Payloads;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import scribe.network.ScribeNet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,7 +51,7 @@ public final class ClosedLecterns {
 	}
 
 	public static boolean hasCover(ItemStack book) {
-		return book.has(DataComponents.WRITTEN_BOOK_CONTENT) || EnchantedBooks.is(book);
+		return ScribeComponents.has(book, DataComponents.WRITTEN_BOOK_CONTENT) || EnchantedBooks.is(book);
 	}
 
 	public static boolean toggle(Level level, BlockPos pos, LecternBlockEntity lectern, Player player) {
@@ -118,7 +119,7 @@ public final class ClosedLecterns {
 
 	public static boolean hasScribe(ServerPlayer player) {
 		try {
-			return ServerPlayNetworking.canSend(player, Payloads.LecternState.TYPE);
+			return ScribeNet.canSend(player, Payloads.LecternState.TYPE);
 		} catch (RuntimeException noConnection) {
 			return false;
 		}
@@ -165,7 +166,7 @@ public final class ClosedLecterns {
 
 	private static void tell(ServerPlayer player, int containerId, LecternBlockEntity lectern) {
 		if (hasScribe(player)) {
-			ServerPlayNetworking.send(player, state(containerId, lectern));
+			ScribeNet.send(player, state(containerId, lectern));
 		}
 	}
 

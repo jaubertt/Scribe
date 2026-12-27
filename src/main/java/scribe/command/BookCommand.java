@@ -1,4 +1,5 @@
 package scribe.command;
+import scribe.compat.ScribeComponents;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -19,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import scribe.compat.ForgeEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
@@ -27,7 +28,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -59,7 +60,7 @@ public final class BookCommand {
 	}
 
 	public static void init() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> register(dispatcher));
+		ForgeEvents.onRegisterCommands((dispatcher, context, selection) -> register(dispatcher));
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -90,7 +91,7 @@ public final class BookCommand {
 	private static int save(CommandSourceStack source, ResourceLocation id) throws CommandSyntaxException {
 		ServerPlayer player = source.getPlayerOrException();
 		ItemStack book = player.getMainHandItem();
-		if (!book.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
+		if (!ScribeComponents.has(book, DataComponents.WRITTEN_BOOK_CONTENT)) {
 			throw HOLD_WRITTEN.create();
 		}
 		try {
@@ -212,7 +213,7 @@ public final class BookCommand {
 			new InclusiveRange<>(SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA)));
 		JsonElement encoded = PackMetadataSection.SERVER_TYPE.codec().encodeStart(JsonOps.INSTANCE, section).getOrThrow();
 		com.google.gson.JsonObject file = new com.google.gson.JsonObject();
-		file.add(PackMetadataSection.SERVER_TYPE.name(), encoded);
+		file.add(PackMetadataSection.SERVER_TYPE.getName(), encoded);
 		Files.writeString(meta, GSON.toJson(file), StandardCharsets.UTF_8);
 	}
 }

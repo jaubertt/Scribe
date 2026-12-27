@@ -5,13 +5,13 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 import scribe.BookLimits;
 import scribe.client.compat.Keys;
@@ -90,7 +90,7 @@ public final class GuideBook {
 		}
 		ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
 		String title = tr("scribe.guide.title");
-		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), AUTHOR, 0, content, true));
+		ScribeComponents.set(book, WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), AUTHOR, 0, content, true));
 		return ServerBooks.applySignDetails(book, new Payloads.SignDetails("", List.of(tr("scribe.guide.subtitle")), "angle_mitred", "wayfinder",
 			"gold", "gold", "gold", ""));
 	}

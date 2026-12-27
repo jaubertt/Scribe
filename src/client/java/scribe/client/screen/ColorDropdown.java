@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 import net.minecraft.world.item.DyeColor;
 
 final class ColorDropdown {

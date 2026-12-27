@@ -2,13 +2,12 @@ package scribe;
 
 import scribe.access.LecternAccess;
 import scribe.access.LecternWatch;
+import scribe.compat.ForgeEvents;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -19,8 +18,8 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -68,8 +67,8 @@ public final class LibrarianLecterns {
 	}
 
 	public static void init() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> tick(server.getPlayerList().getPlayers()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HELD.clear());
+		ForgeEvents.onServerTick(server -> tick(server.getPlayerList().getPlayers()));
+		ForgeEvents.onServerStopped(server -> HELD.clear());
 	}
 
 	public static Start start(boolean enabled, boolean librarian, boolean hasBook, boolean closed, boolean openedByIt) {

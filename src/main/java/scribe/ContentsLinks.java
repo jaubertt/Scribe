@@ -8,8 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.PlainTextContents;
-import net.minecraft.server.network.Filterable;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.Filterable;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class ContentsLinks {

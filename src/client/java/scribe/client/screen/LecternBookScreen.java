@@ -8,14 +8,14 @@ import java.util.List;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WritableBookContent;
+import scribe.compat.WritableBookContent;
 import org.jspecify.annotations.Nullable;
 
 public class LecternBookScreen extends BookReaderScreen implements MenuAccess<LecternMenu> {
@@ -181,7 +181,7 @@ public class LecternBookScreen extends BookReaderScreen implements MenuAccess<Le
 	}
 
 	private boolean opensEditor(ItemStack book) {
-		return book.has(DataComponents.WRITABLE_BOOK_CONTENT) && BookNet.lecternEditing() && this.canTakeBook() && this.writer() == null;
+		return ScribeComponents.has(book, WRITABLE_BOOK_CONTENT) && BookNet.lecternEditing() && this.canTakeBook() && this.writer() == null;
 	}
 
 	private @Nullable String writer() {
@@ -205,7 +205,7 @@ public class LecternBookScreen extends BookReaderScreen implements MenuAccess<Le
 			return;
 		}
 		ItemStack book = this.menu.getBook();
-		WritableBookContent writable = book.get(DataComponents.WRITABLE_BOOK_CONTENT);
+		WritableBookContent writable = ScribeComponents.get(book, WRITABLE_BOOK_CONTENT);
 		if (writable == null || !this.opensEditor(book)) {
 			if (!book.isEmpty()) {
 				this.showBook(book);

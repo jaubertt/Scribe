@@ -1,13 +1,14 @@
 package scribe;
 
+import scribe.compat.ScribeComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import scribe.compat.CustomData;
 import org.jspecify.annotations.Nullable;
 import scribe.network.Payloads.SignDetails;
 
@@ -35,10 +36,10 @@ public record SavedDetails(String title, String subtitle, String penName) {
 	}
 
 	public static @Nullable SavedDetails of(ItemStack stack) {
-		if (!stack.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (!ScribeComponents.has(stack, DataComponents.WRITABLE_BOOK_CONTENT)) {
 			return null;
 		}
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
 		if (data == null || data.isEmpty()) {
 			return null;
 		}
@@ -48,7 +49,7 @@ public record SavedDetails(String title, String subtitle, String penName) {
 	}
 
 	public static boolean write(ItemStack book, SavedDetails details) {
-		CustomData before = book.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+		CustomData before = ScribeComponents.getOrDefault(book, DataComponents.CUSTOM_DATA, CustomData.EMPTY);
 		if (details.isEmpty()) {
 			if (!before.copyTag().contains(KEY)) {
 				return false;
@@ -56,12 +57,12 @@ public record SavedDetails(String title, String subtitle, String penName) {
 			CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> tag.remove(KEY));
 			return true;
 		}
-		CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> tag.store(KEY, CODEC, details));
-		return !before.equals(book.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY));
+		CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> scribe.compat.NbtCodec.store(tag, KEY, CODEC, details));
+		return !before.equals(ScribeComponents.getOrDefault(book, DataComponents.CUSTOM_DATA, CustomData.EMPTY));
 	}
 
 	public static void remove(ItemStack book) {
-		CustomData data = book.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(book, DataComponents.CUSTOM_DATA);
 		if (data != null && data.copyTag().contains(KEY)) {
 			CustomData.update(DataComponents.CUSTOM_DATA, book, (CompoundTag tag) -> tag.remove(KEY));
 		}

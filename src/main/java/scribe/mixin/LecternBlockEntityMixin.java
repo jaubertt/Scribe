@@ -1,6 +1,7 @@
 package scribe.mixin;
 
 import scribe.Bookmarks;
+import net.minecraft.util.Mth;
 import scribe.ClosedLecterns;
 import scribe.EnchantedBooks;
 import scribe.LibrarianLecterns;
@@ -108,10 +109,10 @@ public abstract class LecternBlockEntityMixin extends BlockEntity implements Boo
 		this.scribe$closed = ClosedLecterns.load(input);
 		this.scribe$librarian = null;
 		if (this.level != null && this.level.isClientSide()) {
-			this.scribe$heardDye = input.getIntOr(COVER_DYE_KEY, BookColors.DEFAULT);
+			this.scribe$heardDye = input .getInt(COVER_DYE_KEY, BookColors.DEFAULT);
 			this.scribe$preview = input.read(BOOK_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-			this.scribe$sharedPage = input.getIntOr(PAGE_KEY, -1);
-			this.scribe$sharedPages = input.getIntOr(PAGES_KEY, 0);
+			this.scribe$sharedPage = input .getInt(PAGE_KEY, -1);
+			this.scribe$sharedPages = input .getInt(PAGES_KEY, 0);
 			LecternWatch.arrived((LecternBlockEntity) (Object) this, wasClosed, this.scribe$closed, oldPage, this.scribe$sharedPage);
 		}
 	}
@@ -133,7 +134,7 @@ public abstract class LecternBlockEntityMixin extends BlockEntity implements Boo
 		}
 		int saved = Bookmarks.get(this.book);
 		if (saved > 0) {
-			this.page = Math.clamp(saved, 0, this.pageCount - 1);
+			this.page = Mth.clamp(saved, 0, this.pageCount - 1);
 		}
 	}
 
@@ -176,7 +177,7 @@ public abstract class LecternBlockEntityMixin extends BlockEntity implements Boo
 	@Override
 	public void scribe$bookEdited() {
 		this.pageCount = BookPreview.pageCount(this.book);
-		this.page = this.pageCount <= 0 ? 0 : Math.clamp(this.page, 0, this.pageCount - 1);
+		this.page = this.pageCount <= 0 ? 0 : Mth.clamp(this.page, 0, this.pageCount - 1);
 		this.setChanged();
 		this.scribe$tellPlayers();
 	}

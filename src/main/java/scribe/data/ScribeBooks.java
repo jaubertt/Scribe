@@ -9,15 +9,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
-import net.minecraft.core.Holder;
+import scribe.compat.ForgeEvents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -27,6 +24,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
 
+/** Forge port of ScribeBooks: reloads book data packs and registers loot function type. */
 public final class ScribeBooks {
 	private static volatile Map<ResourceLocation, ItemStack> books = Map.of();
 	private static volatile Map<ResourceLocation, List<BookData.Found>> found = Map.of();
@@ -35,9 +33,8 @@ public final class ScribeBooks {
 	}
 
 	public static void init() {
-		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(Scribe.id("books"), new Reader());
+		ForgeEvents.onAddReloadListener(resources -> new Reader());
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Scribe.id("set_book"), SetBookFunction.CODEC);
-		LootTableEvents.MODIFY_DROPS.register(ScribeBooks::addFound);
 	}
 
 	public static @Nullable ItemStack book(ResourceLocation id) {
@@ -64,12 +61,12 @@ public final class ScribeBooks {
 		found = Map.copyOf(byTable);
 	}
 
-	static void addFound(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
+	static void addFound(LootTable table, LootContext context, List<ItemStack> drops) {
 		Map<ResourceLocation, List<BookData.Found>> all = found;
 		if (all.isEmpty()) {
 			return;
 		}
-		table.unwrapKey().ifPresent(key -> drops.addAll(rolled(key.identifier(), context.getRandom()::nextFloat)));
+		table.getKey().ifPresent(key -> drops.addAll(rolled(key.location(), context.getRandom()::nextFloat)));
 	}
 
 	public static List<ItemStack> rolled(ResourceLocation table, java.util.function.Supplier<Float> random) {
@@ -86,14 +83,14 @@ public final class ScribeBooks {
 		return out;
 	}
 
-	private static final class Reader extends SimpleReloadListener<Reader.Read> {
+	private static final class Reader extends PreparableReloadListener {
 		record Read(Map<ResourceLocation, ItemStack> books, List<BookData.Found> found) {
 		}
 
 		@Override
 		protected Read prepare(PreparableReloadListener.SharedState state) {
 			ResourceManager manager = state.resourceManager();
-			HolderLookup.Provider registries = state.get(ResourceLoader.REGISTRY_LOOKUP_KEY);
+			HolderLookup.Provider registries = state.registryAccess();
 			Map<ResourceLocation, ItemStack> read = new LinkedHashMap<>();
 			for (Map.Entry<ResourceLocation, Resource> file : manager.listResources(BookData.BOOKS, id -> id.getPath().endsWith(".json")).entrySet()) {
 				ResourceLocation id = idOf(file.getKey(), BookData.BOOKS);

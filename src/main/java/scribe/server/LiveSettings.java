@@ -3,7 +3,7 @@ package scribe.server;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import scribe.network.ScribeNet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +44,7 @@ public final class LiveSettings {
 		Payloads.ServerFeatures features = new Payloads.ServerFeatures(flags);
 		List<ServerPlayer> receivers = featureReceivers(server.getPlayerList().getPlayers());
 		for (ServerPlayer player : receivers) {
-			ServerPlayNetworking.send(player, features);
+			ScribeNet.send(player, features);
 		}
 		return receivers.size();
 	}

@@ -1,6 +1,7 @@
 package scribe.config;
 
 import scribe.Scribe;
+import net.minecraft.util.Mth;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -400,9 +401,9 @@ public final class ScribeConfig {
 		if (this.lookAtLevels == null) this.lookAtLevels = d.lookAtLevels;
 		if (this.lookAtSize == null) this.lookAtSize = d.lookAtSize;
 		if (this.recentSymbols == null) this.recentSymbols = "";
-		this.fastScrollPages = Math.clamp(this.fastScrollPages, MIN_FAST_SCROLL_PAGES, MAX_FAST_SCROLL_PAGES);
-		this.maxRememberedBooks = Math.clamp(this.maxRememberedBooks, 10, 100_000);
-		this.maxBackups = Math.clamp(this.maxBackups, 1, 10_000);
+		this.fastScrollPages = Mth.clamp(this.fastScrollPages, MIN_FAST_SCROLL_PAGES, MAX_FAST_SCROLL_PAGES);
+		this.maxRememberedBooks = Mth.clamp(this.maxRememberedBooks, 10, 100_000);
+		this.maxBackups = Mth.clamp(this.maxBackups, 1, 10_000);
 	}
 
 	public void save() {

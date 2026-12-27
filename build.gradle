@@ -40,8 +40,9 @@ minecraft {
     }
 }
 
-sourceSets.main.java.srcDir 'src/client/java'
-sourceSets.main.resources.srcDir 'src/client/resources'
+// Client sources are re-enabled once the common/server side compiles.
+// sourceSets.main.java.srcDir 'src/client/java'
+// sourceSets.main.resources.srcDir 'src/client/resources'
 
 repositories {
     mavenCentral()

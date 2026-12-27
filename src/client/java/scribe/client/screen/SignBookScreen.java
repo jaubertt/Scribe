@@ -10,15 +10,15 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 import scribe.binding.Binding;
 import scribe.binding.Bookbinding;
@@ -162,7 +162,7 @@ public class SignBookScreen extends Screen {
 
 	static ItemStack previewBook(ItemStack bookAndQuill, CoverDesign design) {
 		ItemStack written = bookAndQuill.isEmpty() ? new ItemStack(Items.WRITTEN_BOOK) : bookAndQuill.transmuteCopy(Items.WRITTEN_BOOK, 1);
-		written.remove(DataComponents.WRITABLE_BOOK_CONTENT);
+		ScribeComponents.remove(written, WRITABLE_BOOK_CONTENT);
 		written.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0, List.of(), true));
 		CoverDesign before = CoverDesign.of(written);
 		CoverDesign kept = ServerBooks.signedDesign(written, SignForm.designDetails(design));

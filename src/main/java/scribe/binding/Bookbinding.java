@@ -2,12 +2,13 @@ package scribe.binding;
 
 import java.util.List;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
+import scribe.compat.ScribeComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
@@ -34,14 +35,14 @@ public final class Bookbinding {
 	}
 
 	public static boolean isBindable(ItemStack stack) {
-		return stack.has(DataComponents.WRITTEN_BOOK_CONTENT) || stack.has(DataComponents.WRITABLE_BOOK_CONTENT);
+		return ScribeComponents.has(stack, DataComponents.WRITTEN_BOOK_CONTENT) || ScribeComponents.has(stack, DataComponents.WRITABLE_BOOK_CONTENT);
 	}
 
 	public static boolean canTrim(ItemStack book) {
-		if (book.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (ScribeComponents.has(book, DataComponents.WRITABLE_BOOK_CONTENT)) {
 			return true;
 		}
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		return content != null && content.generation() < COPY_OF_COPY;
 	}
 

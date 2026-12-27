@@ -55,7 +55,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -64,7 +64,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WritableBookContent;
+import scribe.compat.WritableBookContent;
 import org.jspecify.annotations.Nullable;
 
 public class BookEditorScreen extends PagedBookScreen {
@@ -247,7 +247,7 @@ public class BookEditorScreen extends PagedBookScreen {
 			this.lecternListener = new ContainerListener() {
 				@Override
 				public void slotChanged(AbstractContainerMenu menu, int slot, ItemStack stack) {
-					if (!stack.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+					if (!ScribeComponents.has(stack, WRITABLE_BOOK_CONTENT)) {
 						BookEditorScreen.this.minecraft.schedule(BookEditorScreen.this::lecternBookChanged);
 					}
 				}

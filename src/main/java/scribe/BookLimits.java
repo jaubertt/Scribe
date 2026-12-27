@@ -1,7 +1,7 @@
 package scribe;
 
-import net.minecraft.world.item.component.WritableBookContent;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WritableBookContent;
+import scribe.compat.WrittenBookContent;
 
 public final class BookLimits {
 	public static final int MAX_PAGES = WritableBookContent.MAX_PAGES;

@@ -1,6 +1,6 @@
 package scribe.client.compat;
 
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,7 +20,7 @@ public final class BookIcons {
 		if (!iconsShown || !isScribeBook(stack)) {
 			return named;
 		}
-		ResourceLocation own = stack.get(DataComponents.ITEM_MODEL);
+		ResourceLocation own = ScribeComponents.get(stack, ITEM_MODEL);
 		return own != null ? own : named;
 	}
 

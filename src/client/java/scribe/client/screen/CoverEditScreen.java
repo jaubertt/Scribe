@@ -11,13 +11,13 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 import scribe.RealAuthor;
 import scribe.binding.Binding;
@@ -60,7 +60,7 @@ public class CoverEditScreen extends Screen {
 	}
 
 	public static SignForm form(Font font, ItemStack book, String playerName, SignForm.Features features) {
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, WRITTEN_BOOK_CONTENT);
 		String title = content == null ? "" : content.title().raw();
 		String author = content == null ? "" : content.author();
 		String penName = RealAuthor.isPenName(author, playerName) ? author : "";

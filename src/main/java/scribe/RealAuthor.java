@@ -1,4 +1,5 @@
 package scribe;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -6,14 +7,14 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.CustomData;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
@@ -29,7 +30,7 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	}
 
 	public static @Nullable RealAuthor of(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
 		if (data == null || data.isEmpty()) {
 			return null;
 		}
@@ -43,15 +44,15 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	}
 
 	public static boolean isPenName(String shown, String realName) {
-		return !StringUtil.isBlank(shown) && !shown.strip().equalsIgnoreCase(realName);
+		return !shown.isBlank() && !shown.strip().equalsIgnoreCase(realName);
 	}
 
 	public static ItemStack stamp(ItemStack written, Player signer) {
-		return stamp(written, signer.getUUID(), signer.getGameProfile().name());
+		return stamp(written, signer.getUUID(), signer.getGameProfile().getName());
 	}
 
 	public static ItemStack stamp(ItemStack written, UUID id, String name) {
-		WrittenBookContent content = written.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(written, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (content == null) {
 			return written;
 		}
@@ -60,7 +61,7 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	}
 
 	private static void write(ItemStack stack, RealAuthor author) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.store(KEY, CODEC, author));
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> scribe.compat.NbtCodec.store(tag, KEY, CODEC, author));
 	}
 
 	public static void copyPenName(ItemStack from, ItemStack preview) {
@@ -74,23 +75,23 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 		if (author != null && author.id() != null) {
 			return author.id().equals(player);
 		}
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
-		if (content == null || StringUtil.isBlank(content.author())) {
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
+		if (content == null || content.author().isBlank()) {
 			return true;
 		}
 		return content.author().strip().equalsIgnoreCase(playerName);
 	}
 
 	public static boolean isAuthor(ItemStack book, Player player) {
-		return isAuthor(book, player.getUUID(), player.getGameProfile().name());
+		return isAuthor(book, player.getUUID(), player.getGameProfile().getName());
 	}
 
 	public static String realName(ItemStack book) {
 		RealAuthor author = of(book);
-		if (author != null && author.id() != null && !StringUtil.isBlank(author.name())) {
-			return author.name();
+		if (author != null && author.id() != null && !author.getName().isBlank()) {
+			return author.getName();
 		}
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		return content == null ? "" : content.author();
 	}
 
@@ -99,7 +100,7 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	}
 
 	public static boolean guardsColor(ItemStack book) {
-		return book.has(DataComponents.WRITTEN_BOOK_CONTENT);
+		return ScribeComponents.has(book, DataComponents.WRITTEN_BOOK_CONTENT);
 	}
 
 	public static boolean mayRecolor(ItemStack book, Player player) {
@@ -111,7 +112,7 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 			return false;
 		}
 		RealAuthor author = of(book);
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
-		return (author != null && author.id() != null) || (content != null && !StringUtil.isBlank(content.author()));
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
+		return (author != null && author.id() != null) || (content != null && !content.author().isBlank());
 	}
 }

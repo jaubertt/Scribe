@@ -1,13 +1,14 @@
 package scribe.colors;
 
+import scribe.compat.ScribeComponents;
 import scribe.Scribe;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingInput;
 import org.jspecify.annotations.Nullable;
 
@@ -18,7 +19,7 @@ public final class DyeCarry {
 	}
 
 	public static ItemStack crafted(ItemStack result, CraftingInput grid) {
-		if (result.isEmpty() || result.has(DataComponents.DYED_COLOR) || !result.is(KEEPS_BOOK_DYE) || !DyeOptions.get().craftedBooksKeepDye) {
+		if (result.isEmpty() || ScribeComponents.has(result, DataComponents.DYED_COLOR) || !result.is(KEEPS_BOOK_DYE) || !DyeOptions.get().craftedBooksKeepDye) {
 			return result;
 		}
 		DyedItemColor dye = firstDye(grid);
@@ -34,7 +35,7 @@ public final class DyeCarry {
 		}
 		ItemStack book = paymentA.is(Items.BOOK) ? paymentA : paymentB.is(Items.BOOK) ? paymentB : null;
 		if (book != null) {
-			result.set(DataComponents.DYED_COLOR, book.get(DataComponents.DYED_COLOR));
+			result.set(DataComponents.DYED_COLOR, ScribeComponents.get(book, DataComponents.DYED_COLOR));
 		}
 	}
 

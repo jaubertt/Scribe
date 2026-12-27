@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 import org.jspecify.annotations.Nullable;
 
 public final class WrittenBookGlint {

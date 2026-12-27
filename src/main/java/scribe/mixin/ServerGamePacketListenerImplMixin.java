@@ -1,6 +1,7 @@
 package scribe.mixin;
 
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.ScribeComponents;
+import scribe.compat.DataComponents;
 import scribe.api.ScribeEvents;
 
 import scribe.RealAuthor;
@@ -42,7 +43,7 @@ public abstract class ServerGamePacketListenerImplMixin {
 	@Inject(method = "updateBookContents", at = @At("TAIL"))
 	private void scribe$edited(List<FilteredText> pages, int slot, CallbackInfo ci) {
 		ItemStack book = this.player.getInventory().getItem(slot);
-		if (book.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (ScribeComponents.has(book, DataComponents.WRITABLE_BOOK_CONTENT)) {
 			ScribeEvents.BOOK_EDITED.invoker().edited(this.player, book, null);
 		}
 	}

@@ -1,10 +1,11 @@
 package scribe;
+import scribe.compat.ScribeComponents;
 
 import java.util.function.BooleanSupplier;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 
 public final class EnchantedBooks {
 	public static final int FIRST_PAGE = 6;
@@ -28,7 +29,7 @@ public final class EnchantedBooks {
 	}
 
 	public static int count(ItemStack stack) {
-		return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).size();
+		return ScribeComponents.getOrDefault(stack, DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).size();
 	}
 
 	public static int listPages(int enchantments) {

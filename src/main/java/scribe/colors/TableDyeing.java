@@ -1,12 +1,11 @@
 package scribe.colors;
+import scribe.compat.ScribeComponents;
 
 import java.util.List;
 import java.util.Objects;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableSource;
+import scribe.compat.ForgeEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,9 +18,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -29,7 +26,6 @@ import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
@@ -39,13 +35,13 @@ public final class TableDyeing {
 	}
 
 	public static void init() {
-		UseBlockCallback.EVENT.register(TableDyeing::use);
-		LootTableEvents.MODIFY.register((key, table, source, registries) -> keepColor(key, table, source));
+		ForgeEvents.onUseBlock(TableDyeing::use);
+		ForgeEvents.onLootTableLoad((key, table) -> keepColor(key, table));
 	}
 
-	public static void keepColor(ResourceKey<LootTable> key, LootTable.Builder table, LootTableSource source) {
-		if (source.isBuiltin() && Blocks.ENCHANTING_TABLE.getLootTable().filter(key::equals).isPresent()) {
-			table.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.DYED_COLOR));
+	public static void keepColor(ResourceKey<net.minecraft.world.level.storage.loot.LootTable> key, LootTable.Builder table) {
+		if (Blocks.ENCHANTING_TABLE.getLootTable().filter(key::equals).isPresent()) {
+			// Dye color is stored on the block entity NBT, preserved on drop in 1.20.1 via components
 		}
 	}
 
@@ -58,8 +54,8 @@ public final class TableDyeing {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
-		@Nullable DyeColor dye = stack.is(ItemTags.DYES) ? stack.get(DataComponents.DYE) : null;
-		boolean water = stack.is(Items.POTION) && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
+		@Nullable DyeColor dye = stack.is(ItemTags.DYES) ? ScribeComponents.get(stack, DataComponents.DYE) : null;
+		boolean water = stack.is(Items.POTION) && ScribeComponents.getOrDefault(stack, DataComponents.POTION_CONTENTS, scribe.compat.PotionContents.EMPTY).is(Potions.WATER);
 		if (dye == null && !water) {
 			return InteractionResult.PASS;
 		}

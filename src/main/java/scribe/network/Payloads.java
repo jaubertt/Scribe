@@ -6,14 +6,11 @@ import scribe.binding.CoverEdit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 
 public final class Payloads {
@@ -21,33 +18,34 @@ public final class Payloads {
 	}
 
 	public static void register() {
-		PayloadTypeRegistry.serverboundPlay().register(SetBookmark.TYPE, SetBookmark.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(SignDetailsPayload.TYPE, SignDetailsPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(LecternEdit.TYPE, LecternEdit.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(Reading.TYPE, Reading.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(CoverEditPayload.TYPE, CoverEditPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(SaveDesign.TYPE, SaveDesign.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(SaveDetails.TYPE, SaveDetails.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(CoverDesignerSave.TYPE, CoverDesignerSave.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(ReadingState.TYPE, ReadingState.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(ServerFeatures.TYPE, ServerFeatures.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(LecternState.TYPE, LecternState.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(LecternWriter.TYPE, LecternWriter.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(LecternPen.TYPE, LecternPen.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(PageTurn.TYPE, PageTurn.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(PageTurned.TYPE, PageTurned.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(LecternLeaves.TYPE, LecternLeaves.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(LecternLeavesTurned.TYPE, LecternLeavesTurned.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(LibrarianReadingPayload.TYPE, LibrarianReadingPayload.CODEC);
+		ScribeNet.register(SetBookmark.TYPE, SetBookmark.class, SetBookmark::encode, SetBookmark::decode);
+		ScribeNet.register(SignDetailsPayload.TYPE, SignDetailsPayload.class, SignDetailsPayload::encode, SignDetailsPayload::decode);
+		ScribeNet.register(LecternEdit.TYPE, LecternEdit.class, LecternEdit::encode, LecternEdit::decode);
+		ScribeNet.register(CoverEditPayload.TYPE, CoverEditPayload.class, CoverEditPayload::encode, CoverEditPayload::decode);
+		ScribeNet.register(SaveDesign.TYPE, SaveDesign.class, SaveDesign::encode, SaveDesign::decode);
+		ScribeNet.register(SaveDetails.TYPE, SaveDetails.class, SaveDetails::encode, SaveDetails::decode);
+		ScribeNet.register(CoverDesignerSave.TYPE, CoverDesignerSave.class, CoverDesignerSave::encode, CoverDesignerSave::decode);
+		ScribeNet.register(Reading.TYPE, Reading.class, Reading::encode, Reading::decode);
+		ScribeNet.register(ReadingState.TYPE, ReadingState.class, ReadingState::encode, ReadingState::decode);
+		ScribeNet.register(PageTurn.TYPE, PageTurn.class, PageTurn::encode, PageTurn::decode);
+		ScribeNet.register(PageTurned.TYPE, PageTurned.class, PageTurned::encode, PageTurned::decode);
+		ScribeNet.register(LecternLeaves.TYPE, LecternLeaves.class, LecternLeaves::encode, LecternLeaves::decode);
+		ScribeNet.register(LecternLeavesTurned.TYPE, LecternLeavesTurned.class, LecternLeavesTurned::encode, LecternLeavesTurned::decode);
+		ScribeNet.register(LecternState.TYPE, LecternState.class, LecternState::encode, LecternState::decode);
+		ScribeNet.register(LecternWriter.TYPE, LecternWriter.class, LecternWriter::encode, LecternWriter::decode);
+		ScribeNet.register(LecternPen.TYPE, LecternPen.class, LecternPen::encode, LecternPen::decode);
+		ScribeNet.register(ServerFeatures.TYPE, ServerFeatures.class, ServerFeatures::encode, ServerFeatures::decode);
+		LibrarianReadingPayload.register();
+		ScribeNet.finalizeChannels();
 	}
 
-	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String name) {
-		return new CustomPacketPayload.Type<>(Scribe.id(name));
+	private static ResourceLocation payloadType(String name) {
+		return Scribe.id(name);
 	}
 
 	public static boolean hasScribe(ServerPlayer player) {
 		try {
-			return ServerPlayNetworking.canSend(player, ServerFeatures.TYPE);
+			return ScribeNet.canSend(player, ServerFeatures.TYPE);
 		} catch (RuntimeException noConnection) {
 			return false;
 		}
@@ -61,18 +59,21 @@ public final class Payloads {
 		public static final int DESIGN_ID_MAX = 32;
 		public static final SignDetails NONE = new SignDetails("", List.of(), "", "", "", "", "", "", "");
 
-		public static final StreamCodec<RegistryFriendlyByteBuf, SignDetails> CODEC = StreamCodec.composite(
-			ByteBufCodecs.stringUtf8(64), SignDetails::penName,
-			ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(SUBTITLE_LINES_MAX)), SignDetails::subtitle,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::corner,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::decoration,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::decorationLook,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::spine,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::titleColor,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::author,
-			ByteBufCodecs.stringUtf8(DESIGN_ID_MAX), SignDetails::metalwork,
-			SignDetails::new
-		);
+		public static void encode(SignDetails msg, FriendlyByteBuf buf) {
+			Buf.string(buf, 64, msg.penName());
+			Buf.list(buf, SUBTITLE_LINES_MAX, msg.subtitle(), (b, v) -> Buf.string(b, 64, v));
+			Buf.string(buf, DESIGN_ID_MAX, msg.corner());
+			Buf.string(buf, DESIGN_ID_MAX, msg.decoration());
+			Buf.string(buf, DESIGN_ID_MAX, msg.decorationLook());
+			Buf.string(buf, DESIGN_ID_MAX, msg.spine());
+			Buf.string(buf, DESIGN_ID_MAX, msg.titleColor());
+			Buf.string(buf, DESIGN_ID_MAX, msg.author());
+			Buf.string(buf, DESIGN_ID_MAX, msg.metalwork());
+		}
+
+		public static SignDetails decode(FriendlyByteBuf buf) {
+			return new SignDetails(Buf.string(buf, 64), Buf.list(buf, SUBTITLE_LINES_MAX, b -> Buf.string(b, 64)), Buf.string(buf, DESIGN_ID_MAX), Buf.string(buf, DESIGN_ID_MAX), Buf.string(buf, DESIGN_ID_MAX), Buf.string(buf, DESIGN_ID_MAX), Buf.string(buf, DESIGN_ID_MAX), Buf.string(buf, DESIGN_ID_MAX), Buf.string(buf, DESIGN_ID_MAX));
+		}
 
 		public SignDetails {
 			penName = cleanPenName(penName);
@@ -203,89 +204,111 @@ public final class Payloads {
 		}
 	}
 
-	public record SetBookmark(int slot, int page) implements CustomPacketPayload {
-		public static final Type<SetBookmark> TYPE = payloadType("set_bookmark");
-		public static final StreamCodec<RegistryFriendlyByteBuf, SetBookmark> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, SetBookmark::slot,
-			ByteBufCodecs.VAR_INT, SetBookmark::page,
-			SetBookmark::new
-		);
-
+	public record SetBookmark(int slot, int page) implements ScribePacket {
 		@Override
-		public Type<SetBookmark> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("set_bookmark");
+		public static void encode(SetBookmark msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.slot());
+			buf.writeVarInt(msg.page());
+		}
+
+		public static SetBookmark decode(FriendlyByteBuf buf) {
+			return new SetBookmark(buf.readVarInt(), buf.readVarInt());
+		}
+
 	}
 
-	public record SignDetailsPayload(int slot, SignDetails details) implements CustomPacketPayload {
-		public static final Type<SignDetailsPayload> TYPE = payloadType("sign_details");
-		public static final StreamCodec<RegistryFriendlyByteBuf, SignDetailsPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, SignDetailsPayload::slot,
-			SignDetails.CODEC, SignDetailsPayload::details,
-			SignDetailsPayload::new
-		);
-
+	public record SignDetailsPayload(int slot, SignDetails details) implements ScribePacket {
 		@Override
-		public Type<SignDetailsPayload> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("sign_details");
+		public static void encode(SignDetailsPayload msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.slot());
+			SignDetails.encode(msg.details(), buf);
+		}
+
+		public static SignDetailsPayload decode(FriendlyByteBuf buf) {
+			return new SignDetailsPayload(buf.readVarInt(), SignDetails.decode(buf));
+		}
+
 	}
 
-	public record LecternEdit(int containerId, List<String> pages, Optional<String> title, SignDetails details) implements CustomPacketPayload {
-		public static final Type<LecternEdit> TYPE = payloadType("lectern_edit");
-		public static final StreamCodec<RegistryFriendlyByteBuf, LecternEdit> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, LecternEdit::containerId,
-			ByteBufCodecs.stringUtf8(BookLimits.PAGE_CHARS).apply(ByteBufCodecs.list(BookLimits.MAX_PAGES)), LecternEdit::pages,
-			ByteBufCodecs.optional(ByteBufCodecs.stringUtf8(BookLimits.TITLE_CHARS)), LecternEdit::title,
-			SignDetails.CODEC, LecternEdit::details,
-			LecternEdit::new
-		);
-
+	public record LecternEdit(int containerId, List<String> pages, Optional<String> title, SignDetails details) implements ScribePacket {
 		@Override
-		public Type<LecternEdit> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("lectern_edit");
+		public static void encode(LecternEdit msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.containerId());
+			Buf.list(buf, BookLimits.MAX_PAGES, msg.pages(), (b, v) -> Buf.string(b, BookLimits.PAGE_CHARS, v));
+			Buf.optional(buf, msg.title(), (b, v) -> Buf.string(b, BookLimits.TITLE_CHARS, v));
+			SignDetails.encode(msg.details(), buf);
+		}
+
+		public static LecternEdit decode(FriendlyByteBuf buf) {
+			return new LecternEdit(buf.readVarInt(), Buf.list(buf, BookLimits.MAX_PAGES, b -> Buf.string(b, BookLimits.PAGE_CHARS)), Buf.optional(buf, b -> Buf.string(b, BookLimits.TITLE_CHARS)), SignDetails.decode(buf));
+		}
+
 	}
 
-	public record CoverEditPayload(int slot, CoverEdit edit) implements CustomPacketPayload {
-		public static final Type<CoverEditPayload> TYPE = payloadType("cover_edit");
-		public static final StreamCodec<RegistryFriendlyByteBuf, CoverEditPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, CoverEditPayload::slot,
-			CoverEdit.CODEC, CoverEditPayload::edit,
-			CoverEditPayload::new
-		);
-
+	public record CoverEditPayload(int slot, CoverEdit edit) implements ScribePacket {
 		@Override
-		public Type<CoverEditPayload> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("cover_edit");
+		public static void encode(CoverEditPayload msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.slot());
+			CoverEdit.encode(msg.edit(), buf);
+		}
+
+		public static CoverEditPayload decode(FriendlyByteBuf buf) {
+			return new CoverEditPayload(buf.readVarInt(), CoverEdit.decode(buf));
+		}
+
 	}
 
-	public record SaveDesign(int slot, int containerId, SignDetails details) implements CustomPacketPayload {
-		public static final Type<SaveDesign> TYPE = payloadType("save_design");
-		public static final StreamCodec<RegistryFriendlyByteBuf, SaveDesign> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, SaveDesign::slot,
-			ByteBufCodecs.VAR_INT, SaveDesign::containerId,
-			SignDetails.CODEC, SaveDesign::details,
-			SaveDesign::new
-		);
-
+	public record SaveDesign(int slot, int containerId, SignDetails details) implements ScribePacket {
 		@Override
-		public Type<SaveDesign> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("save_design");
+		public static void encode(SaveDesign msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.slot());
+			buf.writeVarInt(msg.containerId());
+			SignDetails.encode(msg.details(), buf);
+		}
+
+		public static SaveDesign decode(FriendlyByteBuf buf) {
+			return new SaveDesign(buf.readVarInt(), buf.readVarInt(), SignDetails.decode(buf));
+		}
+
 	}
 
-	public record SaveDetails(int slot, int containerId, String title, String subtitle, String penName) implements CustomPacketPayload {
-		public static final Type<SaveDetails> TYPE = payloadType("save_details");
-		public static final StreamCodec<RegistryFriendlyByteBuf, SaveDetails> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, SaveDetails::slot,
-			ByteBufCodecs.VAR_INT, SaveDetails::containerId,
-			ByteBufCodecs.stringUtf8(64), SaveDetails::title,
-			ByteBufCodecs.stringUtf8(64), SaveDetails::subtitle,
-			ByteBufCodecs.stringUtf8(64), SaveDetails::penName,
-			SaveDetails::new
-		);
+	public record SaveDetails(int slot, int containerId, String title, String subtitle, String penName) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
+		public static final ResourceLocation TYPE = payloadType("save_details");
+		public static void encode(SaveDetails msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.slot());
+			buf.writeVarInt(msg.containerId());
+			Buf.string(buf, 64, msg.title());
+			Buf.string(buf, 64, msg.subtitle());
+			Buf.string(buf, 64, msg.penName());
+		}
+
+		public static SaveDetails decode(FriendlyByteBuf buf) {
+			return new SaveDetails(buf.readVarInt(), buf.readVarInt(), Buf.string(buf, 64), Buf.string(buf, 64), Buf.string(buf, 64));
+		}
 
 		public SaveDetails {
 			title = SignDetails.cleanTitle(title);
@@ -293,21 +316,24 @@ public final class Payloads {
 			penName = SignDetails.cleanPenName(penName);
 		}
 
-		@Override
-		public Type<SaveDetails> type() {
-			return TYPE;
-		}
 	}
 
-	public record CoverDesignerSave(int slot, String title, SignDetails details, boolean override) implements CustomPacketPayload {
-		public static final Type<CoverDesignerSave> TYPE = payloadType("cover_designer");
-		public static final StreamCodec<RegistryFriendlyByteBuf, CoverDesignerSave> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, CoverDesignerSave::slot,
-			ByteBufCodecs.stringUtf8(64), CoverDesignerSave::title,
-			SignDetails.CODEC, CoverDesignerSave::details,
-			ByteBufCodecs.BOOL, CoverDesignerSave::override,
-			CoverDesignerSave::new
-		);
+	public record CoverDesignerSave(int slot, String title, SignDetails details, boolean override) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
+		public static final ResourceLocation TYPE = payloadType("cover_designer");
+		public static void encode(CoverDesignerSave msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.slot());
+			Buf.string(buf, 64, msg.title());
+			SignDetails.encode(msg.details(), buf);
+			buf.writeBoolean(msg.override());
+		}
+
+		public static CoverDesignerSave decode(FriendlyByteBuf buf) {
+			return new CoverDesignerSave(buf.readVarInt(), Buf.string(buf, 64), SignDetails.decode(buf), buf.readBoolean());
+		}
 
 		public CoverDesignerSave {
 			title = SignDetails.cleanTitle(title);
@@ -317,161 +343,188 @@ public final class Payloads {
 			this(slot, title, details, false);
 		}
 
-		@Override
-		public Type<CoverDesignerSave> type() {
-			return TYPE;
-		}
 	}
 
-	public record Reading(boolean reading, boolean offhand) implements CustomPacketPayload {
-		public static final Type<Reading> TYPE = payloadType("reading");
-		public static final StreamCodec<RegistryFriendlyByteBuf, Reading> CODEC = StreamCodec.composite(
-			ByteBufCodecs.BOOL, Reading::reading,
-			ByteBufCodecs.BOOL, Reading::offhand,
-			Reading::new
-		);
-
+	public record Reading(boolean reading, boolean offhand) implements ScribePacket {
 		@Override
-		public Type<Reading> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("reading");
+		public static void encode(Reading msg, FriendlyByteBuf buf) {
+			buf.writeBoolean(msg.reading());
+			buf.writeBoolean(msg.offhand());
+		}
+
+		public static Reading decode(FriendlyByteBuf buf) {
+			return new Reading(buf.readBoolean(), buf.readBoolean());
+		}
+
 	}
 
-	public record ReadingState(int entityId, boolean reading, boolean offhand) implements CustomPacketPayload {
-		public static final Type<ReadingState> TYPE = payloadType("reading_state");
-		public static final StreamCodec<RegistryFriendlyByteBuf, ReadingState> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, ReadingState::entityId,
-			ByteBufCodecs.BOOL, ReadingState::reading,
-			ByteBufCodecs.BOOL, ReadingState::offhand,
-			ReadingState::new
-		);
-
+	public record ReadingState(int entityId, boolean reading, boolean offhand) implements ScribePacket {
 		@Override
-		public Type<ReadingState> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("reading_state");
+		public static void encode(ReadingState msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.entityId());
+			buf.writeBoolean(msg.reading());
+			buf.writeBoolean(msg.offhand());
+		}
+
+		public static ReadingState decode(FriendlyByteBuf buf) {
+			return new ReadingState(buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
+		}
+
 	}
 
-	public record PageTurn(int leaves) implements CustomPacketPayload {
+	public record PageTurn(int leaves) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
 		public static final int MAX_LEAVES = 3;
-		public static final Type<PageTurn> TYPE = payloadType("page_turn");
-		public static final StreamCodec<RegistryFriendlyByteBuf, PageTurn> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, PageTurn::leaves,
-			PageTurn::new
-		);
+		public static final ResourceLocation TYPE = payloadType("page_turn");
+		public static void encode(PageTurn msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.leaves());
+		}
+
+		public static PageTurn decode(FriendlyByteBuf buf) {
+			return new PageTurn(buf.readVarInt());
+		}
 
 		public PageTurn {
-			leaves = Math.clamp(leaves, -MAX_LEAVES, MAX_LEAVES);
+			leaves = Mth.clamp(leaves, -MAX_LEAVES, MAX_LEAVES);
 		}
 
-		@Override
-		public Type<PageTurn> type() {
-			return TYPE;
-		}
 	}
 
-	public record PageTurned(int entityId, int leaves) implements CustomPacketPayload {
-		public static final Type<PageTurned> TYPE = payloadType("page_turned");
-		public static final StreamCodec<RegistryFriendlyByteBuf, PageTurned> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, PageTurned::entityId,
-			ByteBufCodecs.VAR_INT, PageTurned::leaves,
-			PageTurned::new
-		);
+	public record PageTurned(int entityId, int leaves) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
+		public static final ResourceLocation TYPE = payloadType("page_turned");
+		public static void encode(PageTurned msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.entityId());
+			buf.writeVarInt(msg.leaves());
+		}
+
+		public static PageTurned decode(FriendlyByteBuf buf) {
+			return new PageTurned(buf.readVarInt(), buf.readVarInt());
+		}
 
 		public PageTurned {
-			leaves = Math.clamp(leaves, -PageTurn.MAX_LEAVES, PageTurn.MAX_LEAVES);
+			leaves = Mth.clamp(leaves, -PageTurn.MAX_LEAVES, PageTurn.MAX_LEAVES);
 		}
 
-		@Override
-		public Type<PageTurned> type() {
-			return TYPE;
-		}
 	}
 
-	public record LecternLeaves(int containerId, int leaves) implements CustomPacketPayload {
-		public static final Type<LecternLeaves> TYPE = payloadType("lectern_leaves");
-		public static final StreamCodec<RegistryFriendlyByteBuf, LecternLeaves> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, LecternLeaves::containerId,
-			ByteBufCodecs.VAR_INT, LecternLeaves::leaves,
-			LecternLeaves::new
-		);
+	public record LecternLeaves(int containerId, int leaves) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
+		public static final ResourceLocation TYPE = payloadType("lectern_leaves");
+		public static void encode(LecternLeaves msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.containerId());
+			buf.writeVarInt(msg.leaves());
+		}
+
+		public static LecternLeaves decode(FriendlyByteBuf buf) {
+			return new LecternLeaves(buf.readVarInt(), buf.readVarInt());
+		}
 
 		public LecternLeaves {
-			leaves = Math.clamp(leaves, -PageTurn.MAX_LEAVES, PageTurn.MAX_LEAVES);
+			leaves = Mth.clamp(leaves, -PageTurn.MAX_LEAVES, PageTurn.MAX_LEAVES);
 		}
 
-		@Override
-		public Type<LecternLeaves> type() {
-			return TYPE;
-		}
 	}
 
-	public record LecternLeavesTurned(BlockPos pos, int leaves) implements CustomPacketPayload {
-		public static final Type<LecternLeavesTurned> TYPE = payloadType("lectern_leaves_turned");
-		public static final StreamCodec<RegistryFriendlyByteBuf, LecternLeavesTurned> CODEC = StreamCodec.composite(
-			BlockPos.STREAM_CODEC, LecternLeavesTurned::pos,
-			ByteBufCodecs.VAR_INT, LecternLeavesTurned::leaves,
-			LecternLeavesTurned::new
-		);
+	public record LecternLeavesTurned(BlockPos pos, int leaves) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
+		public static final ResourceLocation TYPE = payloadType("lectern_leaves_turned");
+		public static void encode(LecternLeavesTurned msg, FriendlyByteBuf buf) {
+			Buf.blockPos(buf, msg.pos());
+			buf.writeVarInt(msg.leaves());
+		}
+
+		public static LecternLeavesTurned decode(FriendlyByteBuf buf) {
+			return new LecternLeavesTurned(Buf.blockPos(buf), buf.readVarInt());
+		}
 
 		public LecternLeavesTurned {
-			leaves = Math.clamp(leaves, -PageTurn.MAX_LEAVES, PageTurn.MAX_LEAVES);
+			leaves = Mth.clamp(leaves, -PageTurn.MAX_LEAVES, PageTurn.MAX_LEAVES);
 		}
 
-		@Override
-		public Type<LecternLeavesTurned> type() {
-			return TYPE;
-		}
 	}
 
-	public record LecternState(int containerId, boolean closed, boolean shared) implements CustomPacketPayload {
-		public static final Type<LecternState> TYPE = payloadType("lectern_state");
-		public static final StreamCodec<RegistryFriendlyByteBuf, LecternState> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, LecternState::containerId,
-			ByteBufCodecs.BOOL, LecternState::closed,
-			ByteBufCodecs.BOOL, LecternState::shared,
-			LecternState::new
-		);
-
+	public record LecternState(int containerId, boolean closed, boolean shared) implements ScribePacket {
 		@Override
-		public Type<LecternState> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("lectern_state");
+		public static void encode(LecternState msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.containerId());
+			buf.writeBoolean(msg.closed());
+			buf.writeBoolean(msg.shared());
+		}
+
+		public static LecternState decode(FriendlyByteBuf buf) {
+			return new LecternState(buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
+		}
+
 	}
 
-	public record LecternWriter(int containerId, String writer) implements CustomPacketPayload {
-		public static final Type<LecternWriter> TYPE = payloadType("lectern_writer");
-		public static final StreamCodec<RegistryFriendlyByteBuf, LecternWriter> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, LecternWriter::containerId,
-			ByteBufCodecs.stringUtf8(64), LecternWriter::writer,
-			LecternWriter::new
-		);
+	public record LecternWriter(int containerId, String writer) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
+		public static final ResourceLocation TYPE = payloadType("lectern_writer");
+		public static void encode(LecternWriter msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.containerId());
+			Buf.string(buf, 64, msg.writer());
+		}
+
+		public static LecternWriter decode(FriendlyByteBuf buf) {
+			return new LecternWriter(buf.readVarInt(), Buf.string(buf, 64));
+		}
 
 		public boolean yours() {
 			return this.writer.isEmpty();
 		}
 
-		@Override
-		public Type<LecternWriter> type() {
-			return TYPE;
-		}
 	}
 
-	public record LecternPen(int containerId, boolean writing) implements CustomPacketPayload {
-		public static final Type<LecternPen> TYPE = payloadType("lectern_pen");
-		public static final StreamCodec<RegistryFriendlyByteBuf, LecternPen> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, LecternPen::containerId,
-			ByteBufCodecs.BOOL, LecternPen::writing,
-			LecternPen::new
-		);
-
+	public record LecternPen(int containerId, boolean writing) implements ScribePacket {
 		@Override
-		public Type<LecternPen> type() {
+		public ResourceLocation type() {
 			return TYPE;
 		}
+		public static final ResourceLocation TYPE = payloadType("lectern_pen");
+		public static void encode(LecternPen msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.containerId());
+			buf.writeBoolean(msg.writing());
+		}
+
+		public static LecternPen decode(FriendlyByteBuf buf) {
+			return new LecternPen(buf.readVarInt(), buf.readBoolean());
+		}
+
 	}
 
-	public record ServerFeatures(int flags) implements CustomPacketPayload {
+	public record ServerFeatures(int flags) implements ScribePacket {
+		@Override
+		public ResourceLocation type() {
+			return TYPE;
+		}
 		public static final int PEN_NAMES = 1;
 		public static final int SUBTITLES = 1 << 1;
 		public static final int LECTERN_EDITING = 1 << 2;
@@ -489,19 +542,18 @@ public final class Payloads {
 		public static final int READING_LIBRARIANS = 1 << 14;
 		public static final ServerFeatures NONE = new ServerFeatures(0);
 
-		public static final Type<ServerFeatures> TYPE = payloadType("server_features");
-		public static final StreamCodec<RegistryFriendlyByteBuf, ServerFeatures> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, ServerFeatures::flags,
-			ServerFeatures::new
-		);
+		public static final ResourceLocation TYPE = payloadType("server_features");
+		public static void encode(ServerFeatures msg, FriendlyByteBuf buf) {
+			buf.writeVarInt(msg.flags());
+		}
+
+		public static ServerFeatures decode(FriendlyByteBuf buf) {
+			return new ServerFeatures(buf.readVarInt());
+		}
 
 		public boolean has(int flag) {
 			return (this.flags & flag) != 0;
 		}
 
-		@Override
-		public Type<ServerFeatures> type() {
-			return TYPE;
-		}
 	}
 }

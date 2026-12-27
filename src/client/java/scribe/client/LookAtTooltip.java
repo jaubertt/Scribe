@@ -23,8 +23,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponentType;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -40,10 +40,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.TooltipDisplay;
+import scribe.compat.WrittenBookContent;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -177,7 +177,7 @@ public final class LookAtTooltip {
 		if (item.isEmpty()) {
 			return null;
 		}
-		TooltipDisplay display = item.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+		TooltipDisplay display = ScribeComponents.getOrDefault(item, TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		boolean paged = page >= 0 && pages > 0;
 		WrittenBookContent written = item.get(DataComponents.WRITTEN_BOOK_CONTENT);
 		if (written != null) {

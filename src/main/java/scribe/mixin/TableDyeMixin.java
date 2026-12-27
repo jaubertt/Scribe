@@ -1,16 +1,17 @@
 package scribe.mixin;
+import scribe.compat.ScribeComponents;
 
 import scribe.colors.TableDye;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.DyedItemColor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
@@ -30,12 +31,12 @@ public abstract class TableDyeMixin extends BlockEntity {
 
 	@Inject(method = "collectImplicitComponents", at = @At("TAIL"))
 	private void scribe$dyeToItem(DataComponentMap.Builder components, CallbackInfo ci) {
-		components.set(DataComponents.DYED_COLOR, TableDye.get(this));
+		ScribeComponents.set(components, DataComponents.DYED_COLOR, TableDye.get(this));
 	}
 
 	@Inject(method = "applyImplicitComponents", at = @At("TAIL"))
 	private void scribe$dyeFromItem(DataComponentGetter components, CallbackInfo ci) {
-		TableDye.set(this, components.get(DataComponents.DYED_COLOR));
+		TableDye.set(this, ScribeComponents.get(components, DataComponents.DYED_COLOR));
 	}
 
 	@Inject(method = "loadAdditional", at = @At("TAIL"))

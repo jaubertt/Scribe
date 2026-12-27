@@ -1,11 +1,12 @@
 package scribe.ink;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.DyeColor;
@@ -74,7 +75,7 @@ public class InkDyeing extends NormalCraftingRecipe {
 		if (pot.isEmpty() || !InkPots.isPlainDye(dye)) {
 			return null;
 		}
-		DyeColor to = dye.get(DataComponents.DYE);
+		DyeColor to = ScribeComponents.get(dye, DataComponents.DYE);
 		return to != InkPots.color(pot) ? to : null;
 	}
 
@@ -110,7 +111,7 @@ public class InkDyeing extends NormalCraftingRecipe {
 
 	@Override
 	protected PlacementInfo createPlacementInfo() {
-		return PlacementInfo.create(List.of(Ingredient.of(Items.DYE.pick(this.color)), Ingredient.of(otherDyes(this.color).stream())));
+		return PlacementInfo.create(List.of(Ingredient.of(Items.DataComponents.DYE.pick(this.color)), Ingredient.of(otherDyes(this.color).stream())));
 	}
 
 	@Override
@@ -121,7 +122,7 @@ public class InkDyeing extends NormalCraftingRecipe {
 				pots.add(new SlotDisplay.ItemStackSlotDisplay(InkPots.template(other)));
 			}
 		}
-		return List.of(new ShapelessCraftingRecipeDisplay(List.of(new SlotDisplay.ItemSlotDisplay(Items.DYE.pick(this.color)), new SlotDisplay.Composite(pots)),
+		return List.of(new ShapelessCraftingRecipeDisplay(List.of(new SlotDisplay.ItemSlotDisplay(Items.DataComponents.DYE.pick(this.color)), new SlotDisplay.Composite(pots)),
 			new SlotDisplay.ItemStackSlotDisplay(InkPots.template(this.color)), new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
 	}
 
@@ -129,7 +130,7 @@ public class InkDyeing extends NormalCraftingRecipe {
 		List<Item> dyes = new ArrayList<>();
 		for (DyeColor other : DyeColor.values()) {
 			if (other != color) {
-				dyes.add(Items.DYE.pick(other));
+				dyes.add(Items.DataComponents.DYE.pick(other));
 			}
 		}
 		return dyes;

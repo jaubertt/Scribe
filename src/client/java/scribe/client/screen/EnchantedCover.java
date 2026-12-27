@@ -13,15 +13,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 import scribe.EnchantedBooks;
 import scribe.EnchantedMaker;
@@ -117,7 +117,7 @@ public final class EnchantedCover {
 			return BookStyle.COVER_UNDYED;
 		}
 		EnchantColors colors = EnchantColors.get();
-		int base = stack.has(DataComponents.DYED_COLOR) ? ARGB.opaque(BookColors.of(stack))
+		int base = ScribeComponents.has(stack, DYED_COLOR) ? ARGB.opaque(BookColors.of(stack))
 			: colors.style() == EnchantColors.Style.RIBBON ? ColorsClient.RIBBON_COVER : BookStyle.COVER_UNDYED;
 		return ARGB.opaque(colors.bookColor(stack, base));
 	}
@@ -217,14 +217,14 @@ public final class EnchantedCover {
 	}
 
 	static String identity(ItemStack stack, boolean withMaker) {
-		ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+		ItemEnchantments stored = ScribeComponents.getOrDefault(stack, STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
 		List<String> parts = new ArrayList<>();
 		for (var entry : stored.entrySet()) {
 			parts.add(entry.getKey().unwrapKey().map(key -> key.identifier().toString()).orElse("?") + "=" + entry.getIntValue());
 		}
 		parts.sort(Comparator.naturalOrder());
 		StringBuilder out = new StringBuilder(String.join(";", parts));
-		Component name = stack.get(DataComponents.CUSTOM_NAME);
+		Component name = ScribeComponents.get(stack, CUSTOM_NAME);
 		out.append('|').append(name == null ? "" : name.getString());
 		if (withMaker) {
 			EnchantedMaker maker = EnchantedMaker.of(stack);

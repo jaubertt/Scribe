@@ -1,4 +1,5 @@
 package scribe.binding;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -7,7 +8,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -152,7 +153,7 @@ public final class BookbindingRecipe implements SmithingRecipe {
 	}
 
 	static @Nullable ResourceKey<TrimMaterial> materialOf(ItemStack item) {
-		Holder<TrimMaterial> material = item.get(DataComponents.PROVIDES_TRIM_MATERIAL);
+		Holder<TrimMaterial> material = ScribeComponents.get(item, DataComponents.PROVIDES_TRIM_MATERIAL);
 		ResourceKey<TrimMaterial> key = material == null ? null : material.unwrapKey().orElse(null);
 		return key != null && Bookbinding.isSupported(key) ? key : null;
 	}

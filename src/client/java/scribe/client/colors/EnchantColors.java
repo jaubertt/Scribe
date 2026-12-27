@@ -16,14 +16,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 public final class EnchantColors {
@@ -193,12 +193,12 @@ public final class EnchantColors {
 		if (!stack.is(Items.ENCHANTED_BOOK)) {
 			return color;
 		}
-		ItemEnchantments stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
+		ItemEnchantments stored = ScribeComponents.get(stack, STORED_ENCHANTMENTS);
 		if (stored == null || stored.isEmpty()) {
 			return color;
 		}
 		Holder<Enchantment> first = stored.keySet().iterator().next();
-		if (!stack.has(DataComponents.DYED_COLOR)) {
+		if (!ScribeComponents.has(stack, DYED_COLOR)) {
 			DyeColor display = this.displayColor(first);
 			if (display != null) {
 				color = ARGB.opaque(display.getTextureDiffuseColor());
@@ -259,7 +259,7 @@ public final class EnchantColors {
 	}
 
 	public int markLevel(ItemStack stack) {
-		ItemEnchantments stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
+		ItemEnchantments stored = ScribeComponents.get(stack, STORED_ENCHANTMENTS);
 		if (stored == null || stored.isEmpty()) {
 			return 1;
 		}

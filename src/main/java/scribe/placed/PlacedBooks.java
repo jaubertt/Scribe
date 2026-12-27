@@ -1,4 +1,5 @@
 package scribe.placed;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
@@ -10,20 +11,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.ItemEvents;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import scribe.compat.AttachmentRegistry;
+import scribe.compat.AttachmentTarget;
+import scribe.compat.AttachmentType;
+import scribe.compat.ForgeEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -37,17 +31,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import scribe.compat.CustomData;
 import net.minecraft.world.item.component.SwingAnimation;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -87,20 +79,24 @@ public final class PlacedBooks {
 
 	public static void init() {
 		Scribe.LOGGER.debug("Placed books are saved as {}", Saved.SPOT.identifier());
-		ItemEvents.USE_ON.register(PlacedBooks::useOn);
-		UseEntityCallback.EVENT.register(PlacedBooks::useEntity);
-		AttackEntityCallback.EVENT.register(PlacedBooks::attack);
-		UseItemCallback.EVENT.register(PlacedBooks::useItem);
-		ServerEntityEvents.ENTITY_LOAD.register(PlacedBooks::loaded);
-		ServerEntityEvents.ENTITY_UNLOAD.register(PlacedBooks::unloaded);
-		ServerTickEvents.END_LEVEL_TICK.register(PlacedBooks::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+		ForgeEvents.onUseBlock((player, level, hand, hit) -> useOn(player, level, hand, hit));
+		ForgeEvents.onUseEntity((player, hand, entity, hit) -> useEntity(player, entity.level(), hand, entity, hit));
+		ForgeEvents.onAttackEntity((player, hand, entity, hit) -> attack(player, levelOf(entity), hand, entity, hit));
+		ForgeEvents.onUseItem((player, hand) -> useItem(player, player.level(), hand));
+		ForgeEvents.onEntityJoinLevel(PlacedBooks::loaded);
+		ForgeEvents.onEntityLeaveLevel(PlacedBooks::unloaded);
+		ForgeEvents.onLevelTick(PlacedBooks::tick);
+		ForgeEvents.onServerStopped(server -> {
 			SPOTS.clear();
 			FRESH.clear();
 			DISPLAYS.clear();
 			PUT_DOWN.clear();
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> PUT_DOWN.remove(handler.player.getUUID()));
+		ForgeEvents.onPlayerLoggedOut(player -> PUT_DOWN.remove(player.getUUID()));
+	}
+
+	private static Level levelOf(Entity entity) {
+		return entity.level();
 	}
 
 	public static boolean isPlaceable(ItemStack stack) {
@@ -116,7 +112,7 @@ public final class PlacedBooks {
 	}
 
 	public static boolean isSpot(Entity entity) {
-		return entity instanceof Interaction && (entity.entityTags().contains(SPOT_TAG) || spotOf(entity) != null);
+		return entity instanceof Interaction && (entity.getTags().contains(SPOT_TAG) || spotOf(entity) != null);
 	}
 
 	public static ItemStack aimedBook(Entity entity, Vec3 hit) {
@@ -146,7 +142,7 @@ public final class PlacedBooks {
 	}
 
 	public static boolean isMarked(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
 		return data != null && data.matchedBy(MARK_TAG);
 	}
 
@@ -157,7 +153,7 @@ public final class PlacedBooks {
 	}
 
 	public static @Nullable Place placeOf(ItemStack copy) {
-		CustomData data = copy.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(copy, DataComponents.CUSTOM_DATA);
 		if (data == null || !data.matchedBy(MARK_TAG)) {
 			return null;
 		}
@@ -206,21 +202,21 @@ public final class PlacedBooks {
 		return level.getBlockState(space).canBeReplaced();
 	}
 
-	private static @Nullable InteractionResult useOn(UseOnContext context) {
-		if (!(context.getLevel() instanceof ServerLevel level) || !(context.getPlayer() instanceof ServerPlayer player)) {
+	private static @Nullable InteractionResult useOn(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) {
 			return null;
 		}
-		ItemStack stack = context.getItemInHand();
-		Direction face = context.getClickedFace();
+		ItemStack stack = player.getItemInHand(hand);
+		Direction face = hit.getDirection();
 		Kind kind = PlacedLayout.kindFor(face);
-		if (kind == null || !placesWith(stack, context.getHand(), player.isSecondaryUseActive())) {
+		if (kind == null || !placesWith(stack, hand, player.isSecondaryUseActive())) {
 			return null;
 		}
-		BlockPos clicked = context.getClickedPos();
+		BlockPos clicked = hit.getBlockPos();
 		BlockPos space = PlacedLayout.spaceFor(clicked, face);
 		Interaction box = spotAt(level, space);
 		if (box != null) {
-			return add(level, player, box, context.getHand(), stack, context.getClickLocation(), true);
+			return add(level, player, box, hand, stack, hit.getLocation(), true);
 		}
 		if (!ScribeConfig.get().placeableBooksOn() || !mayChange(player, level, space) || !canPutDown(level, clicked, face, space)) {
 			return null;
@@ -228,10 +224,10 @@ public final class PlacedBooks {
 		ItemStack book = stack.split(1);
 		createSpot(level, space, kind, PlacedLayout.facingFor(kind, face, player.getDirection()), book);
 		putDown(level, player, space, true);
-		return InteractionResult.SUCCESS_SERVER;
+		return InteractionResult.SUCCESS;
 	}
 
-	private static InteractionResult useEntity(Player player, Level level, InteractionHand hand, Entity entity, @Nullable EntityHitResult hit) {
+	private static InteractionResult useEntity(Player player, Level level, InteractionHand hand, Entity entity, @Nullable Vec3 hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer) || !isSpot(entity) || player.isSpectator()) {
 			return InteractionResult.PASS;
 		}
@@ -239,7 +235,7 @@ public final class PlacedBooks {
 		if (hand != InteractionHand.MAIN_HAND) {
 			return InteractionResult.CONSUME;
 		}
-		Vec3 at = hit != null ? hit.getLocation() : box.position();
+		Vec3 at = hit != null ? hit : box.position();
 		ItemStack main = serverPlayer.getMainHandItem();
 		boolean sneaking = serverPlayer.isSecondaryUseActive();
 		if (placesWith(main, InteractionHand.MAIN_HAND, sneaking)) {
@@ -298,7 +294,7 @@ public final class PlacedBooks {
 		if (!blockClick) {
 			player.swing(hand, swing, true);
 		}
-		return InteractionResult.SUCCESS_SERVER;
+		return InteractionResult.SUCCESS;
 	}
 
 	private static ItemStack oneBook(ServerPlayer player, ItemStack stack, boolean blockClick) {
@@ -334,7 +330,7 @@ public final class PlacedBooks {
 		createSpot(level, next, spot.kind(), facing, oneBook(player, stack, false));
 		putDown(level, player, next, false);
 		player.swing(hand, swing, true);
-		return InteractionResult.SUCCESS_SERVER;
+		return InteractionResult.SUCCESS;
 	}
 
 	private static InteractionResult dropBook(ServerLevel level, ServerPlayer player, Interaction box, Vec3 at) {
@@ -354,7 +350,7 @@ public final class PlacedBooks {
 		level.playSound(null, where.x, where.y, where.z, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		return InteractionResult.SUCCESS_SERVER;
+		return InteractionResult.SUCCESS;
 	}
 
 	private static void putDown(ServerLevel level, ServerPlayer player, BlockPos space, boolean blockClick) {
@@ -368,9 +364,9 @@ public final class PlacedBooks {
 	public static Interaction createSpot(ServerLevel level, BlockPos space, Kind kind, Direction facing, ItemStack book) {
 		Vec3 anchor = PlacedLayout.anchor(space, kind, facing);
 		Display.ItemDisplay display = spawnDisplay(level, anchor, book, PlacedLayout.place(kind, facing, space, 0, 1));
-		Interaction box = EntityTypes.INTERACTION.create(level, EntitySpawnReason.TRIGGERED);
+		Interaction box = EntityType.INTERACTION.create(level);
 		box.addTag(SPOT_TAG);
-		box.snapTo(anchor.x, anchor.y, anchor.z, 0.0F, 0.0F);
+		box.absMoveTo(anchor.x, anchor.y, anchor.z, 0.0F, 0.0F);
 		BookSpot spot = new BookSpot(kind, facing, List.of(book), List.of(display.getUUID()));
 		setSpot(box, spot);
 		resize(box, spot);
@@ -383,12 +379,12 @@ public final class PlacedBooks {
 	}
 
 	private static Display.ItemDisplay spawnDisplay(ServerLevel level, Vec3 anchor, ItemStack book, Place place) {
-		Display.ItemDisplay display = EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+		Display.ItemDisplay display = EntityType.ITEM_DISPLAY.create(level);
 		display.addTag(BOOK_TAG);
 		DisplayAccessor access = (DisplayAccessor) display;
 		access.scribe$setWidth(DISPLAY_BOX_WIDTH);
 		access.scribe$setHeight(DISPLAY_BOX_HEIGHT);
-		display.snapTo(anchor.x, anchor.y, anchor.z, 0.0F, 0.0F);
+		display.absMoveTo(anchor.x, anchor.y, anchor.z, 0.0F, 0.0F);
 		show(display, book, place);
 		level.addFreshEntity(display);
 		return display;
@@ -493,7 +489,7 @@ public final class PlacedBooks {
 	}
 
 	private static Display.@Nullable ItemDisplay displayOf(ServerLevel level, Interaction box, UUID id) {
-		return level.getEntity(id) instanceof Display.ItemDisplay display && !display.isRemoved() && display.entityTags().contains(BOOK_TAG)
+		return level.getEntity(id) instanceof Display.ItemDisplay display && !display.isRemoved() && display.getTags().contains(BOOK_TAG)
 			&& display.position().distanceToSqr(box.position()) < SAME_POINT ? display : null;
 	}
 
@@ -501,7 +497,7 @@ public final class PlacedBooks {
 		if (isSpot(entity)) {
 			SPOTS.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
 			FRESH.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
-		} else if (entity instanceof Display.ItemDisplay display && display.entityTags().contains(BOOK_TAG)) {
+		} else if (entity instanceof Display.ItemDisplay display && display.getTags().contains(BOOK_TAG)) {
 			DISPLAYS.computeIfAbsent(level, l -> new HashMap<>()).put(display, -1L);
 		}
 	}
@@ -521,7 +517,7 @@ public final class PlacedBooks {
 			if (destroyed && spotOf(entity) != null) {
 				breakSpot(level, (Interaction) entity, null);
 			}
-		} else if (entity instanceof Display.ItemDisplay display && display.entityTags().contains(BOOK_TAG)) {
+		} else if (entity instanceof Display.ItemDisplay display && display.getTags().contains(BOOK_TAG)) {
 			Map<Display.ItemDisplay, Long> displays = DISPLAYS.get(level);
 			if (displays != null) {
 				displays.remove(display);

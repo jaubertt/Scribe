@@ -1,4 +1,5 @@
 package scribe.command;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -13,7 +14,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import scribe.compat.ForgeEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -22,7 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -39,9 +40,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
@@ -105,7 +106,7 @@ public final class AuthorCommand {
 	}
 
 	public static void init() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> register(dispatcher));
+		ForgeEvents.onRegisterCommands((dispatcher, context, selection) -> register(dispatcher));
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -145,7 +146,7 @@ public final class AuthorCommand {
 	}
 
 	public static boolean isBook(ItemStack stack) {
-		return stack.has(DataComponents.WRITTEN_BOOK_CONTENT) || stack.has(DataComponents.WRITABLE_BOOK_CONTENT) || EnchantedBooks.is(stack)
+		return ScribeComponents.has(stack, DataComponents.WRITTEN_BOOK_CONTENT) || ScribeComponents.has(stack, DataComponents.WRITABLE_BOOK_CONTENT) || EnchantedBooks.is(stack)
 			|| stack.is(Items.BOOK);
 	}
 
@@ -229,23 +230,23 @@ public final class AuthorCommand {
 	public static @Nullable String knownName(MinecraftServer server, UUID id) {
 		ServerPlayer online = server.getPlayerList().getPlayer(id);
 		if (online != null) {
-			return online.getGameProfile().name();
+			return online.getGameProfile().getName();
 		}
 		return server.services().nameToIdCache().get(id).map(NameAndId::name).orElse(null);
 	}
 
 	public static List<Component> describe(ItemStack book, Function<UUID, @Nullable String> knownName, HolderLookup.@Nullable Provider registries) {
 		List<Component> lines = new ArrayList<>();
-		WrittenBookContent written = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (written != null) {
 			String shown = written.author();
-			Component shownName = StringUtil.isBlank(shown) ? Line.NOBODY.text() : Component.literal(shown);
+			Component shownName = shown.isBlank() ? Line.NOBODY.text() : Component.literal(shown);
 			lines.add(Line.TITLE.text(written.title().raw(), shownName));
 			RealAuthor author = RealAuthor.of(book);
-			boolean recorded = author != null && (author.id() != null || !StringUtil.isBlank(author.name()));
+			boolean recorded = author != null && (author.id() != null || !author.getName().isBlank());
 			if (recorded) {
-				person(lines, Line.REAL, author.id(), author.name(), knownName);
-				if (!StringUtil.isBlank(shown)) {
+				person(lines, Line.REAL, author.id(), author.getName(), knownName);
+				if (!shown.isBlank()) {
 					lines.add((author.penName() ? Line.PEN_NAME : Line.OWN_NAME).text(shown));
 				}
 			} else {
@@ -256,16 +257,16 @@ public final class AuthorCommand {
 			}
 			return lines;
 		}
-		if (book.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (ScribeComponents.has(book, DataComponents.WRITABLE_BOOK_CONTENT)) {
 			lines.add(Line.UNSIGNED.text(book.getHoverName()));
 			return lines;
 		}
 		if (EnchantedBooks.is(book)) {
-			List<Component> names = enchantmentNames(book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY), registries);
+			List<Component> names = enchantmentNames(ScribeComponents.getOrDefault(book, DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY), registries);
 			lines.add(names.isEmpty() ? book.getHoverName() : Line.ENCHANTED.text(book.getHoverName(), ComponentUtils.formatList(names, Component.literal(", "))));
 			EnchantedMaker maker = EnchantedMaker.of(book);
 			if (maker != null) {
-				person(lines, Line.MAKER, maker.id(), maker.name(), knownName);
+				person(lines, Line.MAKER, maker.id(), maker.getName(), knownName);
 			} else {
 				lines.add(Line.NO_MAKER.text());
 			}
@@ -309,7 +310,7 @@ public final class AuthorCommand {
 
 	private static void person(List<Component> lines, Line first, @Nullable UUID id, String name, Function<UUID, @Nullable String> knownName) {
 		String now = id == null ? null : knownName.apply(id);
-		String stored = StringUtil.isBlank(name) ? (now != null ? now : "?") : name;
+		String stored = name.isBlank() ? (now != null ? now : "?") : name;
 		lines.add(first.text(stored));
 		if (id != null) {
 			lines.add(Line.ID.text(ComponentUtils.copyOnClickText(id.toString())));

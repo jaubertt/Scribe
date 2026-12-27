@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 
 public final class PenNames {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -62,7 +62,7 @@ public final class PenNames {
 	}
 
 	public static boolean isOwnBook(ItemStack stack) {
-		if (stack.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (ScribeComponents.has(stack, WRITABLE_BOOK_CONTENT)) {
 			return true;
 		}
 		Player player = Minecraft.getInstance().player;

@@ -1,7 +1,7 @@
 package scribe.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import scribe.compat.ForgeEvents;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -18,7 +18,7 @@ public final class ReloadCommand {
 	}
 
 	public static void init() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> register(dispatcher));
+		ForgeEvents.onRegisterCommands((dispatcher, context, selection) -> register(dispatcher));
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

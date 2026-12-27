@@ -15,14 +15,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.LecternScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WritableBookContent;
+import scribe.compat.WritableBookContent;
 import net.minecraft.world.level.Level;
 
 public final class BookScreens {
@@ -33,7 +33,7 @@ public final class BookScreens {
 		if (!ScribeConfig.get().editorShown() || Keys.shiftHeldNow()) {
 			return false;
 		}
-		WritableBookContent content = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+		WritableBookContent content = ScribeComponents.get(stack, WRITABLE_BOOK_CONTENT);
 		if (content == null) {
 			return false;
 		}
@@ -99,7 +99,7 @@ public final class BookScreens {
 				LecternMenu menu = ((LecternScreen) screen).getMenu();
 				ItemStack book = menu.getBook();
 				Minecraft minecraft = Minecraft.getInstance();
-				WritableBookContent writable = book.get(DataComponents.WRITABLE_BOOK_CONTENT);
+				WritableBookContent writable = ScribeComponents.get(book, WRITABLE_BOOK_CONTENT);
 				if (writable != null && BookNet.lecternEditing() && minecraft.player != null && minecraft.player.mayBuild()) {
 					return new BookEditorScreen(new EditTarget.Lectern(menu), writable);
 				}

@@ -3,12 +3,12 @@ package scribe.client;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 import scribe.RealAuthor;
 import scribe.server.ServerBooks;
@@ -30,7 +30,7 @@ public final class AuthorNames {
 	}
 
 	public static void apply(ItemStack stack, List<Component> lines) {
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		if (written == null || lines.isEmpty()) {
 			return;
 		}
@@ -58,7 +58,7 @@ public final class AuthorNames {
 		if (stored == null || ServerBooks.nameColor(stored) == stored) {
 			return null;
 		}
-		Component name = stack.get(DataComponents.CUSTOM_NAME);
+		Component name = ScribeComponents.get(stack, CUSTOM_NAME);
 		if (name == null || !first.getString().equals(name.getString())) {
 			return null;
 		}

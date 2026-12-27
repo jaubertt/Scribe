@@ -1,4 +1,6 @@
 package scribe.data;
+import scribe.compat.ScribeComponents;
+import net.minecraft.util.Mth;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,13 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import scribe.BookLimits;
 import scribe.server.ServerBooks;
 
@@ -37,7 +39,7 @@ public final class BookData {
 		JsonObject file = json.getAsJsonObject();
 		if (file.has("item")) {
 			return ItemStack.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), file.get("item")).flatMap(stack ->
-				stack.has(DataComponents.WRITTEN_BOOK_CONTENT) ? DataResult.success(stack.copyWithCount(1)) : DataResult.error(() -> "its item is not a written book"));
+				ScribeComponents.has(stack, DataComponents.WRITTEN_BOOK_CONTENT) ? DataResult.success(stack.copyWithCount(1)) : DataResult.error(() -> "its item is not a written book"));
 		}
 		if (!file.has("pages") || !file.get("pages").isJsonArray()) {
 			return DataResult.error(() -> "a book file has \"item\" or \"pages\"");
@@ -54,15 +56,15 @@ public final class BookData {
 			title = title.substring(0, BookLimits.TITLE_CHARS);
 		}
 		String author = file.has("author") ? file.get("author").getAsString() : "";
-		int generation = file.has("generation") ? Math.clamp(file.get("generation").getAsInt(), 0, WrittenBookContent.MAX_GENERATION) : 0;
+		int generation = file.has("generation") ? Mth.clamp(file.get("generation").getAsInt(), 0, WrittenBookContent.MAX_GENERATION) : 0;
 		ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), author, generation, pages, true));
+		ScribeComponents.set(book, DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), author, generation, pages, true));
 		return DataResult.success(ServerBooks.linkContents(book));
 	}
 
 	public static JsonObject writeBook(ItemStack book, HolderLookup.Provider registries) {
 		JsonObject file = new JsonObject();
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (content != null) {
 			file.addProperty("title", content.title().raw());
 			file.addProperty("author", content.author());
@@ -91,7 +93,7 @@ public final class BookData {
 				}
 			}
 		} else if (lootTables != null && lootTables.isJsonArray()) {
-			float chance = file.has("chance") ? Math.clamp(file.get("chance").getAsFloat(), 0.0F, 1.0F) : 1.0F;
+			float chance = file.has("chance") ? Mth.clamp(file.get("chance").getAsFloat(), 0.0F, 1.0F) : 1.0F;
 			for (JsonElement entry : lootTables.getAsJsonArray()) {
 				ResourceLocation table = ResourceLocation.tryParse(entry.getAsString());
 				if (table != null && chance > 0) {
@@ -103,7 +105,7 @@ public final class BookData {
 			return DataResult.error(() -> "a found book file names its \"loot_tables\" and a chance above 0 in each");
 		}
 		OptionalInt generation = file.has("generation")
-			? OptionalInt.of(Math.clamp(file.get("generation").getAsInt(), 0, WrittenBookContent.MAX_GENERATION)) : OptionalInt.empty();
+			? OptionalInt.of(Mth.clamp(file.get("generation").getAsInt(), 0, WrittenBookContent.MAX_GENERATION)) : OptionalInt.empty();
 		return DataResult.success(new Found(book, tables, generation));
 	}
 
@@ -118,12 +120,12 @@ public final class BookData {
 	}
 
 	public static ItemStack withGeneration(ItemStack book, OptionalInt generation) {
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (generation.isEmpty() || content == null || content.generation() == generation.getAsInt()) {
 			return book;
 		}
 		ItemStack out = book.copy();
-		out.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(content.title(), content.author(), generation.getAsInt(), content.pages(), content.resolved()));
+		ScribeComponents.set(out, DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(content.title(), content.author(), generation.getAsInt(), content.pages(), content.resolved()));
 		return out;
 	}
 }

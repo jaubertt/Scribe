@@ -36,7 +36,7 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -45,7 +45,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public class BookReaderScreen extends PagedBookScreen {
@@ -240,7 +240,7 @@ public class BookReaderScreen extends PagedBookScreen {
 	}
 
 	private Component notOwnReason() {
-		WrittenBookContent written = this.stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(this.stack, WRITTEN_BOOK_CONTENT);
 		Object author = written == null ? "?" : AuthorNames.name(written.author(), RealAuthor.isPenName(this.stack));
 		return Component.translatable("scribe.files.not_own", author).withStyle(ChatFormatting.GRAY);
 	}

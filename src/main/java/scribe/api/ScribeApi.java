@@ -29,7 +29,7 @@ public final class ScribeApi {
 
 	public static Optional<Author> realAuthor(ItemStack book) {
 		RealAuthor author = RealAuthor.of(book);
-		return author == null ? Optional.empty() : Optional.of(new Author(author.id(), author.name(), author.penName()));
+		return author == null ? Optional.empty() : Optional.of(new Author(author.id(), author.getName(), author.penName()));
 	}
 
 	public static boolean isInkPot(ItemStack stack) {
