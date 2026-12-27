@@ -4,14 +4,11 @@ import scribe.compat.ScribeComponents;
 import java.util.Optional;
 import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.DyeRecipe;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import scribe.RealAuthor;
@@ -29,36 +26,37 @@ public final class AuthorDyeing {
 		return Component.translatableWithFallback("scribe.author.only_wash", "Only the author can wash this book");
 	}
 
-	static boolean dyesWrittenBook(Recipe<?> recipe, ItemStack result) {
-		return recipe instanceof DyeRecipe && RealAuthor.guardsColor(result);
+	static boolean dyesWrittenBook(ItemStack result) {
+		return RealAuthor.guardsColor(result);
 	}
 
 	public static ItemStack craftedBy(Recipe<?> recipe, ItemStack result, Player player) {
-		if (!result.isEmpty() && recipe instanceof DyeRecipe && BookDyeing.isBook(result) && !BookDyeing.books(player.level())) {
+		if (!result.isEmpty() && BookDyeing.isBook(result) && !BookDyeing.books(player.level())) {
 			return ItemStack.EMPTY;
 		}
-		if (result.isEmpty() || !dyesWrittenBook(recipe, result) || RealAuthor.mayRecolor(result, player)) {
+		if (result.isEmpty() || !dyesWrittenBook(result) || RealAuthor.mayRecolor(result, player)) {
 			return result;
 		}
 		player.sendOverlayMessage(onlyAuthorDyes());
 		return ItemStack.EMPTY;
 	}
 
-	public static Optional<RecipeHolder<CraftingRecipe>> forCrafter(Optional<RecipeHolder<CraftingRecipe>> recipe, CraftingInput input) {
-		if (recipe.isEmpty() || !(recipe.get().value() instanceof DyeRecipe)) {
-			return recipe;
+	public static void tweakCrafterRecipe(Optional<Recipe<?>> recipe, Container input) {
+		if (recipe.isEmpty()) {
+			return;
 		}
-		for (ItemStack stack : input.items()) {
+		for (int i = 0; i < input.getContainerSize(); i++) {
+			ItemStack stack = input.getItem(i);
 			if (RealAuthor.hasAuthor(stack) || (BookDyeing.isBook(stack) && !ScribeConfig.get().bookDyeingOn())) {
-				return Optional.empty();
+				recipe = Optional.empty();
+				return;
 			}
 		}
-		return recipe;
 	}
 
 	public static @Nullable InteractionResult wash(Level level, Player player, ItemStack item) {
 		if (ScribeComponents.has(item, DataComponents.DYED_COLOR) && BookDyeing.isBook(item) && !BookDyeing.books(level)) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
+			return InteractionResult.CONSUME;
 		}
 		if (!ScribeComponents.has(item, DataComponents.DYED_COLOR) || RealAuthor.mayRecolor(item, player)) {
 			return null;

@@ -1,4 +1,5 @@
 package scribe;
+
 import scribe.compat.ScribeComponents;
 
 import scribe.access.LecternAccess;
@@ -22,8 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public final class ClosedLecterns {
@@ -170,14 +169,14 @@ public final class ClosedLecterns {
 		}
 	}
 
-	public static void save(ValueOutput output, boolean closed, boolean hasBook) {
-		if (closed && hasBook) {
-			output.putBoolean(KEY, true);
+	public static void save(CompoundTag tag, boolean closed, boolean hasBook) {
+		if (closed && hasBook && enabled()) {
+			tag.putBoolean(KEY, true);
 		}
 	}
 
-	public static boolean load(ValueInput input) {
-		return input.getBooleanOr(KEY, false);
+	public static boolean load(CompoundTag tag) {
+		return tag.contains(KEY, Tag.TAG_BYTE) && tag.getByte(KEY) != 0;
 	}
 
 	public static void share(CompoundTag tag, boolean closed, boolean hasBook) {

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.CompoundStorage;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,8 +40,13 @@ public abstract class TableDyeMixin extends BlockEntity {
 	}
 
 	@Inject(method = "loadAdditional", at = @At("TAIL"))
-	private void scribe$dyeFromOlderSave(ValueInput input, CallbackInfo ci) {
-		input.read(TableDye.LEGACY_KEY, DyedItemColor.CODEC).ifPresent(dye -> TableDye.set(this, dye));
+	private void scribe$dyeFromOlderSave(CompoundTag tag, CallbackInfo ci) {
+		if (tag.contains(TableDye.LEGACY_KEY)) {
+			DyedItemColor dye = DyedItemColor.CODEC.decode(tag.getCompound(TableDye.LEGACY_KEY)).orElse(null);
+			if (dye != null) {
+				TableDye.set(this, dye);
+			}
+		}
 	}
 
 	@Override
@@ -51,9 +56,9 @@ public abstract class TableDyeMixin extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		CompoundTag tag = super.getUpdateTag(registries);
-		tag.merge(this.saveCustomOnly(registries));
+	public CompoundTag getUpdateTag() {
+		CompoundTag tag = super.getUpdateTag();
+		tag.merge(this.saveCustomOnly());
 		return tag;
 	}
 }

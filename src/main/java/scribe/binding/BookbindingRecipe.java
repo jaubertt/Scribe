@@ -1,43 +1,33 @@
 package scribe.binding;
+
 import scribe.compat.ScribeComponents;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import scribe.compat.DataComponents;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
-import net.minecraft.world.item.crafting.SmithingRecipeInput;
-import net.minecraft.world.item.crafting.display.RecipeDisplay;
-import net.minecraft.world.item.crafting.display.SlotDisplay;
-import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
-import net.minecraft.world.item.equipment.trim.TrimMaterial;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.armortrim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 import scribe.config.ScribeConfig;
 
 public final class BookbindingRecipe implements SmithingRecipe {
-	public enum Part implements StringRepresentable {
+	public enum Part {
 		STRAP("strap"),
 		TRIM("trim"),
 		CLASP("clasp");
 
-		public static final Codec<Part> CODEC = StringRepresentable.fromEnum(Part::values);
-		public static final StreamCodec<ByteBuf, Part> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[i], Part::ordinal);
+		public static final Codec<Part> CODEC = Codec.STRING.codec().xmap(Part::values, part -> part.ordinal());
 
 		private final String name;
 
@@ -45,7 +35,6 @@ public final class BookbindingRecipe implements SmithingRecipe {
 			this.name = name;
 		}
 
-		@Override
 		public String getSerializedName() {
 			return this.name;
 		}
@@ -57,30 +46,29 @@ public final class BookbindingRecipe implements SmithingRecipe {
 		Ingredient.CODEC.fieldOf("base").forGetter(r -> r.base),
 		Ingredient.CODEC.optionalFieldOf("addition").forGetter(r -> r.addition)
 	).apply(i, BookbindingRecipe::new));
-	public static final StreamCodec<RegistryFriendlyByteBuf, BookbindingRecipe> STREAM_CODEC = StreamCodec.composite(
-		Part.STREAM_CODEC, r -> r.part,
+	public static final StreamCodec<ByteBuf, BookbindingRecipe> STREAM_CODEC = StreamCodec.composite(
+		ByteBufCodecs.VARINT.xmap(part -> part.ordinal(), ordinal -> Part.values()[ordinal]),
+		r -> r.part,
 		Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, r -> r.template,
 		Ingredient.CONTENTS_STREAM_CODEC, r -> r.base,
 		Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, r -> r.addition,
 		BookbindingRecipe::new);
 	public static final RecipeSerializer<BookbindingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
-	public static final boolean STRAP_AND_CLASP = true;
 
 	private final Part part;
 	private final Optional<Ingredient> template;
 	private final Ingredient base;
 	private final Optional<Ingredient> addition;
-	private @Nullable PlacementInfo placementInfo;
 
-	public BookbindingRecipe(Part part, Optional<Ingredient> template, Ingredient base, Ingredient addition) {
-		this(part, template, base, Optional.of(addition));
-	}
-
-	public BookbindingRecipe(Part part, Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition) {
+	private BookbindingRecipe(Part part, Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition) {
 		this.part = part;
 		this.template = part == Part.TRIM ? Optional.empty() : template;
 		this.base = base;
 		this.addition = addition;
+	}
+
+	public static BookbindingRecipe of(Part part, Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition) {
+		return new BookbindingRecipe(part, template, base, addition);
 	}
 
 	public Part part() {
@@ -88,7 +76,7 @@ public final class BookbindingRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	public boolean matches(SmithingRecipeInput input, Level level) {
+	public boolean matches(SmithingRecipeInput input, net.minecraft.world.level.Level level) {
 		return ScribeConfig.get().bookbindingOn() && this.fits(input);
 	}
 
@@ -123,7 +111,7 @@ public final class BookbindingRecipe implements SmithingRecipe {
 		Binding current = Binding.of(book);
 		Binding next = switch (this.part) {
 			case STRAP -> {
-				DyeColor dye = input.addition().get(DataComponents.DYE);
+				scribe.compat.DyeColor dye = ScribeComponents.get(input.addition(), scribe.compat.DataComponents.DYED_COLOR);
 				yield dye == null ? null : current.withStrap(dye);
 			}
 			case TRIM -> {
@@ -147,7 +135,7 @@ public final class BookbindingRecipe implements SmithingRecipe {
 			return null;
 		}
 		if (!current.hasStrap()) {
-			return STRAP_AND_CLASP ? current.withStrap(null).withClasp(Clasp.stored(material)) : null;
+			return ScribeConfig.get().bookbindingOn() ? current.withStrap(null).withClasp(Clasp.stored(material)) : null;
 		}
 		return current.withClasp(Clasp.stored(material));
 	}
@@ -189,20 +177,15 @@ public final class BookbindingRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	public PlacementInfo placementInfo() {
-		if (this.placementInfo == null) {
-			this.placementInfo = PlacementInfo.createFromOptionals(List.of(this.template, Optional.of(this.base), this.addition));
-		}
-		return this.placementInfo;
+	public net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
+		return net.minecraft.world.item.crafting.PlacementInfo.EMPTY;
 	}
 
 	@Override
-	public List<RecipeDisplay> display() {
-		return List.of(new SmithingRecipeDisplay(
-			Ingredient.optionalIngredientToDisplay(this.template),
-			this.base.display(),
-			Ingredient.optionalIngredientToDisplay(this.addition),
-			this.base.display(),
-			new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)));
+	public net.minecraft.world.item.crafting.display.List<net.minecraft.world.item.crafting.display.RecipeDisplay> display() {
+		return net.minecraft.world.item.crafting.display.List.of(
+			net.minecraft.world.item.crafting.display.RecipeDisplay.NO_OP,
+			net.minecraft.world.item.crafting.display.SlotDisplay.ItemSlotDisplay.create(Items.SMITHING_TABLE),
+			net.minecraft.world.item.crafting.display.RecipeDisplay.NO_OP);
 	}
 }

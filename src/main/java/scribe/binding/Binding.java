@@ -12,7 +12,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import scribe.compat.CustomModelData;
 import scribe.compat.DyedItemColor;
-import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import net.minecraft.world.item.armortrim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 
 public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial> trim, @Nullable String clasp) {

@@ -1,12 +1,12 @@
 package scribe.colors;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.IntProviders;
@@ -20,16 +20,16 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public final class RandomDyeFunction extends LootItemConditionalFunction {
 	public static final int MOST_DYES = 8;
 	private static final List<DyeColor> EVERY_DYE = List.of(DyeColor.values());
-	public static final MapCodec<RandomDyeFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(fields -> commonFields(fields).and(fields.group(
+	public static final MapCodec<RandomDyeFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(fields -> fields.group(
 		IntProviders.codec(0, MOST_DYES).fieldOf("dyes").forGetter(RandomDyeFunction::dyes),
-		ExtraCodecs.nonEmptyList(DyeColor.CODEC.listOf()).optionalFieldOf("from").forGetter(RandomDyeFunction::from)
-	)).apply(fields, RandomDyeFunction::new));
+		DyeColor.CODEC.listOf().optionalFieldOf("from").forGetter(RandomDyeFunction::from)
+	).apply(fields, RandomDyeFunction::new));
 
 	private final IntProvider dyes;
 	private final Optional<List<DyeColor>> from;
 
-	private RandomDyeFunction(Optional<Holder<LootItemCondition>> condition, IntProvider dyes, Optional<List<DyeColor>> from) {
-		super(condition);
+	private RandomDyeFunction(LootItemCondition[] conditions, IntProvider dyes, Optional<List<DyeColor>> from) {
+		super(conditions);
 		this.dyes = dyes;
 		this.from = from;
 	}
@@ -59,6 +59,10 @@ public final class RandomDyeFunction extends LootItemConditionalFunction {
 		while (mixed.size() < count) {
 			mixed.add(palette.get(random.nextInt(palette.size())));
 		}
-		return DyedItemColor.applyDyes(stack, mixed);
+		DyedItemColor dye = DyedItemColor.applyDyes(null, mixed);
+		if (dye != null) {
+			scribe.compat.ScribeComponents.set(stack, scribe.compat.DataComponents.DYED_COLOR, dye);
+		}
+		return stack;
 	}
 }
