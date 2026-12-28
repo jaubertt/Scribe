@@ -44,7 +44,10 @@ minecraft {
 def portedClient = [
     'scribe/client/ScribeClient.java',
     'scribe/client/ScribePack.java',
-    'scribe/client/mixin/BookViewScreenAccessor.java'
+    'scribe/client/BookNet.java',
+    'scribe/client/colors/CoverTints.java',
+    'scribe/client/mixin/BookViewScreenAccessor.java',
+    'scribe/client/mixin/LecternScreenMixin.java'
 ]
 sourceSets.main.java.srcDir 'src/client/java'
 sourceSets.main.resources.srcDir 'src/client/resources'
