@@ -60,7 +60,7 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 
 	public int strapColor() {
 		DyeColor dye = this.strapDye();
-		return (dye == null ? LEATHER_COLOR : dye.getRGB()) & 0xFFFFFF;
+		return (dye == null ? LEATHER_COLOR : dye.getRelevantValue()) & 0xFFFFFF;
 	}
 
 	public static Binding of(ItemStack stack) {
