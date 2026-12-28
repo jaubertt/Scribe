@@ -36,12 +36,19 @@ public final class ScribeClient {
 			if (mc.player == null) return;
 			InteractionHand hand = event.getHand();
 			net.minecraft.world.item.ItemStack stack = mc.player.getItemInHand(hand);
-			if (BookScreens.openEditor(mc.player, stack, hand)) {
+
+			boolean writable = scribe.compat.ScribeComponents.get(stack, scribe.compat.DataComponents.WRITABLE_BOOK_CONTENT) != null;
+			boolean written = scribe.compat.ScribeComponents.get(stack, scribe.compat.DataComponents.WRITTEN_BOOK_CONTENT) != null;
+			boolean enchanted = stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK);
+
+			if (writable && scribe.config.ScribeConfig.get().editorShown()) {
+				mc.setScreen(new scribe.client.screen.BookEditorScreen(mc.player, stack, hand));
 				event.setCanceled(true);
 				event.setSwingHand(false);
 				return;
 			}
-			if (BookScreens.openReader(hand)) {
+			if ((written || enchanted || writable) && scribe.config.ScribeConfig.get().readerShown()) {
+				mc.setScreen(new scribe.client.screen.BookReaderScreen(stack, hand));
 				event.setCanceled(true);
 				event.setSwingHand(false);
 			}

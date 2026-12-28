@@ -18,7 +18,7 @@ public final class BookScreens {
 	}
 
 	public static boolean openEditor(LocalPlayer player, ItemStack stack, InteractionHand hand) {
-		if (!ScribeConfig.get().editorOn()) return false;
+		if (!ScribeConfig.get().editorShown()) return false;
 		if (ScribeComponents.get(stack, scribe.compat.DataComponents.WRITABLE_BOOK_CONTENT) == null) return false;
 		Minecraft mc = Minecraft.getInstance();
 		mc.setScreen(new scribe.client.screen.BookEditorScreen(player, stack, hand));
