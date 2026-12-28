@@ -1,41 +1,23 @@
 package scribe.client;
 
-import scribe.client.placed.PlacedBooksClient;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import scribe.Scribe;
 
-import scribe.client.colors.ColorsClient;
-import scribe.client.colors.WrittenBookGlint;
-import scribe.client.command.BooksCommand;
-import scribe.client.command.PoseCommand;
-import scribe.client.memory.PageMemory;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
+/**
+ * Forge 1.20.1 client entrypoint (incremental port).
+ * Full client feature wiring is restored as each client subsystem is ported.
+ */
+@Mod.EventBusSubscriber(modid = Scribe.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ScribeClient {
+	private ScribeClient() {
+	}
 
-public final class ScribeClient implements ClientModInitializer {
-	@Override
-	public void onInitializeClient() {
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> BooksCommand.register(dispatcher));
-		UseItemCallback.EVENT.addPhaseOrdering(BookScreens.FIRST, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
-		UseItemCallback.EVENT.register(BookScreens.FIRST, BookScreens::useItem);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> PageMemory.get().save());
-		ClientLifecycleEvents.CLIENT_STARTED.register(WrittenBookGlint::load);
-		ColorsClient.init();
-		BookNet.init();
-		SubtitleTooltip.init();
-		BookInfoTooltip.init();
-		AuthorNames.init();
-		LookAtTooltip.init();
-		ReadingPoseRenderer.init();
-		ReadingPose.init();
-		LecternMotions.init();
-		PoseCommand.init();
-		SignTools.init();
-		PlacedBooksClient.init();
-		scribe.client.ink.InkPotsClient.init();
-		LibrarianBooks.init();
-		LibrarianBookRenderer.init();
-		ScribeKeys.init();
-		ScribePack.init();
+	@SubscribeEvent
+	public static void onClientSetup(FMLClientSetupEvent event) {
+		// TODO(1.20.1-port): wire ported client subsystems here (screens, tooltips, keybinds, renderers).
+		Scribe.LOGGER.info("Scribe client setup (1.20.1 port, incremental)");
 	}
 }

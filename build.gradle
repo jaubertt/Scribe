@@ -40,9 +40,12 @@ minecraft {
     }
 }
 
-// Client sources are re-enabled once the common/server side compiles.
-// sourceSets.main.java.srcDir 'src/client/java'
-// sourceSets.main.resources.srcDir 'src/client/resources'
+// Client sources: incremental 1.20.1 port (un-exclude files as they are ported)
+sourceSets.main.java.srcDir 'src/client/java'
+sourceSets.main.resources.srcDir 'src/client/resources'
+sourceSets.main.java.exclude 'scribe/client/**', 'scribe/api/client/**'
+sourceSets.main.java.include 'scribe/client/ScribeClient.java'
+sourceSets.main.java.include 'scribe/client/ScribePack.java'
 
 repositories {
     mavenCentral()
