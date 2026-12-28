@@ -1,19 +1,22 @@
-{
+﻿{
   "required": false,
   "package": "scribe.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractContainerMenuMixin",
     "BlockEntityAttachmentMixin",
+    "ChunkBookAccessMixin",
     "EntityAttachmentMixin",
-    "BookCopyBindingMixin",
-    "DisplayAccessor",
-    "InteractionAccessor",
-    "LecternMenuMixin",
+    "InkDisplayPersistenceMixin",
+    "ItemEntityExtraMixin",
+    "LecternBlockEntityQuillMixin",
+    "LecternBlockMixin",
+    "LegacySmithingTemplateIconMixin",
+    "LivingEntityQuillMixin",
+    "ServerGamePacketListenerInkMixin",
     "ShelfShareMixin",
-    "TradedBookDyeMixin",
-    "WorkAtPoiMixin",
-    "AbstractVillagerAccessor"
+    "SmithingMenuMaterialMixin",
+    "ThrownEggHatchMixin"
   ],
   "injectors": {
     "defaultRequire": 1
