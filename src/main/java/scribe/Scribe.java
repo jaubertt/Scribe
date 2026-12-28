@@ -7,12 +7,14 @@ import scribe.network.Payloads;
 import scribe.placed.PlacedBooks;
 import scribe.server.ServerBooks;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +27,17 @@ public final class Scribe {
 		IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 		modEventBus.register(this);
 		MinecraftForge.EVENT_BUS.register(this);
+	}
+
+	@SubscribeEvent
+	public void onRegister(RegisterEvent event) {
+		event.register(Registries.RECIPE_SERIALIZER, helper -> {
+			helper.register(Scribe.id("bookbinding"), scribe.binding.BookbindingRecipe.SERIALIZER);
+			helper.register(Scribe.id("ink_dyeing"), scribe.ink.InkDyeing.SERIALIZER);
+		});
+		event.register(Registries.LOOT_FUNCTION_TYPE, helper -> {
+			helper.register(Scribe.id("random_dye"), scribe.colors.RandomDyeFunction.TYPE);
+		});
 	}
 
 	@SubscribeEvent

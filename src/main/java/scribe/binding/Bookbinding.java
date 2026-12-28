@@ -21,7 +21,7 @@ public final class Bookbinding {
 	}
 
 	public static void init() {
-		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("bookbinding"), BookbindingRecipe.SERIALIZER);
+		// registered via RegisterEvent
 	}
 
 	public static boolean isSupported(ResourceKey<?> material) {

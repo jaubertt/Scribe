@@ -39,7 +39,7 @@ public final class InkPots {
 	public static void init() {
 		// 1.20.1 port: recipe serializer registration differs
 		// Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("crafting_with_ink"), InkRecipe.SERIALIZER);
-		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("ink_dyeing"), InkDyeing.SERIALIZER);
+		// registered via RegisterEvent
 		PlacedInk.init();
 		MinecraftForge.EVENT_BUS.register(new Object() {
 			@SubscribeEvent
