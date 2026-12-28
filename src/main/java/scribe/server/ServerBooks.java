@@ -40,7 +40,9 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import scribe.compat.Filterable;
 import net.minecraft.util.StringUtil;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
+import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.network.TextFilter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -309,7 +311,7 @@ public final class ServerBooks {
 		if (!ScribeConfig.get().bookbindingOn()) {
 			return CoverResult.OFF;
 		}
-		if (slot != player.getInventory().getSelectedSlot()) {
+		if (slot != player.getInventory().selected) {
 			return CoverResult.NOT_A_BOOK;
 		}
 		ItemStack book = player.getMainHandItem();
@@ -392,7 +394,7 @@ public final class ServerBooks {
 	}
 
 	public static DesignerResult saveCoverInHand(ServerPlayer player, int slot, FilteredText title, SignDetails details, boolean override) {
-		if (slot != player.getInventory().getSelectedSlot()) {
+		if (slot != player.getInventory().selected) {
 			return DesignerResult.NOT_A_BOOK;
 		}
 		ItemStack book = player.getMainHandItem();
@@ -513,7 +515,7 @@ public final class ServerBooks {
 		ItemStack book;
 		if (slot == BookLimits.OFFHAND_SLOT) {
 			book = player.getOffhandItem();
-		} else if (slot == player.getInventory().getSelectedSlot()) {
+		} else if (slot == player.getInventory().selected) {
 			book = player.getMainHandItem();
 		} else {
 			return SaveResult.NOT_A_BOOK;
@@ -573,7 +575,7 @@ public final class ServerBooks {
 		ItemStack book;
 		if (slot == BookLimits.OFFHAND_SLOT) {
 			book = player.getOffhandItem();
-		} else if (slot == player.getInventory().getSelectedSlot()) {
+		} else if (slot == player.getInventory().selected) {
 			book = player.getMainHandItem();
 		} else {
 			return SaveResult.NOT_A_BOOK;
@@ -640,7 +642,7 @@ public final class ServerBooks {
 		ItemStack written = book.transmuteCopy(Items.WRITTEN_BOOK);
 		ScribeComponents.remove(written, DataComponents.WRITABLE_BOOK_CONTENT);
 		List<Filterable<Component>> content = pages.stream().map(page -> filterable(player, page).map(text -> (Component) Component.literal(text))).toList();
-		ScribeComponents.set(written, DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(filterable(player, title), player.getPlainTextName(), 0, content, true));
+		ScribeComponents.set(written, DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(filterable(player, title), player.getGameProfile().getName(), 0, content, true));
 		applySignDetails(written, details);
 		RealAuthor.stamp(written, player);
 		linkContents(written);
@@ -676,7 +678,7 @@ public final class ServerBooks {
 			return;
 		}
 		Payloads.ReadingState state = new Payloads.ReadingState(player.getId(), reading, offhand);
-		for (ServerPlayer viewer : player.level().getPlayers()) {
+		for (ServerPlayer viewer : player.serverLevel().players()) {
 			if (viewer != player && ScribeNet.canSend(viewer, Payloads.ReadingState.TYPE)) {
 				ScribeNet.send(viewer, state);
 			}
@@ -686,7 +688,7 @@ public final class ServerBooks {
 	private static void turnPages(ServerPlayer player, int leaves) {
 		Payloads.PageTurned turned = pageTurned(player, leaves);
 		if (turned != null && mayShowTurn(player, player.level().getServer().getTickCount())) {
-			for (ServerPlayer viewer : pageTurnReceivers(player, player.level().getPlayers())) {
+			for (ServerPlayer viewer : pageTurnReceivers(player, player.serverLevel().players())) {
 				ScribeNet.send(viewer, turned);
 			}
 		}
@@ -720,7 +722,7 @@ public final class ServerBooks {
 		Payloads.LecternLeavesTurned turned = lecternLeavesTurned(player, payload);
 		if (turned != null && player.containerMenu instanceof LecternMenu menu && ((LecternMenuAccess) menu).scribe$lectern() instanceof LecternBlockEntity lectern
 			&& mayShowTurn(player, player.level().getServer().getTickCount())) {
-			for (ServerPlayer viewer : player.level().getPlayers()) {
+			for (ServerPlayer viewer : player.serverLevel().players()) {
 				if (canSend(viewer, Payloads.LecternLeavesTurned.TYPE)) {
 					ScribeNet.send(viewer, turned);
 				}
@@ -777,7 +779,7 @@ public final class ServerBooks {
 	}
 
 	public static void tellWatchers(ServerPlayer reader, Payloads.ReadingState state) {
-		for (ServerPlayer viewer : player.level().getPlayers()) {
+		for (ServerPlayer viewer : player.serverLevel().players()) {
 			if (viewer != reader && canSend(viewer, Payloads.ReadingState.TYPE)) {
 				ScribeNet.send(viewer, state);
 			}
