@@ -44,8 +44,15 @@ minecraft {
 def portedClient = [
     'scribe/client/ScribeClient.java',
     'scribe/client/ScribePack.java',
+    'scribe/client/BookMotion.java',
     'scribe/client/BookNet.java',
     'scribe/client/colors/CoverTints.java',
+    'scribe/client/compat/Keys.java',
+    'scribe/client/memory/BookmarkStore.java',
+    'scribe/client/text/FormatCodes.java',
+    'scribe/client/text/PageCodec.java',
+    'scribe/client/text/BookCounts.java',
+    'scribe/client/text/Chapters.java',
     'scribe/client/mixin/BookViewScreenAccessor.java',
     'scribe/client/mixin/LecternScreenMixin.java',
     'scribe/client/screen/BookGeometry.java',
@@ -54,7 +61,12 @@ def portedClient = [
     'scribe/client/screen/UnsavedChangesScreen.java',
     'scribe/client/screen/DecorationCuts.java',
     'scribe/client/screen/popup/Popup.java',
+    'scribe/client/screen/popup/HelpPopup.java',
+    'scribe/client/screen/popup/BookmarkPopup.java',
+    'scribe/client/screen/IndexView.java',
     'scribe/client/widget/CornerButton.java',
+    'scribe/client/widget/SpriteButton.java',
+    'scribe/client/widget/InlineField.java',
     'scribe/client/screen/BookScreen.java'
 ]
 sourceSets.main.java.srcDir 'src/client/java'
