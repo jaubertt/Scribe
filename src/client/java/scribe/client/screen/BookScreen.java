@@ -64,6 +64,9 @@ public abstract class BookScreen extends Screen {
 	}
 
 	protected void openSettings() {
+		if (this.minecraft != null) {
+			this.minecraft.setScreen(new SettingsScreen(this));
+		}
 	}
 
 	protected void showHelp() {

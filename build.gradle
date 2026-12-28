@@ -72,7 +72,8 @@ def portedClient = [
     'scribe/client/screen/PagedBookScreen.java',
     'scribe/client/screen/BookReaderScreen.java',
     'scribe/client/screen/LecternBookScreen.java',
-    'scribe/client/screen/BookEditorScreen.java'
+    'scribe/client/screen/BookEditorScreen.java',
+    'scribe/client/screen/SettingsScreen.java'
 ]
 sourceSets.main.java.srcDir 'src/client/java'
 sourceSets.main.resources.srcDir 'src/client/resources'
