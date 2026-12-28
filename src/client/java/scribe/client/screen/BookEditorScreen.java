@@ -141,7 +141,7 @@ public class BookEditorScreen extends BookScreen implements UnsavedChangesScreen
 		scribe.compat.ItemComponents.set(signed, DataComponents.WRITTEN_BOOK_CONTENT,
 			new WrittenBookContent(title, this.owner.getGameProfile().getName(), 0, cleaned, true));
 
-		replaceBook(signed);
+		replaceBook(signed, title);
 		this.dirty = false;
 		this.minecraft.setScreen(null);
 	}
@@ -153,16 +153,29 @@ public class BookEditorScreen extends BookScreen implements UnsavedChangesScreen
 		while (cleaned.size() > 1 && cleaned.get(cleaned.size() - 1).isBlank()) cleaned.remove(cleaned.size() - 1);
 		ItemStack copy = this.book.copy();
 		scribe.compat.ItemComponents.set(copy, DataComponents.WRITABLE_BOOK_CONTENT, new WritableBookContent(cleaned));
-		replaceBook(copy);
+		replaceBook(copy, null);
 		this.dirty = false;
 	}
 
-	private void replaceBook(ItemStack newStack) {
+	private void replaceBook(ItemStack newStack, @Nullable String signTitle) {
 		if (this.minecraft == null || this.minecraft.gameMode == null || this.minecraft.player == null) return;
 		int slot = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().selected : 40;
 		this.owner.setItemInHand(this.hand, newStack);
 		this.minecraft.gameMode.handleCreativeModeItemAdd(newStack, slot);
-		// send local inventory update via server command not available; rely on creative/singleplayer, or server sync on close.
+		// Survival/server sync (1.20.1 vanilla packet).
+		try {
+			java.util.List<String> raw = new java.util.ArrayList<>();
+			var w = ScribeComponents.get(newStack, DataComponents.WRITABLE_BOOK_CONTENT);
+			if (w != null) { for (var f : w.pages()) raw.add(f.getString()); }
+			else {
+				var wb = ScribeComponents.get(newStack, DataComponents.WRITTEN_BOOK_CONTENT);
+				if (wb != null) { for (var pg : wb.pages()) raw.add(pg.getString()); }
+			}
+			java.util.Optional<String> titleOpt = signTitle == null ? java.util.Optional.empty() : java.util.Optional.of(signTitle);
+			this.minecraft.player.connection.send(new net.minecraft.network.protocol.game.ServerboundEditBookPacket(slot, raw, titleOpt));
+		} catch (RuntimeException ignored) {
+			// best-effort; local/creative path already applied
+		}
 	}
 
 	@Override
