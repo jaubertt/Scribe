@@ -56,6 +56,7 @@ def portedClient = [
     'scribe/client/text/Chapters.java',
     'scribe/client/mixin/BookViewScreenAccessor.java',
     'scribe/client/mixin/LecternScreenMixin.java',
+    'scribe/client/mixin/LocalPlayerMixin.java',
     'scribe/client/screen/BookGeometry.java',
     'scribe/client/screen/BookStyle.java',
     'scribe/client/screen/WheelSteps.java',
