@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.component.DataComponents;
+import scribe.network.ScribeNet;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import org.jspecify.annotations.Nullable;
 import scribe.access.LecternMenuAccess;
 import scribe.config.ScribeConfig;
+import scribe.compat.ScribeComponents;
 import scribe.network.Payloads;
 
 public final class LecternLocks {
@@ -26,7 +27,7 @@ public final class LecternLocks {
 
 	private record Writer(UUID id, String name, WeakReference<ServerPlayer> player, int containerId, long lastActive) {
 		Writer(ServerPlayer player, int containerId, long lastActive) {
-			this(player.getUUID(), player.getGameProfile().name(), new WeakReference<>(player), containerId, lastActive);
+			this(player.getUUID(), player.getGameProfile().getName(), new WeakReference<>(player), containerId, lastActive);
 		}
 
 		Writer typedAt(long now) {
@@ -64,7 +65,7 @@ public final class LecternLocks {
 	}
 
 	public static @Nullable String writerOtherThan(LecternBlockEntity lectern, Player player, long now) {
-		if (!ScribeConfig.get().lecternEditingOn() || !lectern.getBook().has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (!ScribeConfig.get().lecternEditingOn() || lectern.getBook() == null || !scribe.compat.ScribeComponents.has(lectern.getBook(), DataComponents.WRITABLE_BOOK_CONTENT)) {
 			return null;
 		}
 		Writer writer = valid(lectern, now);
@@ -76,20 +77,20 @@ public final class LecternLocks {
 		if (writer == null) {
 			return false;
 		}
-		player.sendOverlayMessage(Component.translatableWithFallback("scribe.lectern.writing", "%s is writing in this book", writer));
+		player.displayClientMessage(Component.translatable("scribe.lectern.writing", writer), true);
 		return true;
 	}
 
 	public static void menuOpened(LecternBlockEntity lectern, ServerPlayer player, int containerId) {
-		if (!applies(lectern, player) || !ServerPlayNetworking.canSend(player, Payloads.LecternWriter.TYPE)) {
+		if (!applies(lectern, player) || !ScribeNet.canSend(player, Payloads.LecternWriter.TYPE)) {
 			return;
 		}
 		String writer = claim(lectern, player, containerId, now(lectern));
-		ServerPlayNetworking.send(player, new Payloads.LecternWriter(containerId, writer));
+		ScribeNet.send(player, new Payloads.LecternWriter(containerId, writer));
 	}
 
 	public static boolean applies(LecternBlockEntity lectern, ServerPlayer player) {
-		return ScribeConfig.get().lecternEditingOn() && lectern.getBook().has(DataComponents.WRITABLE_BOOK_CONTENT) && player.mayBuild();
+		return ScribeConfig.get().lecternEditingOn() && lectern.getBook() != null && scribe.compat.ScribeComponents.has(lectern.getBook(), DataComponents.WRITABLE_BOOK_CONTENT) && player.mayBuild();
 	}
 
 	public static String claim(LecternBlockEntity lectern, ServerPlayer player, int containerId, long now) {
@@ -103,7 +104,7 @@ public final class LecternLocks {
 		}
 		take(lectern, player, containerId, now);
 		if (held != null && !held.id().equals(player.getUUID())) {
-			tellPenTaken(lectern, held, player.getGameProfile().name());
+			tellPenTaken(lectern, held, player.getGameProfile().getName());
 		}
 		return "";
 	}
@@ -115,8 +116,8 @@ public final class LecternLocks {
 			take(lectern, player, containerId, now);
 			return true;
 		}
-		if (ServerPlayNetworking.canSend(player, Payloads.LecternWriter.TYPE)) {
-			ServerPlayNetworking.send(player, new Payloads.LecternWriter(containerId, writer.name()));
+		if (ScribeNet.canSend(player, Payloads.LecternWriter.TYPE)) {
+			ScribeNet.send(player, new Payloads.LecternWriter(containerId, writer.name()));
 		}
 		return false;
 	}
@@ -167,7 +168,7 @@ public final class LecternLocks {
 			readers.removeIf(reader -> reader.id().equals(player.getUUID()));
 		}
 		if (before == null || !before.id().equals(player.getUUID())) {
-			tellReaders(lectern, player.getGameProfile().name());
+			tellReaders(lectern, player.getGameProfile().getName());
 		}
 	}
 
@@ -180,10 +181,10 @@ public final class LecternLocks {
 			Reader reader = line.next();
 			ServerPlayer next = reader.atLectern(lectern);
 			line.remove();
-			if (next != null && applies(lectern, next) && ServerPlayNetworking.canSend(next, Payloads.LecternWriter.TYPE)) {
+			if (next != null && applies(lectern, next) && ScribeNet.canSend(next, Payloads.LecternWriter.TYPE)) {
 				take(lectern, next, reader.containerId(), now(lectern));
 				next.containerMenu.broadcastChanges();
-				ServerPlayNetworking.send(next, new Payloads.LecternWriter(reader.containerId(), ""));
+				ScribeNet.send(next, new Payloads.LecternWriter(reader.containerId(), ""));
 				return;
 			}
 		}
@@ -199,8 +200,8 @@ public final class LecternLocks {
 			ServerPlayer player = reader.atLectern(lectern);
 			if (player == null) {
 				gone.add(reader);
-			} else if (ServerPlayNetworking.canSend(player, Payloads.LecternWriter.TYPE)) {
-				ServerPlayNetworking.send(player, new Payloads.LecternWriter(reader.containerId(), writer));
+			} else if (ScribeNet.canSend(player, Payloads.LecternWriter.TYPE)) {
+				ScribeNet.send(player, new Payloads.LecternWriter(reader.containerId(), writer));
 			}
 		}
 		readers.removeAll(gone);
@@ -227,8 +228,8 @@ public final class LecternLocks {
 	private static void tellPenTaken(LecternBlockEntity lectern, Writer former, String newWriter) {
 		ServerPlayer player = former.inGame();
 		if (player != null && player.containerMenu instanceof LecternMenu menu && menu.containerId == former.containerId()
-			&& ServerPlayNetworking.canSend(player, Payloads.LecternWriter.TYPE)) {
-			ServerPlayNetworking.send(player, new Payloads.LecternWriter(former.containerId(), newWriter));
+			&& ScribeNet.canSend(player, Payloads.LecternWriter.TYPE)) {
+			ScribeNet.send(player, new Payloads.LecternWriter(former.containerId(), newWriter));
 		}
 	}
 

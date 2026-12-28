@@ -19,12 +19,12 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WritableBookContent;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WritableBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class PageMemory {
@@ -48,7 +48,7 @@ public final class PageMemory {
 	}
 
 	public static String keyFor(ItemStack stack) {
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		if (written != null) {
 			StringBuilder sb = new StringBuilder("w|").append(written.title().raw()).append('|').append(written.author());
 			for (Filterable<Component> page : written.pages()) {
@@ -56,7 +56,7 @@ public final class PageMemory {
 			}
 			return hash(sb.toString());
 		}
-		WritableBookContent writable = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+		WritableBookContent writable = ScribeComponents.get(stack, WRITABLE_BOOK_CONTENT);
 		if (writable != null) {
 			return keyForPages(writable.getPages(false).toList());
 		}
@@ -64,7 +64,7 @@ public final class PageMemory {
 	}
 
 	public static @Nullable String textKey(ItemStack stack) {
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		if (written == null) {
 			return null;
 		}

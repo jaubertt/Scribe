@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -39,16 +39,16 @@ import scribe.ink.InkPots;
 import scribe.ink.PlacedInk;
 
 public final class InkPotsClient {
-	private static final Identifier[] ITEM_MODELS = new Identifier[DyeColor.values().length];
+	private static final ResourceLocation[] ITEM_MODELS = new ResourceLocation[DyeColor.values().length];
 
 	static {
 		for (DyeColor color : DyeColor.values()) {
 			ITEM_MODELS[color.getId()] = Scribe.id(color.getSerializedName() + "_ink_bottle");
 		}
 	}
-	public static final Identifier PLACED_MODEL = Scribe.id("placed_ink_pot");
-	public static final Identifier PLACED_OPEN_MODEL = Scribe.id("placed_ink_pot_open");
-	public static final Identifier PLACED_QUILL_MODEL = Scribe.id("placed_ink_quill");
+	public static final ResourceLocation PLACED_MODEL = Scribe.id("placed_ink_pot");
+	public static final ResourceLocation PLACED_OPEN_MODEL = Scribe.id("placed_ink_pot_open");
+	public static final ResourceLocation PLACED_QUILL_MODEL = Scribe.id("placed_ink_quill");
 	public static final RenderStateDataKey<Matrix4f> FRAME = RenderStateDataKey.create(() -> "scribe:placed_ink_frame");
 	public static final RenderStateDataKey<Outline> OUTLINE = RenderStateDataKey.create(() -> "scribe:placed_ink_outline");
 
@@ -61,7 +61,7 @@ public final class InkPotsClient {
 		LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register(InkPotsClient::extractOutline);
 	}
 
-	public static @Nullable Identifier itemModel(ItemStack stack, @Nullable Identifier model) {
+	public static @Nullable ResourceLocation itemModel(ItemStack stack, @Nullable ResourceLocation model) {
 		if (PlacedInk.isQuillCopy(stack)) {
 			return PLACED_QUILL_MODEL;
 		}
@@ -76,7 +76,7 @@ public final class InkPotsClient {
 		return color == null ? model : itemModel(color);
 	}
 
-	public static Identifier itemModel(DyeColor color) {
+	public static ResourceLocation itemModel(DyeColor color) {
 		return ITEM_MODELS[color.getId()];
 	}
 

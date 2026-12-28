@@ -13,7 +13,7 @@ import scribe.client.ink.InkPotsClient;
 
 @Mixin(DisplayRenderer.ItemDisplayRenderer.class)
 public abstract class InkDisplayRendererMixin {
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Display$ItemDisplay;Lnet/minecraft/client/renderer/entity/state/ItemDisplayEntityRenderState;F)V",
+	@Inject(method = "render(Lnet/minecraft/world/entity/Display$ItemDisplay;Lnet/minecraft/client/renderer/entity/state/ItemDisplayEntityRenderState;F)V",
 		at = @At("RETURN"))
 	private void scribe$inkExtract(Display.ItemDisplay entity, ItemDisplayEntityRenderState state, float partialTicks, CallbackInfo ci) {
 		InkPotsClient.extract(entity, state);

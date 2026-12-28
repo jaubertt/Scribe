@@ -29,7 +29,7 @@ public record BookSpot(Kind kind, Direction facing, List<ItemStack> books, List<
 	private record Saved(ItemStack book, UUID display) {
 		static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
 			ItemStack.CODEC.fieldOf("book").forGetter(Saved::book),
-			UUIDUtil.CODEC.lenientOptionalFieldOf("display", NO_DISPLAY).forGetter(Saved::display)
+			UUIDUtil.CODEC .optionalFieldOf("display", NO_DISPLAY).forGetter(Saved::display)
 		).apply(i, Saved::new));
 	}
 
@@ -53,8 +53,8 @@ public record BookSpot(Kind kind, Direction facing, List<ItemStack> books, List<
 	};
 
 	public static final Codec<BookSpot> CODEC = RecordCodecBuilder.create(i -> i.group(
-		KIND_CODEC.lenientOptionalFieldOf("kind", Kind.PILE).forGetter(BookSpot::kind),
-		Direction.CODEC.lenientOptionalFieldOf("facing", Direction.NORTH).forGetter(BookSpot::facing),
+		KIND_CODEC .optionalFieldOf("kind", Kind.PILE).forGetter(BookSpot::kind),
+		Direction.CODEC .optionalFieldOf("facing", Direction.NORTH).forGetter(BookSpot::facing),
 		SAVED_BOOKS.fieldOf("books").forGetter(BookSpot::saved)
 	).apply(i, BookSpot::fromSaved));
 

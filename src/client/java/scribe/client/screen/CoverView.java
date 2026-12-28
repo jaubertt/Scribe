@@ -14,26 +14,25 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.gui.GuiGraphics;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
+import scribe.compat.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.ItemLore;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class CoverView {
 	public static final int WIDTH = 146;
 	public static final int HEIGHT = 180;
-	static final Identifier COVER = Scribe.id("textures/gui/cover.png");
-	static final Identifier STRAP = Scribe.id("textures/gui/cover_strap.png");
-	static final Identifier STRAP_KEEPER = Scribe.id("textures/gui/cover_strap_keeper.png");
+	static final ResourceLocation COVER = Scribe.id("textures/gui/cover.png");
+	static final ResourceLocation STRAP = Scribe.id("textures/gui/cover_strap.png");
+	static final ResourceLocation STRAP_KEEPER = Scribe.id("textures/gui/cover_strap_keeper.png");
 	static final int SPINE_WIDTH = 11;
 	static final int CORNERS_X = 118;
 	static final int CORNERS_WIDTH = 28;
@@ -121,7 +120,7 @@ public final class CoverView {
 	}
 
 	public static boolean wanted(ItemStack stack) {
-		return ScribeConfig.get().coversShown() && stack.has(DataComponents.WRITTEN_BOOK_CONTENT);
+		return ScribeConfig.get().coversShown() && ScribeComponents.has(stack, WRITTEN_BOOK_CONTENT);
 	}
 
 	public static @Nullable CoverView of(ItemStack stack, Font font, boolean filtered) {
@@ -129,7 +128,7 @@ public final class CoverView {
 	}
 
 	static @Nullable CoverView build(ItemStack stack, int cover, Font font, boolean filtered) {
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		if (written == null) {
 			return null;
 		}
@@ -205,7 +204,7 @@ public final class CoverView {
 	}
 
 	static List<String> subtitleLines(ItemStack stack) {
-		ItemLore lore = stack.get(DataComponents.LORE);
+		ItemLore lore = ScribeComponents.get(stack, LORE);
 		List<String> out = new ArrayList<>();
 		if (lore != null) {
 			for (Component line : lore.lines()) {
@@ -220,7 +219,7 @@ public final class CoverView {
 		return out;
 	}
 
-	static Identifier strapFor(@Nullable String material) {
+	static ResourceLocation strapFor(@Nullable String material) {
 		return material != null && !Clasp.isLeather(material) ? STRAP : STRAP_KEEPER;
 	}
 
@@ -244,31 +243,31 @@ public final class CoverView {
 		return corner == null ? TRIANGLES : corner;
 	}
 
-	static Identifier decorationSprite(String decoration, String metal) {
+	static ResourceLocation decorationSprite(String decoration, String metal) {
 		return Scribe.id("gui/decoration/" + decoration + "_" + metal);
 	}
 
-	static Identifier cutSprite(String decoration, String metal) {
+	static ResourceLocation cutSprite(String decoration, String metal) {
 		return Scribe.id("gui/decoration/cuts/" + decoration + "_" + metal);
 	}
 
-	static Identifier carvedTexture(String decoration) {
+	static ResourceLocation carvedTexture(String decoration) {
 		return Scribe.id("textures/gui/decoration/carved/" + decoration + ".png");
 	}
 
-	static Identifier carvedEdgeTexture(String decoration) {
+	static ResourceLocation carvedEdgeTexture(String decoration) {
 		return Scribe.id("textures/gui/decoration/carved_edge/" + decoration + ".png");
 	}
 
-	static Identifier carvedCutTexture(String decoration) {
+	static ResourceLocation carvedCutTexture(String decoration) {
 		return Scribe.id("textures/gui/decoration/carved/cuts/" + decoration + ".png");
 	}
 
-	static Identifier carvedEdgeCutTexture(String decoration) {
+	static ResourceLocation carvedEdgeCutTexture(String decoration) {
 		return Scribe.id("textures/gui/decoration/carved_edge/cuts/" + decoration + ".png");
 	}
 
-	static Identifier spineSprite(String metal) {
+	static ResourceLocation spineSprite(String metal) {
 		return Scribe.id("gui/cover/trim_spine_" + metal);
 	}
 
@@ -490,7 +489,7 @@ public final class CoverView {
 		return this.plaque != null ? this.plaque.textTop() : textTop(this.title.size(), this.subtitle.size());
 	}
 
-	@Nullable Identifier strap() {
+	@Nullable ResourceLocation strap() {
 		return this.binding.hasStrap() ? strapFor(this.claspMaterial) : null;
 	}
 
@@ -498,16 +497,16 @@ public final class CoverView {
 		return this.tones.clone();
 	}
 
-	public void drawArt(GuiGraphicsExtractor graphics, int x, int y) {
+	public void drawArt(GuiGraphics graphics, int x, int y) {
 		this.drawArt(graphics, x, y, true);
 	}
 
-	public void drawArt(GuiGraphicsExtractor graphics, int x, int y, boolean withPlaque) {
+	public void drawArt(GuiGraphics graphics, int x, int y, boolean withPlaque) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, COVER, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT, this.cover);
 		if (this.decoration != null) {
 			this.drawDecoration(graphics, x, y);
 		}
-		Identifier strap = this.strap();
+		ResourceLocation strap = this.strap();
 		if (strap != null) {
 			graphics.blit(RenderPipelines.GUI_TEXTURED, strap, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT, ARGB.opaque(this.binding.strapColor()));
 		}
@@ -527,7 +526,7 @@ public final class CoverView {
 		}
 	}
 
-	private void drawDecoration(GuiGraphicsExtractor graphics, int x, int y) {
+	private void drawDecoration(GuiGraphics graphics, int x, int y) {
 		int dx = x + DECORATION_X;
 		int dy = y + DECORATION_Y;
 		int w = DECORATION_WIDTH / DECORATION_CELL;
@@ -551,8 +550,8 @@ public final class CoverView {
 		} else if (cut == null) {
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, decorationSprite(this.decoration, this.decorationMetal), dx, dy, DECORATION_WIDTH, DECORATION_HEIGHT);
 		} else {
-			Identifier whole = decorationSprite(this.decoration, this.decorationMetal);
-			Identifier sheets = cutSprite(this.decoration, this.decorationMetal);
+			ResourceLocation whole = decorationSprite(this.decoration, this.decorationMetal);
+			ResourceLocation sheets = cutSprite(this.decoration, this.decorationMetal);
 			int sheetWidth = cutSheetWidth(cut);
 			drawCut(cut, dx, dy, (sheet, u, v, px, py, pw, ph) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sheet ? sheets : whole,
 				sheet ? sheetWidth : DECORATION_WIDTH, sheet ? 2 * CUT_HEIGHT : DECORATION_HEIGHT, u, v, px, py, pw, ph));
@@ -579,7 +578,7 @@ public final class CoverView {
 		part.draw(true, u, zh, dx + zx, dy + DECORATION_HEIGHT - zh, zw, zh);
 	}
 
-	public void drawText(GuiGraphicsExtractor graphics, Font font, int x, int y) {
+	public void drawText(GuiGraphics graphics, Font font, int x, int y) {
 		int center = x + TEXT_CENTER;
 		int line = y + this.textTop();
 		Style bold = Style.EMPTY.withBold(true);
@@ -604,7 +603,7 @@ public final class CoverView {
 		}
 	}
 
-	private void pressed(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int center, int y, int color, int shadow) {
+	private void pressed(GuiGraphics graphics, Font font, FormattedCharSequence text, int center, int y, int color, int shadow) {
 		int x = center - font.width(text) / 2;
 		graphics.text(font, text, x + 1, y + 1, shadow, false);
 		graphics.text(font, text, x, y, color, false);

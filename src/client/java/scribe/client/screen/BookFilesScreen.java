@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -364,19 +364,19 @@ public class BookFilesScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-		graphics.centeredText(this.font, this.title, this.width / 2, this.exporting ? this.height / 2 - 60 : 12, 0xFFFFFFFF);
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+		super.render(graphics, mouseX, mouseY, a);
+		graphics.drawCenteredString(this.font, this.title, this.width / 2, this.exporting ? this.height / 2 - 60 : 12, 0xFFFFFFFF);
 		Component where = Component.translatable("scribe.files.folder_hint", "scribe/books").withStyle(ChatFormatting.GRAY);
 		if (this.exporting) {
-			graphics.centeredText(this.font, where, this.width / 2, this.height / 2 - 46, 0xFFA0A0A0);
+			graphics.drawCenteredString(this.font, where, this.width / 2, this.height / 2 - 46, 0xFFA0A0A0);
 		} else if (this.entries.isEmpty()) {
 			Component empty = Component.translatable(this.all.isEmpty() ? "scribe.files.empty" : "scribe.files.no_match");
-			graphics.centeredText(this.font, empty, this.width / 2, this.height / 2 - 10, 0xFFA0A0A0);
-			graphics.centeredText(this.font, where, this.width / 2, this.height / 2 + 4, 0xFFA0A0A0);
+			graphics.drawCenteredString(this.font, empty, this.width / 2, this.height / 2 - 10, 0xFFA0A0A0);
+			graphics.drawCenteredString(this.font, where, this.width / 2, this.height / 2 + 4, 0xFFA0A0A0);
 		}
 		if (this.status != null) {
-			graphics.centeredText(this.font, this.status, this.width / 2, this.height - 42, 0xFFFFFFFF);
+			graphics.drawCenteredString(this.font, this.status, this.width / 2, this.height - 42, 0xFFFFFFFF);
 		}
 	}
 

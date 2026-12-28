@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
 import net.minecraft.client.gui.components.TextCursorUtils;
@@ -87,7 +87,7 @@ public class PageEditor extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		String value = this.field.value();
 		int left = this.textLeft();
 		int top = this.textTop();
@@ -152,7 +152,7 @@ public class PageEditor extends AbstractWidget {
 		}
 	}
 
-	private void drawSelection(GuiGraphicsExtractor graphics, String value, List<int[]> lines, int left, int top) {
+	private void drawSelection(GuiGraphics graphics, String value, List<int[]> lines, int left, int top) {
 		int start = this.field.selectionStart();
 		int end = this.field.selectionEnd();
 		int y = top;
@@ -183,7 +183,7 @@ public class PageEditor extends AbstractWidget {
 		return Chapters.paragraphStart(value, lines.get(n + 1)[0]) == Chapters.paragraphStart(value, lines.get(n)[0]);
 	}
 
-	private void drawMarks(GuiGraphicsExtractor graphics, String value, int[] line, String prefix, int left, int y) {
+	private void drawMarks(GuiGraphics graphics, String value, int[] line, String prefix, int left, int y) {
 		for (int i = line[0]; i < line[1]; i++) {
 			if (FormatCodes.isCodeAt(value, i)) {
 				char code = Character.toLowerCase(value.charAt(i + 1));

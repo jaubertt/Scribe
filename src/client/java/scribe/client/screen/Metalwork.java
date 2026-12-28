@@ -1,8 +1,7 @@
 package scribe.client.screen;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
 import scribe.binding.Bookbinding;
@@ -58,19 +57,19 @@ public final class Metalwork {
 		return "ornate".equals(design) || plaque(design);
 	}
 
-	static Identifier sprite(String design, String metal) {
+	static ResourceLocation sprite(String design, String metal) {
 		return Scribe.id("gui/cover/metalwork/" + (plaque(design) ? "ornate" : design) + "_" + metal);
 	}
 
-	static Identifier strapEndSprite(String metal) {
+	static ResourceLocation strapEndSprite(String metal) {
 		return Scribe.id("gui/cover/metalwork/strap_end_" + metal);
 	}
 
-	public static Identifier miniSprite(String design, String metal) {
+	public static ResourceLocation miniSprite(String design, String metal) {
 		return Scribe.id("gui/cover/metalwork/mini_" + design + "_" + metal);
 	}
 
-	static Identifier plaqueSprite(String metal) {
+	static ResourceLocation plaqueSprite(String metal) {
 		return Scribe.id("cover/plaque/" + metal);
 	}
 
@@ -109,11 +108,11 @@ public final class Metalwork {
 			height);
 	}
 
-	static void drawPlaque(GuiGraphicsExtractor graphics, int x, int y, Plaque plaque, String metal) {
+	static void drawPlaque(GuiGraphics graphics, int x, int y, Plaque plaque, String metal) {
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, plaqueSprite(metal), x + plaque.x(), y + plaque.y(), plaque.width(), plaque.height());
 	}
 
-	public static void draw(GuiGraphicsExtractor graphics, int x, int y, String design, String metal) {
+	public static void draw(GuiGraphics graphics, int x, int y, String design, String metal) {
 		if (strapEnd(design)) {
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, strapEndSprite(metal), x + STRAP_END_X, y + STRAP_END_Y, STRAP_END_WIDTH, STRAP_END_HEIGHT);
 		}

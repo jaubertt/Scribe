@@ -1,9 +1,14 @@
 package scribe;
+import scribe.compat.ScribeComponents;
+import net.minecraft.util.Mth;
 
 import scribe.config.ScribeConfig;
 import scribe.mixin.AbstractVillagerAccessor;
 import scribe.network.LibrarianReadingPayload;
 import scribe.server.BookPreview;
+import scribe.network.ScribeNet;
+import scribe.compat.DataComponents;
+import scribe.compat.ForgeEvents;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -11,24 +16,17 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.jspecify.annotations.Nullable;
 
@@ -83,24 +81,24 @@ public final class LibrarianReading {
 	}
 
 	public static void init() {
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ForgeEvents.onEntityJoinLevel((entity, level) -> {
 			if (entity instanceof Villager villager) {
 				watch(villager);
 			}
 		});
-		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+		ForgeEvents.onEntityLeaveLevel((entity, level) -> {
 			if (entity instanceof Villager villager) {
 				forget(villager);
 			}
 		});
-		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
-		EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
+		ForgeEvents.onServerTick(server -> tick());
+		ForgeEvents.onPlayerStartTracking((viewer, entity) -> {
 			LibrarianReadingPayload state = trackingPayload(entity, viewer);
 			if (state != null) {
-				ServerPlayNetworking.send(viewer, state);
+				ScribeNet.send(viewer, state);
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
+		ForgeEvents.onServerStopped(server -> clear());
 	}
 
 	public static @Nullable Stop why(boolean gone, boolean librarian, boolean sleeping, boolean panicking, boolean atWork, boolean trading,
@@ -130,7 +128,7 @@ public final class LibrarianReading {
 	}
 
 	public static int duration(int roll) {
-		return MIN_TICKS + Math.clamp(roll, 0, MAX_TICKS - MIN_TICKS);
+		return MIN_TICKS + Mth.clamp(roll, 0, MAX_TICKS - MIN_TICKS);
 	}
 
 	public static ItemStack chooseBook(@Nullable Collection<ItemStack> results, int pick) {
@@ -149,7 +147,7 @@ public final class LibrarianReading {
 	}
 
 	public static boolean sellsEnchantedBook(ItemStack result) {
-		return result.is(Items.ENCHANTED_BOOK) && !result.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
+		return result.is(Items.ENCHANTED_BOOK) && !ScribeComponents.getOrDefault(result, DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
 	}
 
 	public static @Nullable List<ItemStack> offerResults(Villager villager) {
@@ -311,8 +309,8 @@ public final class LibrarianReading {
 	}
 
 	private static void tellWatchers(Villager villager, LibrarianReadingPayload state) {
-		for (ServerPlayer viewer : receivers(PlayerLookup.tracking(villager))) {
-			ServerPlayNetworking.send(viewer, state);
+		for (ServerPlayer viewer : villager.level().players().stream().filter(p -> p instanceof ServerPlayer).map(p -> (ServerPlayer)p).toList()) {
+			ScribeNet.send(viewer, state);
 		}
 	}
 
@@ -328,7 +326,7 @@ public final class LibrarianReading {
 
 	private static boolean takes(ServerPlayer player) {
 		try {
-			return ServerPlayNetworking.canSend(player, LibrarianReadingPayload.TYPE);
+			return ScribeNet.canSend(player, LibrarianReadingPayload.TYPE);
 		} catch (RuntimeException noConnection) {
 			return false;
 		}

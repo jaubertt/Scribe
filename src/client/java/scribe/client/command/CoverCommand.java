@@ -18,7 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -137,7 +137,7 @@ public final class CoverCommand {
 	}
 
 	static boolean mayChange(ItemStack book, UUID player, String playerName) {
-		return !book.has(DataComponents.WRITTEN_BOOK_CONTENT) || RealAuthor.isAuthor(book, player, playerName);
+		return !ScribeComponents.has(book, WRITTEN_BOOK_CONTENT) || RealAuthor.isAuthor(book, player, playerName);
 	}
 
 	private static int change(CommandContext<FabricClientCommandSource> context, CoverEdit edit) throws CommandSyntaxException {
@@ -207,7 +207,7 @@ public final class CoverCommand {
 		if (!designer) {
 			return Component.translatable("scribe.cover_edit.needs_scribe");
 		}
-		if (!held.is(Items.WRITTEN_BOOK) || !held.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
+		if (!held.is(Items.WRITTEN_BOOK) || !ScribeComponents.has(held, WRITTEN_BOOK_CONTENT)) {
 			return Component.translatable("scribe.cover_edit.hold_written");
 		}
 		if (!override && !RealAuthor.isAuthor(held, player, playerName)) {

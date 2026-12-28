@@ -9,10 +9,10 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WritableBookContent;
+import scribe.compat.WritableBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class SubtitleTooltip {
@@ -21,7 +21,7 @@ public final class SubtitleTooltip {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-			if (stack.has(DataComponents.WRITABLE_BOOK_CONTENT) && !lines.isEmpty()) {
+			if (ScribeComponents.has(stack, WRITABLE_BOOK_CONTENT) && !lines.isEmpty()) {
 				addPlannedDetails(stack, lines);
 				return;
 			}
@@ -52,7 +52,7 @@ public final class SubtitleTooltip {
 	private static @Nullable String lastKey;
 
 	private static void addPlannedDetails(ItemStack stack, List<Component> lines) {
-		WritableBookContent content = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+		WritableBookContent content = ScribeComponents.get(stack, WRITABLE_BOOK_CONTENT);
 		if (content == null) {
 			return;
 		}

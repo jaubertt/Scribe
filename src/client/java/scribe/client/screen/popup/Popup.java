@@ -1,9 +1,7 @@
 package scribe.client.screen.popup;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.gui.GuiGraphics;
 
 public abstract class Popup {
 	protected final Font font;
@@ -28,8 +26,8 @@ public abstract class Popup {
 	}
 
 	public Popup at(int x, int y, int screenWidth, int screenHeight) {
-		this.x = Math.clamp(x, 2, Math.max(2, screenWidth - this.width - 2));
-		this.y = Math.clamp(y, 2, Math.max(2, screenHeight - this.height - 2));
+		this.x = Math.max(2, Math.min(x, Math.max(2, screenWidth - this.width - 2)));
+		this.y = Math.max(2, Math.min(y, Math.max(2, screenHeight - this.height - 2)));
 		return this;
 	}
 
@@ -45,7 +43,7 @@ public abstract class Popup {
 		return mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
 	}
 
-	public abstract void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
+	public abstract void render(GuiGraphics graphics, int mouseX, int mouseY);
 
 	public void mouseClicked(double mouseX, double mouseY, int button) {
 	}
@@ -54,11 +52,11 @@ public abstract class Popup {
 		return false;
 	}
 
-	public boolean keyPressed(KeyEvent event) {
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		return false;
 	}
 
-	public boolean charTyped(CharacterEvent event) {
+	public boolean charTyped(char codePoint, int modifiers) {
 		return false;
 	}
 

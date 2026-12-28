@@ -1,23 +1,29 @@
 package scribe.network;
 
-import scribe.Scribe;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import scribe.Scribe;
 
-public record LibrarianReadingPayload(int entityId, boolean reading, ItemStack book) implements CustomPacketPayload {
-	public static final Type<LibrarianReadingPayload> TYPE = new Type<>(Scribe.id("librarian_reading"));
-	public static final StreamCodec<RegistryFriendlyByteBuf, LibrarianReadingPayload> CODEC = StreamCodec.composite(
-		ByteBufCodecs.VAR_INT, LibrarianReadingPayload::entityId,
-		ByteBufCodecs.BOOL, LibrarianReadingPayload::reading,
-		ItemStack.OPTIONAL_STREAM_CODEC, LibrarianReadingPayload::book,
-		LibrarianReadingPayload::new
-	);
+public record LibrarianReadingPayload(int entityId, boolean reading, ItemStack book) implements ScribePacket {
+	public static final ResourceLocation TYPE = Scribe.id("librarian_reading");
+
+	public static void register() {
+		ScribeNet.register(TYPE, LibrarianReadingPayload.class, LibrarianReadingPayload::encode, LibrarianReadingPayload::decode);
+	}
+
+	public static void encode(LibrarianReadingPayload msg, FriendlyByteBuf buf) {
+		buf.writeVarInt(msg.entityId());
+		buf.writeBoolean(msg.reading());
+		Buf.itemStack(buf, msg.book());
+	}
+
+	public static LibrarianReadingPayload decode(FriendlyByteBuf buf) {
+		return new LibrarianReadingPayload(buf.readVarInt(), buf.readBoolean(), Buf.itemStack(buf));
+	}
 
 	@Override
-	public Type<LibrarianReadingPayload> type() {
+	public ResourceLocation type() {
 		return TYPE;
 	}
 }

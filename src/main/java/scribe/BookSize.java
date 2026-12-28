@@ -1,4 +1,5 @@
 package scribe;
+import scribe.compat.ScribeComponents;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -7,15 +8,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.WritableBookContent;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.CustomData;
+import scribe.compat.WritableBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public record BookSize(int pages, int chapters) {
@@ -27,8 +28,8 @@ public record BookSize(int pages, int chapters) {
 	private static final Cache<Object, Optional<BookSize>> COUNTED = CacheBuilder.newBuilder().weakKeys().build();
 
 	public static @Nullable BookSize of(ItemStack stack) {
-		Object content = stack.has(DataComponents.WRITTEN_BOOK_CONTENT) ? stack.get(DataComponents.WRITTEN_BOOK_CONTENT)
-			: stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+		Object content = ScribeComponents.has(stack, DataComponents.WRITTEN_BOOK_CONTENT) ? ScribeComponents.get(stack, DataComponents.WRITTEN_BOOK_CONTENT)
+			: ScribeComponents.get(stack, DataComponents.WRITABLE_BOOK_CONTENT);
 		if (content == null) {
 			return null;
 		}
@@ -50,12 +51,12 @@ public record BookSize(int pages, int chapters) {
 	public static void share(ItemStack book, ItemStack preview) {
 		BookSize size = of(book);
 		if (size != null) {
-			CustomData.update(DataComponents.CUSTOM_DATA, preview, tag -> tag.store(KEY, CODEC, size));
+			CustomData.update(DataComponents.CUSTOM_DATA, preview, tag -> { scribe.compat.NbtCodec.store(tag, KEY, CODEC, size); return tag; });
 		}
 	}
 
 	public static @Nullable BookSize shared(ItemStack preview) {
-		CustomData data = preview.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(preview, DataComponents.CUSTOM_DATA);
 		if (data == null || data.isEmpty()) {
 			return null;
 		}

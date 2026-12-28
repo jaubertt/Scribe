@@ -1,4 +1,5 @@
 package scribe.server;
+import scribe.compat.ScribeComponents;
 
 import scribe.BookLimits;
 import scribe.Bookmarks;
@@ -28,32 +29,30 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import scribe.network.ScribeNet;
+import scribe.compat.ForgeEvents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.FilteredText;
-import net.minecraft.server.network.Filterable;
-import net.minecraft.server.network.TextFilter;
+import net.minecraft.resources.ResourceLocation;
+import scribe.compat.Filterable;
 import net.minecraft.util.StringUtil;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
+import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.network.TextFilter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.WritableBookContent;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.ItemLore;
+import scribe.compat.WritableBookContent;
+import scribe.compat.WrittenBookContent;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -72,31 +71,31 @@ public final class ServerBooks {
 	}
 
 	public static void init() {
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.SetBookmark.TYPE, (payload, context) -> storeBookmark(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.SignDetailsPayload.TYPE, (payload, context) -> rememberSignDetails(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.LecternEdit.TYPE, (payload, context) -> editOnLectern(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.LecternPen.TYPE, (payload, context) -> lecternPen(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.Reading.TYPE, (payload, context) -> setReading(context.player(), payload.reading(), payload.offhand()));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.PageTurn.TYPE, (payload, context) -> turnPages(context.player(), payload.leaves()));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.LecternLeaves.TYPE, (payload, context) -> lecternLeaves(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.CoverEditPayload.TYPE, (payload, context) -> editCover(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.SaveDesign.TYPE, (payload, context) -> saveDesign(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.SaveDetails.TYPE, (payload, context) -> saveDetails(context.player(), payload));
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.CoverDesignerSave.TYPE, (payload, context) -> saveCoverDesigner(context.player(), payload));
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			if (ServerPlayNetworking.canSend(handler.player, Payloads.ServerFeatures.TYPE)) {
-				ServerPlayNetworking.send(handler.player, new Payloads.ServerFeatures(features()));
+		ScribeNet.registerServer(Payloads.SetBookmark.TYPE, (payload, context) -> storeBookmark(context, (Payloads.SetBookmark) payload));
+		ScribeNet.registerServer(Payloads.SignDetailsPayload.TYPE, (payload, context) -> rememberSignDetails(context, (Payloads.SignDetailsPayload) payload));
+		ScribeNet.registerServer(Payloads.LecternEdit.TYPE, (payload, context) -> editOnLectern(context, (Payloads.LecternEdit) payload));
+		ScribeNet.registerServer(Payloads.LecternPen.TYPE, (payload, context) -> lecternPen(context, (Payloads.LecternPen) payload));
+		ScribeNet.registerServer(Payloads.Reading.TYPE, (payload, context) -> setReading(context, ((Payloads.Reading) payload).reading(), ((Payloads.Reading) payload).offhand()));
+		ScribeNet.registerServer(Payloads.PageTurn.TYPE, (payload, context) -> turnPages(context, ((Payloads.PageTurn) payload).leaves()));
+		ScribeNet.registerServer(Payloads.LecternLeaves.TYPE, (payload, context) -> lecternLeaves(context, (Payloads.LecternLeaves) payload));
+		ScribeNet.registerServer(Payloads.CoverEditPayload.TYPE, (payload, context) -> editCover(context, (Payloads.CoverEditPayload) payload));
+		ScribeNet.registerServer(Payloads.SaveDesign.TYPE, (payload, context) -> saveDesign(context, (Payloads.SaveDesign) payload));
+		ScribeNet.registerServer(Payloads.SaveDetails.TYPE, (payload, context) -> saveDetails(context, (Payloads.SaveDetails) payload));
+		ScribeNet.registerServer(Payloads.CoverDesignerSave.TYPE, (payload, context) -> saveCoverDesigner(context, (Payloads.CoverDesignerSave) payload));
+		ForgeEvents.onPlayerJoin(player -> {
+			if (ScribeNet.canSend(player, Payloads.ServerFeatures.TYPE)) {
+				ScribeNet.send(player, new Payloads.ServerFeatures(features()));
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			PENDING.remove(handler.player.getUUID());
-			READING.remove(handler.player.getUUID());
+		ForgeEvents.onPlayerLoggedOut(player -> {
+			PENDING.remove(player.getUUID());
+			READING.remove(player.getUUID());
 		});
-		EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
+		ForgeEvents.onPlayerStartTracking((viewer, entity) -> {
 			Boolean offhand = READING.get(entity.getUUID());
 			if (offhand != null && entity instanceof ServerPlayer && ScribeConfig.get().sharedReadingPoseOn()
-				&& ServerPlayNetworking.canSend(viewer, Payloads.ReadingState.TYPE)) {
-				ServerPlayNetworking.send(viewer, new Payloads.ReadingState(entity.getId(), true, offhand));
+				&& ScribeNet.canSend(viewer, Payloads.ReadingState.TYPE)) {
+				ScribeNet.send(viewer, new Payloads.ReadingState(entity.getId(), true, offhand));
 			}
 		});
 	}
@@ -150,8 +149,8 @@ public final class ServerBooks {
 		List<String> texts = new ArrayList<>(details.subtitle());
 		texts.add(details.penName());
 		filter.processMessageBundle(texts).thenAccept(results -> {
-			boolean penOk = !results.getLast().isFiltered();
-			boolean subtitleOk = results.subList(0, results.size() - 1).stream().noneMatch(FilteredText::isFiltered);
+			boolean penOk = !results.get(results.size()-1).isFiltered();
+			boolean subtitleOk = results.subList(0, results.size() - 1).stream().noneMatch(result -> result.isFiltered());
 			then.accept(details.withText(penOk ? details.penName() : "", subtitleOk ? details.subtitle() : List.of()));
 		});
 	}
@@ -167,9 +166,9 @@ public final class ServerBooks {
 	public static ItemStack applySignDetails(ItemStack written, SignDetails details) {
 		SavedDetails.remove(written);
 		ScribeConfig config = ScribeConfig.get();
-		WrittenBookContent content = written.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(written, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (content != null && details.hasPenName() && config.penNamesOn()) {
-			written.set(DataComponents.WRITTEN_BOOK_CONTENT,
+			ScribeComponents.set(written, DataComponents.WRITTEN_BOOK_CONTENT,
 				new WrittenBookContent(content.title(), details.penName(), content.generation(), content.pages(), content.resolved()));
 		}
 		if (details.hasSubtitle() && config.subtitlesOn()) {
@@ -180,11 +179,11 @@ public final class ServerBooks {
 	}
 
 	public static ItemStack linkContents(ItemStack written) {
-		WrittenBookContent content = written.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(written, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (content != null && ScribeConfig.get().contentsLinksOn()) {
 			WrittenBookContent linked = ContentsLinks.link(content);
 			if (linked != content) {
-				written.set(DataComponents.WRITTEN_BOOK_CONTENT, linked);
+				ScribeComponents.set(written, DataComponents.WRITTEN_BOOK_CONTENT, linked);
 			}
 		}
 		return written;
@@ -195,14 +194,14 @@ public final class ServerBooks {
 		for (String line : subtitle) {
 			lines.add(Component.literal(line).withStyle(SUBTITLE_STYLE));
 		}
-		ItemLore old = written.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+		ItemLore old = ScribeComponents.getOrDefault(written, DataComponents.LORE, ItemLore.EMPTY);
 		for (Component line : old.lines()) {
 			if (lines.size() >= ItemLore.MAX_LINES) {
 				break;
 			}
 			lines.add(line);
 		}
-		written.set(DataComponents.LORE, new ItemLore(lines));
+		ScribeComponents.set(written, DataComponents.LORE, new ItemLore(lines));
 	}
 
 	static void applyDesign(ItemStack written, SignDetails details) {
@@ -253,12 +252,12 @@ public final class ServerBooks {
 	}
 
 	public static void nameInColor(ItemStack written, ChatFormatting color) {
-		WrittenBookContent content = written.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(written, DataComponents.WRITTEN_BOOK_CONTENT);
 		String title = content == null ? null : content.title().raw();
-		if (title == null || StringUtil.isBlank(title)) {
+		if (title == null || title.isBlank()) {
 			return;
 		}
-		written.set(DataComponents.CUSTOM_NAME, titleInColor(title, nameColor(color)));
+		ScribeComponents.set(written, DataComponents.CUSTOM_NAME, titleInColor(title, nameColor(color)));
 	}
 
 	private static Component titleInColor(String title, ChatFormatting color) {
@@ -278,8 +277,8 @@ public final class ServerBooks {
 	}
 
 	public static @Nullable ChatFormatting nameColorOf(ItemStack book) {
-		Component name = book.get(DataComponents.CUSTOM_NAME);
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		Component name = ScribeComponents.get(book, DataComponents.CUSTOM_NAME);
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (name == null || content == null) {
 			return null;
 		}
@@ -313,11 +312,11 @@ public final class ServerBooks {
 		if (!ScribeConfig.get().bookbindingOn()) {
 			return CoverResult.OFF;
 		}
-		if (slot != player.getInventory().getSelectedSlot()) {
+		if (slot != player.getInventory().selected) {
 			return CoverResult.NOT_A_BOOK;
 		}
 		ItemStack book = player.getMainHandItem();
-		if (book.has(DataComponents.WRITTEN_BOOK_CONTENT) && !RealAuthor.isAuthor(book, player)) {
+		if (ScribeComponents.has(book, DataComponents.WRITTEN_BOOK_CONTENT) && !RealAuthor.isAuthor(book, player)) {
 			return CoverResult.NOT_AUTHOR;
 		}
 		return changeCover(book, edit);
@@ -338,7 +337,7 @@ public final class ServerBooks {
 			return CoverResult.NEEDS_BUCKLE;
 		}
 		CoverDesign before = CoverDesign.of(book);
-		Component nameBefore = book.get(DataComponents.CUSTOM_NAME);
+		Component nameBefore = ScribeComponents.get(book, DataComponents.CUSTOM_NAME);
 		CoverDesign after = edit.isClear() ? CoverDesign.plain(material) : signedDesign(book, edit.details(before));
 		if (!after.equals(before)) {
 			after.applyTo(book);
@@ -347,9 +346,9 @@ public final class ServerBooks {
 		if (color != null) {
 			nameInColor(book, color);
 		} else if (edit.uncolorsTitle() && hasNameInColor(book)) {
-			book.remove(DataComponents.CUSTOM_NAME);
+			ScribeComponents.remove(book, DataComponents.CUSTOM_NAME);
 		}
-		return after.equals(before) && Objects.equals(nameBefore, book.get(DataComponents.CUSTOM_NAME)) ? CoverResult.UNCHANGED : CoverResult.CHANGED;
+		return after.equals(before) && Objects.equals(nameBefore, ScribeComponents.get(book, DataComponents.CUSTOM_NAME)) ? CoverResult.UNCHANGED : CoverResult.CHANGED;
 	}
 
 	public static Component coverMessage(CoverResult result, ItemStack book, CoverEdit edit) {
@@ -386,7 +385,7 @@ public final class ServerBooks {
 			if (player.isRemoved()) {
 				return;
 			}
-			DesignerResult result = saveCoverInHand(player, payload.slot(), titles.getFirst(), details, payload.override());
+			DesignerResult result = saveCoverInHand(player, payload.slot(), titles.get(0), details, payload.override());
 			player.sendSystemMessage(designerMessage(result, player.getMainHandItem()));
 		}, player.level().getServer()));
 	}
@@ -396,11 +395,11 @@ public final class ServerBooks {
 	}
 
 	public static DesignerResult saveCoverInHand(ServerPlayer player, int slot, FilteredText title, SignDetails details, boolean override) {
-		if (slot != player.getInventory().getSelectedSlot()) {
+		if (slot != player.getInventory().selected) {
 			return DesignerResult.NOT_A_BOOK;
 		}
 		ItemStack book = player.getMainHandItem();
-		if (!book.is(Items.WRITTEN_BOOK) || !book.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
+		if (!book.is(Items.WRITTEN_BOOK) || !ScribeComponents.has(book, DataComponents.WRITTEN_BOOK_CONTENT)) {
 			return DesignerResult.NOT_A_BOOK;
 		}
 		if (override && RealAuthor.isOperator(player)) {
@@ -418,11 +417,11 @@ public final class ServerBooks {
 	}
 
 	public static DesignerResult saveCover(ItemStack book, Player author, Filterable<String> title, SignDetails details) {
-		return saveCover(book, author.getUUID(), author.getGameProfile().name(), title, details);
+		return saveCover(book, author.getUUID(), author.getGameProfile().getName(), title, details);
 	}
 
 	public static DesignerResult saveCover(ItemStack book, @Nullable UUID authorId, String authorName, Filterable<String> title, SignDetails details) {
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (content == null) {
 			return DesignerResult.NOT_A_BOOK;
 		}
@@ -438,7 +437,7 @@ public final class ServerBooks {
 		if (config.penNamesOn()) {
 			shown = details.hasPenName() ? details.penName() : authorName;
 		}
-		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(cleanTitle, shown, content.generation(), content.pages(), content.resolved()));
+		ScribeComponents.set(book, DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(cleanTitle, shown, content.generation(), content.pages(), content.resolved()));
 		if (config.subtitlesOn()) {
 			setSubtitle(book, details.subtitle());
 		}
@@ -455,22 +454,22 @@ public final class ServerBooks {
 		if (color != null && (scribeName || colorChosen)) {
 			nameInColor(book, color);
 		} else if (color == null && scribeName) {
-			book.remove(DataComponents.CUSTOM_NAME);
+			ScribeComponents.remove(book, DataComponents.CUSTOM_NAME);
 		}
 		if (authorId != null) {
 			RealAuthor.stamp(book, authorId, authorName);
 		}
-		return ItemStack.isSameItemSameComponents(before, book) ? DesignerResult.UNCHANGED : DesignerResult.SAVED;
+		return ItemStack.matches(before, book) ? DesignerResult.UNCHANGED : DesignerResult.SAVED;
 	}
 
 	public static void setSubtitle(ItemStack written, List<String> subtitle) {
-		ItemLore old = written.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+		ItemLore old = ScribeComponents.getOrDefault(written, DataComponents.LORE, ItemLore.EMPTY);
 		List<Component> rest = old.lines().stream().filter(line -> !SUBTITLE_MARK.equals(line.getStyle().getInsertion())).toList();
 		if (rest.size() != old.lines().size()) {
 			if (rest.isEmpty()) {
-				written.remove(DataComponents.LORE);
+				ScribeComponents.remove(written, DataComponents.LORE);
 			} else {
-				written.set(DataComponents.LORE, new ItemLore(rest));
+				ScribeComponents.set(written, DataComponents.LORE, new ItemLore(rest));
 			}
 		}
 		if (!subtitle.isEmpty()) {
@@ -479,7 +478,7 @@ public final class ServerBooks {
 	}
 
 	public static MutableComponent onlyAuthorEdits() {
-		return Component.translatableWithFallback("scribe.author.only_edit", "Only the author can edit this cover");
+		return Component.translatable("scribe.author.only_edit");
 	}
 
 	public static Component designerMessage(DesignerResult result, ItemStack book) {
@@ -517,7 +516,7 @@ public final class ServerBooks {
 		ItemStack book;
 		if (slot == BookLimits.OFFHAND_SLOT) {
 			book = player.getOffhandItem();
-		} else if (slot == player.getInventory().getSelectedSlot()) {
+		} else if (slot == player.getInventory().selected) {
 			book = player.getMainHandItem();
 		} else {
 			return SaveResult.NOT_A_BOOK;
@@ -577,7 +576,7 @@ public final class ServerBooks {
 		ItemStack book;
 		if (slot == BookLimits.OFFHAND_SLOT) {
 			book = player.getOffhandItem();
-		} else if (slot == player.getInventory().getSelectedSlot()) {
+		} else if (slot == player.getInventory().selected) {
 			book = player.getMainHandItem();
 		} else {
 			return SaveResult.NOT_A_BOOK;
@@ -602,7 +601,7 @@ public final class ServerBooks {
 			return;
 		}
 		ItemStack book = lectern.getBook();
-		if (!book.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (!ScribeComponents.has(book, DataComponents.WRITABLE_BOOK_CONTENT)) {
 			return;
 		}
 		if (!LecternLocks.mayWrite(lectern, player, payload.containerId())) {
@@ -618,10 +617,10 @@ public final class ServerBooks {
 				return;
 			}
 			if (payload.title().isPresent()) {
-				signOnLectern(player, lectern, book, filtered.getFirst(), filtered.subList(1, filtered.size()), details);
+				signOnLectern(player, lectern, book, filtered.get(0), filtered.subList(1, filtered.size()), details);
 			} else {
 				List<Filterable<String>> pages = filtered.stream().map(text -> filterable(player, text)).toList();
-				book.set(DataComponents.WRITABLE_BOOK_CONTENT, new WritableBookContent(pages));
+				ScribeComponents.set(book, DataComponents.WRITABLE_BOOK_CONTENT, new WritableBookContent(pages));
 				((LecternAccess) lectern).scribe$bookEdited();
 				scribe.api.ScribeEvents.BOOK_EDITED.invoker().edited(player, book, lectern.getBlockPos());
 			}
@@ -641,10 +640,10 @@ public final class ServerBooks {
 	}
 
 	private static void signOnLectern(ServerPlayer player, LecternBlockEntity lectern, ItemStack book, FilteredText title, List<FilteredText> pages, SignDetails details) {
-		ItemStack written = book.transmuteCopy(Items.WRITTEN_BOOK);
-		written.remove(DataComponents.WRITABLE_BOOK_CONTENT);
+		ItemStack written = new ItemStack(Items.WRITTEN_BOOK);
+		ScribeComponents.remove(written, DataComponents.WRITABLE_BOOK_CONTENT);
 		List<Filterable<Component>> content = pages.stream().map(page -> filterable(player, page).map(text -> (Component) Component.literal(text))).toList();
-		written.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(filterable(player, title), player.getPlainTextName(), 0, content, true));
+		ScribeComponents.set(written, DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(filterable(player, title), player.getGameProfile().getName(), 0, content, true));
 		applySignDetails(written, details);
 		RealAuthor.stamp(written, player);
 		linkContents(written);
@@ -655,7 +654,7 @@ public final class ServerBooks {
 	}
 
 	private static Filterable<String> filterable(ServerPlayer player, FilteredText text) {
-		return player.isTextFilteringEnabled() ? Filterable.passThrough(text.filteredOrEmpty()) : Filterable.from(text);
+		return player.isTextFilteringEnabled() ? Filterable.passThrough(text.filteredOrEmpty()) : Filterable.of(text.raw(), text.filtered());
 	}
 
 	private static @Nullable LecternBlockEntity openLectern(ServerPlayer player, int containerId) {
@@ -680,9 +679,9 @@ public final class ServerBooks {
 			return;
 		}
 		Payloads.ReadingState state = new Payloads.ReadingState(player.getId(), reading, offhand);
-		for (ServerPlayer viewer : PlayerLookup.tracking(player)) {
-			if (viewer != player && ServerPlayNetworking.canSend(viewer, Payloads.ReadingState.TYPE)) {
-				ServerPlayNetworking.send(viewer, state);
+		for (ServerPlayer viewer : player.serverLevel().players()) {
+			if (viewer != player && ScribeNet.canSend(viewer, Payloads.ReadingState.TYPE)) {
+				ScribeNet.send(viewer, state);
 			}
 		}
 	}
@@ -690,8 +689,8 @@ public final class ServerBooks {
 	private static void turnPages(ServerPlayer player, int leaves) {
 		Payloads.PageTurned turned = pageTurned(player, leaves);
 		if (turned != null && mayShowTurn(player, player.level().getServer().getTickCount())) {
-			for (ServerPlayer viewer : pageTurnReceivers(player, PlayerLookup.tracking(player))) {
-				ServerPlayNetworking.send(viewer, turned);
+			for (ServerPlayer viewer : pageTurnReceivers(player, player.serverLevel().players())) {
+				ScribeNet.send(viewer, turned);
 			}
 		}
 	}
@@ -722,11 +721,13 @@ public final class ServerBooks {
 
 	private static void lecternLeaves(ServerPlayer player, Payloads.LecternLeaves payload) {
 		Payloads.LecternLeavesTurned turned = lecternLeavesTurned(player, payload);
-		if (turned != null && player.containerMenu instanceof LecternMenu menu && ((LecternMenuAccess) menu).scribe$lectern() instanceof LecternBlockEntity lectern
-			&& mayShowTurn(player, player.level().getServer().getTickCount())) {
-			for (ServerPlayer viewer : PlayerLookup.tracking(lectern)) {
-				if (canSend(viewer, Payloads.LecternLeavesTurned.TYPE)) {
-					ServerPlayNetworking.send(viewer, turned);
+		if (turned != null && player.containerMenu instanceof LecternMenu menu) {
+			LecternBlockEntity lectern = ((LecternMenuAccess) menu).scribe$lectern();
+			if (lectern != null && mayShowTurn(player, player.server.getTickCount())) {
+				for (ServerPlayer viewer : player.serverLevel().players()) {
+					if (canSend(viewer, Payloads.LecternLeavesTurned.TYPE)) {
+						ScribeNet.send(viewer, turned);
+					}
 				}
 			}
 		}
@@ -754,9 +755,9 @@ public final class ServerBooks {
 		return out;
 	}
 
-	private static boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type) {
+	private static boolean canSend(ServerPlayer player, ResourceLocation type) {
 		try {
-			return ServerPlayNetworking.canSend(player, type);
+			return ScribeNet.canSend(player, type);
 		} catch (RuntimeException noConnection) {
 			return false;
 		}
@@ -781,9 +782,9 @@ public final class ServerBooks {
 	}
 
 	public static void tellWatchers(ServerPlayer reader, Payloads.ReadingState state) {
-		for (ServerPlayer viewer : PlayerLookup.tracking(reader)) {
+		for (ServerPlayer viewer : reader.serverLevel().players()) {
 			if (viewer != reader && canSend(viewer, Payloads.ReadingState.TYPE)) {
-				ServerPlayNetworking.send(viewer, state);
+				ScribeNet.send(viewer, state);
 			}
 		}
 	}

@@ -1,6 +1,6 @@
 package scribe.client.colors;
 
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 
 public final class LevelShade {
 	static final float LIGHTEST = 0.45F;

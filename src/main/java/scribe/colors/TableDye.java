@@ -1,19 +1,17 @@
 package scribe.colors;
 
 import scribe.Scribe;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.AttachmentRegistry;
+import scribe.compat.AttachmentTarget;
+import scribe.compat.AttachmentType;
+import scribe.compat.ARGB;
+import scribe.compat.DyedItemColor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 public final class TableDye {
 	public static final String LEGACY_KEY = "scribe:color";
-	public static final AttachmentType<DyedItemColor> TYPE = AttachmentRegistry.create(Scribe.id("table_dye"),
-		builder -> builder.persistent(DyedItemColor.CODEC).syncWith(DyedItemColor.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<DyedItemColor> TYPE = AttachmentRegistry.createPersistent(Scribe.id("table_dye"), DyedItemColor.CODEC);
 
 	private TableDye() {
 	}

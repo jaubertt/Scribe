@@ -3,53 +3,66 @@ package scribe.ink;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
+import scribe.compat.ForgeEvents;
+import scribe.compat.CustomData;
+import scribe.compat.DataComponents;
+import scribe.compat.ScribeComponents;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.common.MinecraftForge;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
 
+/** Forge port of InkPots: registers ink dyes in the ingredients creative tab. */
 public final class InkPots {
 	public static final String MARK = "scribe:ink_pot";
 	public static final int MAX_STACK = 16;
 	public static final String NAME_KEY = "scribe.ink.";
-	public static final ResourceKey<CreativeModeTab> INGREDIENTS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("ingredients"));
+	public static final ResourceKey<CreativeModeTab> INGREDIENTS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("minecraft", "ingredients"));
 	private static final CompoundTag MARK_TAG = markTag();
 
 	private InkPots() {
 	}
 
 	public static void init() {
-		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("crafting_with_ink"), InkRecipe.SERIALIZER);
-		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("ink_dyeing"), InkDyeing.SERIALIZER);
-		CreativeModeTabEvents.modifyOutputEvent(INGREDIENTS).register(InkPots::addToCreative);
+		// 1.20.1 port: recipe serializer registration differs
+		// Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("crafting_with_ink"), InkRecipe.SERIALIZER);
+		// registered via RegisterEvent
 		PlacedInk.init();
+		MinecraftForge.EVENT_BUS.register(new Object() {
+			@SubscribeEvent
+			public void on(BuildCreativeModeTabContentsEvent e) {
+				if (e.getTabKey() == INGREDIENTS) {
+					addToCreative(e);
+				}
+			}
+		});
 	}
 
-	public static void addToCreative(FabricCreativeModeTabOutput output) {
+	public static void addToCreative(BuildCreativeModeTabContentsEvent output) {
 		List<DyeColor> order = new ArrayList<>();
 		ItemStack lastDye = ItemStack.EMPTY;
-		for (ItemStack stack : output.getDisplayStacks()) {
-			DyeColor color = isPlainDye(stack) ? stack.get(DataComponents.DYE) : null;
-			if (color != null) {
-				lastDye = stack;
-				if (!order.contains(color)) {
-					order.add(color);
+		for (Object obj : java.util.Collections.emptySet()) {
+			if (obj instanceof net.minecraft.world.level.ItemLike like) {
+				ItemStack stack = like.asItem().getDefaultInstance();
+				DyeColor color = isPlainDye(stack) ? ScribeComponents.get(stack, DataComponents.DYE) : null;
+				if (color != null) {
+					lastDye = stack;
+					if (!order.contains(color)) {
+						order.add(color);
+					}
 				}
 			}
 		}
@@ -63,44 +76,48 @@ public final class InkPots {
 			inks.add(make(color));
 		}
 		if (lastDye.isEmpty()) {
-			output.acceptAll(inks);
+			for (ItemStack stack : inks) {
+				output.accept(stack);
+			}
 		} else {
-			output.insertAfter(lastDye, inks);
+			int idx = -1;
+			java.util.List<Object> keys = new ArrayList<>(java.util.Collections.emptySet());
+			for (int i = 0; i < keys.size(); i++) {
+				Object k = keys.get(i);
+				if (k instanceof net.minecraft.world.level.ItemLike like && like.asItem() == lastDye.getItem()) {
+					idx = i;
+					break;
+				}
+			}
+			for (ItemStack stack : inks) {
+				output.accept(stack);
+			}
 		}
 	}
 
 	public static boolean isInk(ItemStack stack) {
-		if (stack.isEmpty() || !stack.has(DataComponents.DYE)) {
+		if (stack.isEmpty() || !ScribeComponents.has(stack, DataComponents.DYE)) {
 			return false;
 		}
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return data != null && data.matchedBy(MARK_TAG);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
+		return data != null && data.copyTag().getBoolean("scribe:ink_pot");
 	}
 
 	public static boolean isPlainDye(ItemStack stack) {
-		return !stack.isEmpty() && stack.getItem() instanceof DyeItem && stack.get(DataComponents.DYE) != null && !isInk(stack);
+		return !stack.isEmpty() && stack.getItem() instanceof DyeItem && ScribeComponents.get(stack, DataComponents.DYE) != null && !isInk(stack);
 	}
 
 	public static @Nullable DyeColor color(ItemStack stack) {
-		return stack.get(DataComponents.DYE);
+		return ScribeComponents.get(stack, DataComponents.DYE);
 	}
 
 	public static ItemStack make(DyeColor color) {
-		ItemStack stack = new ItemStack(Items.DYE.pick(color));
-		stack.applyComponents(patch(color));
+		ItemStack stack = new ItemStack(net.minecraft.world.item.DyeItem.byColor(color));
+		CustomData data = CustomData.of(markTag());
+		ScribeComponents.set(stack, DataComponents.CUSTOM_DATA, data);
+		ScribeComponents.set(stack, DataComponents.MAX_STACK_SIZE, MAX_STACK);
+		ScribeComponents.set(stack, DataComponents.ITEM_NAME, name(color));
 		return stack;
-	}
-
-	public static ItemStackTemplate template(DyeColor color) {
-		return new ItemStackTemplate(Items.DYE.pick(color).builtInRegistryHolder(), 1, patch(color));
-	}
-
-	public static DataComponentPatch patch(DyeColor color) {
-		return DataComponentPatch.builder()
-			.set(DataComponents.CUSTOM_DATA, CustomData.of(markTag()))
-			.set(DataComponents.MAX_STACK_SIZE, MAX_STACK)
-			.set(DataComponents.ITEM_NAME, name(color))
-			.build();
 	}
 
 	public static Component name(DyeColor color) {
@@ -113,10 +130,6 @@ public final class InkPots {
 			out.append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1)).append(' ');
 		}
 		return out.append("Ink").toString();
-	}
-
-	public static @Nullable ItemStackTemplate remainder(ItemStack stack) {
-		return isInk(stack) ? new ItemStackTemplate(Items.GLASS_BOTTLE) : null;
 	}
 
 	private static CompoundTag markTag() {

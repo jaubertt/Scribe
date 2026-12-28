@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -40,11 +40,11 @@ public final class ScribeApi {
 		return InkPots.isInk(stack) ? Optional.ofNullable(InkPots.color(stack)) : Optional.empty();
 	}
 
-	public static Optional<ItemStack> dataPackBook(Identifier id) {
+	public static Optional<ItemStack> dataPackBook(ResourceLocation id) {
 		return Optional.ofNullable(ScribeBooks.book(id));
 	}
 
-	public static Set<Identifier> dataPackBooks() {
+	public static Set<ResourceLocation> dataPackBooks() {
 		return ScribeBooks.ids();
 	}
 }

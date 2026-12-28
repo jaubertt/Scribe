@@ -29,18 +29,18 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WritableBookContent;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WritableBookContent;
+import scribe.compat.WrittenBookContent;
 
 public final class BooksCommand {
 	private BooksCommand() {
@@ -101,17 +101,17 @@ public final class BooksCommand {
 		}
 		ItemStack stack = player.getItemInHand(hand);
 		if (!PenNames.isOwnBook(stack)) {
-			WrittenBookContent other = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+			WrittenBookContent other = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 			throw error("scribe.files.not_own", other == null ? "?" : AuthorNames.name(other.author(), RealAuthor.isPenName(stack)));
 		}
 		BookFile book;
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, WRITTEN_BOOK_CONTENT);
 		if (written != null) {
 			List<String> pages = new ArrayList<>();
 			written.getPages(false).forEach(page -> pages.add(FormatCodes.toLegacy(page)));
 			book = BookFile.of(written.title().raw(), written.author(), pages);
 		} else {
-			WritableBookContent writable = stack.getOrDefault(DataComponents.WRITABLE_BOOK_CONTENT, WritableBookContent.EMPTY);
+			WritableBookContent writable = ScribeComponents.getOrDefault(stack, WRITABLE_BOOK_CONTENT, WritableBookContent.EMPTY);
 			book = BookFile.of(null, player.getName().getString(), writable.getPages(false).toList());
 		}
 		if (book.pages().isEmpty()) {

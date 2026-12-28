@@ -1,19 +1,17 @@
 package scribe.client.widget;
 
-import scribe.Scribe;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
+import scribe.Scribe;
 
 public class CornerButton extends AbstractButton {
-	private final @Nullable Identifier sprite;
+	private final @Nullable ResourceLocation sprite;
 	private final Runnable action;
 
 	public CornerButton(int x, int y, @Nullable String sprite, Component tooltip, Runnable action) {
@@ -24,24 +22,24 @@ public class CornerButton extends AbstractButton {
 	}
 
 	@Override
-	public void onPress(InputWithModifiers input) {
+	public void onPress() {
 		this.action.run();
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		boolean hot = this.isHoveredOrFocused();
 		int x = this.getX();
 		int y = this.getY();
 		if (hot) {
-			graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), 0x60FFFFFF);
+			graphics.fill(x, y, x + this.getWidth(), y + this.getHeight(), 0x60FFFFFF);
 		}
 		int color = hot ? 0xFFFFFFFF : 0xFFE0E0E0;
 		if (this.sprite == null) {
-			graphics.text(Minecraft.getInstance().font, "§l?", x + 4, y + 2, color, true);
+			graphics.drawString(Minecraft.getInstance().font, "?", x + 4, y + 2, color, true);
 		} else {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x + 1, y + 1, 13, 12, 0xFF3F3F3F);
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x, y, 13, 12, color);
+			// TODO(1.20.1-port): restore sprite rendering (1.21 blitSprite atlas not available in 1.20.1).
+			graphics.drawString(Minecraft.getInstance().font, "*", x + 4, y + 2, color, false);
 		}
 	}
 

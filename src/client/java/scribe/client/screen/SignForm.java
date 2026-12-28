@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.ARGB;
+import scribe.compat.ARGB;
 import org.jspecify.annotations.Nullable;
 import scribe.RealAuthor;
 import scribe.binding.CoverDesign;

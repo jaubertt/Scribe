@@ -32,7 +32,7 @@ public abstract class EnchantTableBookMixin {
 	@Final
 	private SpriteGetter sprites;
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/level/block/entity/EnchantingTableBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/EnchantTableRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V", at = @At("TAIL"))
+	@Inject(method = "render(Lnet/minecraft/world/level/block/entity/EnchantingTableBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/EnchantTableRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V", at = @At("TAIL"))
 	private void scribe$pickLeather(EnchantingTableBlockEntity table, EnchantTableRenderState state, float partialTicks, Vec3 camera,
 		ModelFeatureRenderer.CrumblingOverlay breakProgress, CallbackInfo ci) {
 		((FabricRenderState) state).setData(BookLooks.TABLE_LEATHER, TableLeather.inWorld(table, state.time));

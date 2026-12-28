@@ -3,9 +3,8 @@ package scribe.mixin;
 import scribe.ClosedLecterns;
 import scribe.EnchantedBooks;
 import scribe.config.ScribeConfig;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -21,16 +20,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LecternBlock.class)
 public abstract class LecternBlockMixin {
-	@ModifyExpressionValue(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"))
-	private boolean scribe$enchantedBooks(boolean lecternBook, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) Level level) {
-		if (lecternBook || !EnchantedBooks.is(stack)) {
-			return lecternBook;
+	@Inject(method = "use", at = @At("HEAD"), cancellable = true)
+	private void scribe$use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
+		ItemStack stack = player.getItemInHand(hand);
+		// Place enchanted book on empty lectern (1.20.1 port of 1.21 useItemOn hook)
+		if (state.hasProperty(LecternBlock.HAS_BOOK) && !state.getValue(LecternBlock.HAS_BOOK) && EnchantedBooks.is(stack)) {
+			boolean allowed = level.isClientSide() ? EnchantedBooks.clientAllows() : ScribeConfig.get().enchantedLecternsOn();
+			if (allowed) {
+				if (!level.isClientSide()) {
+					LecternBlock.tryPlaceBook(player, level, pos, state, stack);
+				}
+				cir.setReturnValue(InteractionResult.sidedSuccess(level.isClientSide()));
+				return;
+			}
 		}
-		return level.isClientSide() ? EnchantedBooks.clientAllows() : ScribeConfig.get().enchantedLecternsOn();
-	}
 
-	@Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true)
-	private void scribe$closeOrOpen(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
+		// Sneak-use to close/open (1.20.1 port of useWithoutItem hook)
 		if (!level.isClientSide() && player.isSecondaryUseActive() && level.getBlockEntity(pos) instanceof LecternBlockEntity lectern
 			&& ClosedLecterns.toggle(level, pos, lectern, player)) {
 			cir.setReturnValue(InteractionResult.SUCCESS);

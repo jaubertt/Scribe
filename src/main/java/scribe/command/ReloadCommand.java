@@ -1,7 +1,7 @@
 package scribe.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import scribe.compat.ForgeEvents;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -18,14 +18,14 @@ public final class ReloadCommand {
 	}
 
 	public static void init() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> register(dispatcher));
+		ForgeEvents.onRegisterCommands((dispatcher, context, selection) -> register(dispatcher));
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("scribe")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(source -> source.hasPermission(2))
 			.then(Commands.literal("reload")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(source -> source.hasPermission(2))
 				.executes(ReloadCommand::reload)));
 	}
 
@@ -43,12 +43,10 @@ public final class ReloadCommand {
 	}
 
 	public static Component reloaded(int players) {
-		return Component.translatableWithFallback("scribe.command.reload.done",
-			"Scribe settings read again from %s. Players with Scribe told: %s", FILE, players).withStyle(ChatFormatting.GREEN);
+		return Component.translatable("scribe.command.reload.done", FILE, players).withStyle(ChatFormatting.GREEN);
 	}
 
 	public static Component failed(String error) {
-		return Component.translatableWithFallback("scribe.command.reload.failed",
-			"Could not read %s, the settings stay as they were: %s", FILE, error);
+		return Component.translatable("scribe.command.reload.failed", FILE, error);
 	}
 }

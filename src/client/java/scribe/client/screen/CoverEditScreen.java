@@ -4,20 +4,20 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 import scribe.RealAuthor;
 import scribe.binding.Binding;
@@ -60,7 +60,7 @@ public class CoverEditScreen extends Screen {
 	}
 
 	public static SignForm form(Font font, ItemStack book, String playerName, SignForm.Features features) {
-		WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent content = ScribeComponents.get(book, WRITTEN_BOOK_CONTENT);
 		String title = content == null ? "" : content.title().raw();
 		String author = content == null ? "" : content.author();
 		String penName = RealAuthor.isPenName(author, playerName) ? author : "";
@@ -134,7 +134,7 @@ public class CoverEditScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		boolean overSymbols = this.symbols.over(mouseX, mouseY);
 		int mx = overSymbols ? -1000 : mouseX;
 		int my = overSymbols ? -1000 : mouseY;
@@ -156,14 +156,14 @@ public class CoverEditScreen extends Screen {
 		} else {
 			this.note(graphics, note);
 		}
-		super.extractRenderState(graphics, mx, my, a);
+		super.render(graphics, mx, my, a);
 		if (!overSymbols) {
 			this.tooltips(graphics, hover, mx, my);
 		}
 		this.symbols.render(graphics, mouseX, mouseY);
 	}
 
-	private void tooltips(GuiGraphicsExtractor graphics, SignForm.Hover hover, int mouseX, int mouseY) {
+	private void tooltips(GuiGraphics graphics, SignForm.Hover hover, int mouseX, int mouseY) {
 		List<Component> lines = this.form.tooltip(hover);
 		if (!lines.isEmpty()) {
 			boolean book = hover.choice() != null && SignForm.bookTooltip(hover.choice().row());
@@ -184,7 +184,7 @@ public class CoverEditScreen extends Screen {
 		}
 	}
 
-	private void note(GuiGraphicsExtractor graphics, Component text) {
+	private void note(GuiGraphics graphics, Component text) {
 		List<FormattedCharSequence> lines = this.font.split(text, SignLayout.noteTextWidth());
 		Rect paper = this.layout.note(lines.size());
 		BookStyle.paper(graphics, paper.x(), paper.y(), paper.width(), paper.height());

@@ -1,47 +1,17 @@
 {
-	"required": true,
-	"package": "scribe.client.mixin",
-	"compatibilityLevel": "JAVA_25",
-	"client": [
-		"AbstractSignEditScreenAccessor",
-		"AvatarRendererMixin",
-		"BakedQuadMaterialInfoMixin",
-		"BookModelMixin",
-		"BookViewScreenAccessor",
-		"ClientPacketListenerMixin",
-		"ConditionalItemModelPropertiesAccessor",
-		"DyeTintMixin",
-		"EnchantScreenBookMixin",
-		"EnchantTableBookMixin",
-		"FirstPersonHandsAndItemsAccessor",
-		"FirstPersonHandsAndItemsRendererMixin",
-		"FontAccessor",
-		"GuiGraphicsExtractorAccess",
-		"GuiMixin",
-		"HeldBookScreenMixin",
-		"HudStateAccessor",
-		"HumanoidModelMixin",
-		"InkDisplayOrientationMixin",
-		"InkDisplayRendererMixin",
-		"ItemDisplayRendererMixin",
-		"ItemModelResolverMixin",
-		"ItemTintSourcesAccessor",
-		"KeyboardHandlerMixin",
-		"LecternRendererMixin",
-		"LecternScreenMixin",
-		"LevelEventHandlerMixin",
-		"LevelRendererOutlineMixin",
-		"LocalPlayerMixin",
-		"PlayerModelMixin",
-		"RangeSelectItemModelPropertiesAccessor",
-		"RenderTypeInvoker",
-		"VanillaBookCoverMixin",
-		"VillagerRendererMixin"
-	],
-	"injectors": {
-		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
-	}
+  "required": false,
+  "package": "scribe.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "BookViewScreenAccessor",
+    "LecternScreenMixin",
+    "LocalPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "refmap": "scribe.refmap.json"
 }

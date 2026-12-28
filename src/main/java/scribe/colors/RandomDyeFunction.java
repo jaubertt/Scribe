@@ -1,64 +1,68 @@
 package scribe.colors;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import net.minecraft.core.Holder;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.DyedItemColor;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public final class RandomDyeFunction extends LootItemConditionalFunction {
-	public static final int MOST_DYES = 8;
+	public static final LootItemFunctionType TYPE = new LootItemFunctionType(new Serializer());
 	private static final List<DyeColor> EVERY_DYE = List.of(DyeColor.values());
-	public static final MapCodec<RandomDyeFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(fields -> commonFields(fields).and(fields.group(
-		IntProviders.codec(0, MOST_DYES).fieldOf("dyes").forGetter(RandomDyeFunction::dyes),
-		ExtraCodecs.nonEmptyList(DyeColor.CODEC.listOf()).optionalFieldOf("from").forGetter(RandomDyeFunction::from)
-	)).apply(fields, RandomDyeFunction::new));
+	private final int min;
+	private final int max;
 
-	private final IntProvider dyes;
-	private final Optional<List<DyeColor>> from;
-
-	private RandomDyeFunction(Optional<Holder<LootItemCondition>> condition, IntProvider dyes, Optional<List<DyeColor>> from) {
-		super(condition);
-		this.dyes = dyes;
-		this.from = from;
-	}
-
-	public IntProvider dyes() {
-		return this.dyes;
-	}
-
-	public Optional<List<DyeColor>> from() {
-		return this.from;
+	private RandomDyeFunction(LootItemCondition[] conditions, int min, int max) {
+		super(conditions);
+		this.min = min;
+		this.max = max;
 	}
 
 	@Override
-	public MapCodec<RandomDyeFunction> codec() {
-		return MAP_CODEC;
+	public LootItemFunctionType getType() {
+		return TYPE;
 	}
 
 	@Override
 	protected ItemStack run(ItemStack stack, LootContext context) {
 		RandomSource random = context.getRandom();
-		int count = this.dyes.sample(random);
+		int count = min >= max ? min : min + random.nextInt(max - min + 1);
 		if (count <= 0) {
 			return stack;
 		}
-		List<DyeColor> palette = this.from.orElse(EVERY_DYE);
 		List<DyeColor> mixed = new ArrayList<>(count);
 		while (mixed.size() < count) {
-			mixed.add(palette.get(random.nextInt(palette.size())));
+			mixed.add(EVERY_DYE.get(random.nextInt(EVERY_DYE.size())));
 		}
-		return DyedItemColor.applyDyes(stack, mixed);
+		scribe.compat.DyedItemColor dye = DyedItemColor.applyDyes(stack, mixed);
+		if (dye != null) {
+			scribe.compat.ScribeComponents.set(stack, scribe.compat.DataComponents.DYED_COLOR, dye);
+		}
+		return stack;
+	}
+
+	public static class Serializer extends LootItemConditionalFunction.Serializer<RandomDyeFunction> {
+		@Override
+		public void serialize(JsonObject json, RandomDyeFunction value, JsonSerializationContext ctx) {
+			super.serialize(json, value, ctx);
+			json.addProperty("min", value.min);
+			json.addProperty("max", value.max);
+		}
+
+		@Override
+		public RandomDyeFunction deserialize(JsonObject json, JsonDeserializationContext ctx, LootItemCondition[] conditions) {
+			int min = GsonHelper.getAsInt(json, "min", 1);
+			int max = GsonHelper.getAsInt(json, "max", min);
+			return new RandomDyeFunction(conditions, min, max);
+		}
 	}
 }

@@ -102,8 +102,8 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<BlockEntity
 	}
 
 	@Override
-	public void extractRenderState(BlockEntity shelf, State state, float partialTicks, Vec3 camera, @Nullable CrumblingOverlay breakProgress) {
-		BlockEntityRenderer.super.extractRenderState(shelf, state, partialTicks, camera, breakProgress);
+	public void render(BlockEntity shelf, State state, float partialTicks, Vec3 camera, @Nullable CrumblingOverlay breakProgress) {
+		BlockEntityRenderer.super.render(shelf, state, partialTicks, camera, breakProgress);
 		state.slots = slots(shelf);
 		state.facing = state.slots == 0 ? Direction.NORTH : shelf.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
 	}

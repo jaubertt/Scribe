@@ -1,8 +1,9 @@
 package scribe.colors;
 
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.ScribeComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
+import scribe.compat.DyedItemColor;
 
 public final class BookColors {
 	public static final int DEFAULT = 0xFFA06540;
@@ -15,6 +16,6 @@ public final class BookColors {
 	}
 
 	public static int dyedOrZero(ItemStack stack) {
-		return stack.has(DataComponents.DYED_COLOR) ? DyedItemColor.getOrDefault(stack, 0) : 0;
+		return ScribeComponents.has(stack, DataComponents.DYED_COLOR) ? DyedItemColor.getOrDefault(stack, 0) : 0;
 	}
 }

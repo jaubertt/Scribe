@@ -1,4 +1,5 @@
 package scribe.ink;
+import scribe.compat.ScribeComponents;
 
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
@@ -10,17 +11,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.ItemEvents;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import scribe.compat.AttachmentRegistry;
+import scribe.compat.AttachmentTarget;
+import scribe.compat.AttachmentType;
+import scribe.compat.ForgeEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,23 +26,21 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.SwingAnimation;
-import net.minecraft.world.item.context.UseOnContext;
+import scribe.compat.CustomData;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
@@ -74,13 +68,13 @@ public final class PlacedInk {
 
 	static void init() {
 		Scribe.LOGGER.debug("Placed ink bottles are saved as {}", Saved.POT.identifier());
-		ItemEvents.USE_ON.register(PlacedInk::useOn);
-		UseEntityCallback.EVENT.register(PlacedInk::useEntity);
-		AttackEntityCallback.EVENT.register(PlacedInk::attack);
-		ServerEntityEvents.ENTITY_LOAD.register(PlacedInk::loaded);
-		ServerEntityEvents.ENTITY_UNLOAD.register(PlacedInk::unloaded);
-		ServerTickEvents.END_LEVEL_TICK.register(PlacedInk::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+		ForgeEvents.onUseBlock((player, level, hand, hit) -> useOn(player, level, hand, hit));
+		ForgeEvents.onUseEntity((player, hand, entity, hit) -> useEntity(player, entity.level(), hand, entity, hit));
+		ForgeEvents.onAttackEntity((player, hand, entity, hit) -> attack(player, entity.level(), hand, entity, null));
+		ForgeEvents.onEntityJoinLevel(PlacedInk::loaded);
+		ForgeEvents.onEntityLeaveLevel(PlacedInk::unloaded);
+		ForgeEvents.onLevelTick(PlacedInk::tick);
+		ForgeEvents.onServerStopped(server -> {
 			POTS.clear();
 			FRESH.clear();
 			DISPLAYS.clear();
@@ -92,7 +86,7 @@ public final class PlacedInk {
 	}
 
 	public static boolean isPot(Entity entity) {
-		return entity instanceof Interaction && (entity.entityTags().contains(POT_TAG) || spotOf(entity) != null);
+		return entity instanceof Interaction && (entity.getTags().contains(POT_TAG) || spotOf(entity) != null);
 	}
 
 	public static @Nullable InkSpot spotOf(Entity box) {
@@ -146,16 +140,22 @@ public final class PlacedInk {
 			CompoundTag placed = new CompoundTag();
 			placed.putBoolean("open", spot.open());
 			tag.put(PLACED, placed);
+			return tag;
 		});
 		return copy;
 	}
 
 	public static @Nullable Shown shownOf(ItemStack copy) {
-		CustomData data = copy.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(copy, DataComponents.CUSTOM_DATA);
 		if (data == null) {
 			return null;
 		}
-		return data.copyTag().getCompound(PLACED).map(placed -> new Shown(placed.getBooleanOr("open", false))).orElse(null);
+		CompoundTag tag = data.copyTag();
+		if (!tag.contains(PLACED, 10)) {
+			return null;
+		}
+		CompoundTag placed = tag.getCompound(PLACED);
+		return new Shown(placed.getBoolean("open"));
 	}
 
 	public static boolean isPotCopy(ItemStack stack) {
@@ -164,14 +164,15 @@ public final class PlacedInk {
 
 	public static ItemStack quillCopy(InkSpot spot) {
 		ItemStack feather = new ItemStack(Items.FEATHER);
-		DyeColor color = spot.pot().get(DataComponents.DYE);
+		DyeColor color = ScribeComponents.get(spot.pot(), DataComponents.DYE);
 		if (color != null) {
-			feather.set(DataComponents.DYE, color);
+			ScribeComponents.set(feather, DataComponents.DYE, color);
 		}
 		CustomData.update(DataComponents.CUSTOM_DATA, feather, tag -> {
 			CompoundTag quill = new CompoundTag();
 			quill.putInt("rotation", spot.quillRotation());
 			tag.put(QUILL, quill);
+			return tag;
 		});
 		return feather;
 	}
@@ -180,16 +181,20 @@ public final class PlacedInk {
 		if (stack.isEmpty() || !stack.is(Items.FEATHER)) {
 			return false;
 		}
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
 		return data != null && data.copyTag().contains(QUILL);
 	}
 
 	public static int quillRotationOf(ItemStack copy) {
-		CustomData data = copy.get(DataComponents.CUSTOM_DATA);
+		CustomData data = ScribeComponents.get(copy, DataComponents.CUSTOM_DATA);
 		if (data == null) {
 			return 0;
 		}
-		return data.copyTag().getCompound(QUILL).map(quill -> InkLayout.normalize(quill.getIntOr("rotation", 0))).orElse(0);
+		CompoundTag tag = data.copyTag();
+		if (!tag.contains(QUILL, 10)) {
+			return 0;
+		}
+		return InkLayout.normalize(tag.getCompound(QUILL).getInt("rotation"));
 	}
 
 	public static boolean canPlace(Level level, BlockPos space) {
@@ -228,27 +233,27 @@ public final class PlacedInk {
 		}).isEmpty();
 	}
 
-	private static @Nullable InteractionResult useOn(UseOnContext context) {
-		if (!(context.getLevel() instanceof ServerLevel level) || !(context.getPlayer() instanceof ServerPlayer player)) {
+	private static @Nullable InteractionResult useOn(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) {
 			return null;
 		}
-		ItemStack stack = context.getItemInHand();
+		ItemStack stack = player.getItemInHand(hand);
 		if (!InkPots.isInk(stack) || !ScribeConfig.get().placeableBooksOn()) {
 			return null;
 		}
-		BlockPos space = context.getClickedPos().relative(context.getClickedFace());
-		if (!PlacedBooks.mayChange(player, level, space)) {
+		BlockPos space = hit.getBlockPos().relative(hit.getDirection());
+		if (!PlacedBooks.mayChange(player, server, space)) {
 			return null;
 		}
-		if (canPlace(level, space)) {
-			createPot(level, space, stack.split(1));
-		} else if (canAdd(level, space)) {
-			addBottle(level, space, stack.split(1));
+		if (canPlace(server, space)) {
+			createPot(server, space, stack.split(1));
+		} else if (canAdd(server, space)) {
+			addBottle(server, space, stack.split(1));
 		} else {
 			return null;
 		}
-		placed(level, player, space);
-		return InteractionResult.SUCCESS_SERVER;
+		placed(server, serverPlayer, space);
+		return InteractionResult.SUCCESS;
 	}
 
 	private static void placed(ServerLevel level, ServerPlayer player, BlockPos space) {
@@ -256,7 +261,7 @@ public final class PlacedInk {
 		level.gameEvent(player, GameEvent.BLOCK_PLACE, space);
 	}
 
-	private static InteractionResult useEntity(Player player, Level level, InteractionHand hand, Entity entity, @Nullable EntityHitResult hit) {
+	private static InteractionResult useEntity(Player player, Level level, InteractionHand hand, Entity entity, @Nullable Vec3 hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer) || !isPot(entity) || player.isSpectator()) {
 			return InteractionResult.PASS;
 		}
@@ -287,13 +292,13 @@ public final class PlacedInk {
 			return InteractionResult.FAIL;
 		}
 		ItemStack pot = stack.copyWithCount(1);
-		if (!player.hasInfiniteMaterials()) {
+		if (!player.getAbilities().instabuild) {
 			stack.shrink(1);
 		}
 		addBottle(level, space, pot);
 		placed(level, player, space);
-		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		return InteractionResult.SUCCESS_SERVER;
+		player.swing(InteractionHand.MAIN_HAND, true);
+		return InteractionResult.SUCCESS;
 	}
 
 	private static InteractionResult putQuill(ServerLevel level, ServerPlayer player, Interaction box, InkSpot spot, InteractionHand hand, ItemStack stack) {
@@ -303,16 +308,15 @@ public final class PlacedInk {
 		if (!PlacedBooks.mayChange(player, level, box.blockPosition())) {
 			return InteractionResult.FAIL;
 		}
-		SwingAnimation swing = stack.getInteractAnimation();
 		ItemStack quill = stack.copyWithCount(1);
-		if (!player.hasInfiniteMaterials()) {
+		if (!player.getAbilities().instabuild) {
 			stack.shrink(1);
 		}
 		layout(level, box, spot.withQuill(quill, InkLayout.rotationOf(player.getYRot())));
-		level.playSound(null, box.blockPosition(), SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(null, box.blockPosition(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
-		player.swing(hand, swing, true);
-		return InteractionResult.SUCCESS_SERVER;
+		player.swing(hand, true);
+		return InteractionResult.SUCCESS;
 	}
 
 	private static InteractionResult dropQuill(ServerLevel level, ServerPlayer player, Interaction box, InkSpot spot) {
@@ -324,11 +328,11 @@ public final class PlacedInk {
 		drop(level, at.add(0.0, InkLayout.DROP_HEIGHT, 0.0), spot.quill());
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
-		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		return InteractionResult.SUCCESS_SERVER;
+		player.swing(InteractionHand.MAIN_HAND, true);
+		return InteractionResult.SUCCESS;
 	}
 
-	private static InteractionResult attack(Player player, Level level, InteractionHand hand, Entity entity, @Nullable EntityHitResult hit) {
+	private static InteractionResult attack(Player player, Level level, InteractionHand hand, Entity entity, @Nullable Vec3 hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer) || !isPot(entity)) {
 			return InteractionResult.PASS;
 		}
@@ -347,9 +351,9 @@ public final class PlacedInk {
 	}
 
 	private static Interaction createPot(ServerLevel level, Vec3 at, ItemStack pot, float width) {
-		Interaction box = EntityTypes.INTERACTION.create(level, EntitySpawnReason.TRIGGERED);
+		Interaction box = EntityType.INTERACTION.create(level);
 		box.addTag(POT_TAG);
-		box.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		box.absMoveTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		layout(level, box, InkSpot.of(pot), width);
 		level.addFreshEntity(box);
 		return box;
@@ -374,10 +378,10 @@ public final class PlacedInk {
 		for (UUID id : List.of(spot.potDisplay(), spot.quillDisplay())) {
 			Display.ItemDisplay display = displayOf(level, box, id);
 			if (display != null) {
-				display.snapTo(to.x, to.y, to.z, 0.0F, 0.0F);
+				display.absMoveTo(to.x, to.y, to.z, 0.0F, 0.0F);
 			}
 		}
-		box.snapTo(to.x, to.y, to.z, 0.0F, 0.0F);
+		box.absMoveTo(to.x, to.y, to.z, 0.0F, 0.0F);
 		layout(level, box, spot, width);
 	}
 
@@ -407,12 +411,12 @@ public final class PlacedInk {
 	private static Display.ItemDisplay show(ServerLevel level, Display.@Nullable ItemDisplay display, Vec3 at, ItemStack item, org.joml.Matrix4f transformation) {
 		boolean made = display == null;
 		if (made) {
-			display = EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+			display = EntityType.ITEM_DISPLAY.create(level);
 			display.addTag(SHOWN_TAG);
 			DisplayAccessor access = (DisplayAccessor) display;
 			access.scribe$setWidth(InkLayout.DISPLAY_WIDTH);
 			access.scribe$setHeight(InkLayout.DISPLAY_HEIGHT);
-			display.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+			display.absMoveTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		}
 		if (!ItemStack.matches(display.getSlot(0).get(), item)) {
 			display.getSlot(0).set(item);
@@ -434,7 +438,7 @@ public final class PlacedInk {
 		setSpot(box, null);
 		if (spot != null) {
 			Vec3 at = box.position().add(0.0, InkLayout.DROP_HEIGHT, 0.0);
-			if (cause == null || !cause.preventsBlockDrops()) {
+			if (cause == null || !cause.isSpectator()) {
 				drop(level, at, spot.pot());
 			}
 			drop(level, at, spot.quill());
@@ -486,20 +490,24 @@ public final class PlacedInk {
 	}
 
 	private static Display.@Nullable ItemDisplay displayOf(ServerLevel level, Interaction box, UUID id) {
-		return level.getEntity(id) instanceof Display.ItemDisplay display && !display.isRemoved() && display.entityTags().contains(SHOWN_TAG)
+		return level.getEntity(id) instanceof Display.ItemDisplay display && !display.isRemoved() && display.getTags().contains(SHOWN_TAG)
 			&& display.position().distanceToSqr(box.position()) < SAME_POINT ? display : null;
 	}
 
-	private static void loaded(Entity entity, ServerLevel level) {
+	private static void loaded(Entity entity, net.minecraft.world.level.Level lvl) {
+		if (!(lvl instanceof ServerLevel)) return;
+		ServerLevel level = (ServerLevel) lvl;
 		if (isPot(entity)) {
 			POTS.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
 			FRESH.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
-		} else if (entity instanceof Display.ItemDisplay display && display.entityTags().contains(SHOWN_TAG)) {
+		} else if (entity instanceof Display.ItemDisplay display && display.getTags().contains(SHOWN_TAG)) {
 			DISPLAYS.computeIfAbsent(level, l -> new HashMap<>()).put(display, -1L);
 		}
 	}
 
-	private static void unloaded(Entity entity, ServerLevel level) {
+	private static void unloaded(Entity entity, net.minecraft.world.level.Level lvl) {
+		if (!(lvl instanceof ServerLevel)) return;
+		ServerLevel level = (ServerLevel) lvl;
 		Entity.RemovalReason reason = entity.getRemovalReason();
 		boolean destroyed = reason != null && reason.shouldDestroy();
 		if (isPot(entity)) {
@@ -514,7 +522,7 @@ public final class PlacedInk {
 			if (destroyed && spotOf(entity) != null) {
 				breakPot(level, (Interaction) entity, null);
 			}
-		} else if (entity instanceof Display.ItemDisplay display && display.entityTags().contains(SHOWN_TAG)) {
+		} else if (entity instanceof Display.ItemDisplay display && display.getTags().contains(SHOWN_TAG)) {
 			Map<Display.ItemDisplay, Long> displays = DISPLAYS.get(level);
 			if (displays != null) {
 				displays.remove(display);

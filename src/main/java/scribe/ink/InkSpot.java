@@ -11,12 +11,12 @@ import net.minecraft.world.item.ItemStack;
 public record InkSpot(ItemStack pot, ItemStack quill, int quillRotation, UUID potDisplay, UUID quillDisplay) {
 	public static final UUID NO_DISPLAY = new UUID(0L, 0L);
 	public static final Codec<InkSpot> CODEC = RecordCodecBuilder.create(i -> i.group(
-		ItemStack.CODEC.lenientOptionalFieldOf("pot", ItemStack.EMPTY).forGetter(InkSpot::pot),
-		ItemStack.CODEC.lenientOptionalFieldOf("quill", ItemStack.EMPTY).forGetter(InkSpot::quill),
-		Codec.intRange(0, InkLayout.ROTATIONS - 1).lenientOptionalFieldOf("quill_rotation").forGetter(spot -> Optional.of(spot.quillRotation())),
-		Direction.CODEC.lenientOptionalFieldOf("facing").forGetter(spot -> Optional.<Direction>empty()),
-		UUIDUtil.CODEC.lenientOptionalFieldOf("pot_display", NO_DISPLAY).forGetter(InkSpot::potDisplay),
-		UUIDUtil.CODEC.lenientOptionalFieldOf("quill_display", NO_DISPLAY).forGetter(InkSpot::quillDisplay)
+		ItemStack.CODEC .optionalFieldOf("pot", ItemStack.EMPTY).forGetter(InkSpot::pot),
+		ItemStack.CODEC .optionalFieldOf("quill", ItemStack.EMPTY).forGetter(InkSpot::quill),
+		Codec.intRange(0, InkLayout.ROTATIONS - 1) .optionalFieldOf("quill_rotation").forGetter(spot -> Optional.of(spot.quillRotation())),
+		Direction.CODEC .optionalFieldOf("facing").forGetter(spot -> Optional.<Direction>empty()),
+		UUIDUtil.CODEC .optionalFieldOf("pot_display", NO_DISPLAY).forGetter(InkSpot::potDisplay),
+		UUIDUtil.CODEC .optionalFieldOf("quill_display", NO_DISPLAY).forGetter(InkSpot::quillDisplay)
 	).apply(i, InkSpot::read));
 
 	public InkSpot {

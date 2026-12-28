@@ -1,38 +1,27 @@
 {
-  "required": true,
+  "required": false,
   "package": "scribe.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractContainerMenuMixin",
-    "AnvilMenuMakerMixin",
+    "AbstractVillagerAccessor",
+    "BlockEntityAttachmentMixin",
     "BookCopyBindingMixin",
-    "CauldronInteractionsMixin",
-    "CraftedBookDyeMixin",
-    "CrafterBlockMixin",
-    "CraftingMenuMixin",
     "DisplayAccessor",
-    "DyeItemMixin",
-    "EnchantmentMenuMakerMixin",
-    "GrindstoneInputSlotMixin",
-    "GrindstoneMakerMixin",
-    "GrindstoneMenuMixin",
+    "EntityAttachmentMixin",
     "InteractionAccessor",
     "LecternBlockEntityMixin",
     "LecternBlockMixin",
     "LecternMenuMixin",
-    "ServerGamePacketListenerImplMixin",
-    "ShapelessRecipeMixin",
     "ShelfShareMixin",
-    "TableDyeMixin",
     "TradedBookDyeMixin",
-    "WorkAtPoiMixin",
-    "AbstractVillagerAccessor",
-    "WorkAtPoiReadingMixin"
+    "WorkAtPoiMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "refmap": "scribe.refmap.json"
 }

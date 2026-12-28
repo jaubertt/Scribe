@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.BookSignScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -78,7 +78,7 @@ public final class PoseCommand {
 	}
 
 	public static boolean opensWithPose(ItemStack stack) {
-		return (stack.is(Items.WRITABLE_BOOK) && stack.has(DataComponents.WRITABLE_BOOK_CONTENT))
+		return (stack.is(Items.WRITABLE_BOOK) && ScribeComponents.has(stack, WRITABLE_BOOK_CONTENT))
 			|| (stack.is(Items.WRITTEN_BOOK) && stack.has(DataComponents.WRITTEN_BOOK_CONTENT))
 			|| EnchantedBooks.is(stack);
 	}

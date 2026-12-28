@@ -1,12 +1,13 @@
 package scribe.binding;
+import scribe.compat.ScribeComponents;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 
 public final class CoverLines {
@@ -90,7 +91,7 @@ public final class CoverLines {
 		if (Clasp.metal(Binding.of(book)) == null) {
 			return null;
 		}
-		WrittenBookContent written = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		String design = shown(book).metalworkShown(written == null ? 0 : written.generation());
 		return Component.translatable("scribe.tooltip.metalwork", Component.translatable("scribe.metalwork." + design));
 	}

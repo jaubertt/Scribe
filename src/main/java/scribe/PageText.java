@@ -1,6 +1,7 @@
 package scribe;
 
 import java.util.ArrayList;
+import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -122,7 +123,7 @@ public final class PageText {
 	}
 
 	public static int paragraphEnd(String text, int index) {
-		int from = Math.clamp(index, 0, text.length());
+		int from = Mth.clamp(index, 0, text.length());
 		while (true) {
 			int nl = text.indexOf('\n', from);
 			if (nl < 0) {

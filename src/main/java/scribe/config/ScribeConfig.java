@@ -1,6 +1,7 @@
 package scribe.config;
 
 import scribe.Scribe;
+import net.minecraft.util.Mth;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -15,7 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.jspecify.annotations.Nullable;
 
 public final class ScribeConfig {
@@ -350,7 +351,7 @@ public final class ScribeConfig {
 	}
 
 	public static Path directory() {
-		return FabricLoader.getInstance().getConfigDir().resolve(Scribe.MOD_ID);
+		return FMLPaths.CONFIGDIR.get().resolve(Scribe.MOD_ID);
 	}
 
 	private static Path file() {
@@ -400,9 +401,9 @@ public final class ScribeConfig {
 		if (this.lookAtLevels == null) this.lookAtLevels = d.lookAtLevels;
 		if (this.lookAtSize == null) this.lookAtSize = d.lookAtSize;
 		if (this.recentSymbols == null) this.recentSymbols = "";
-		this.fastScrollPages = Math.clamp(this.fastScrollPages, MIN_FAST_SCROLL_PAGES, MAX_FAST_SCROLL_PAGES);
-		this.maxRememberedBooks = Math.clamp(this.maxRememberedBooks, 10, 100_000);
-		this.maxBackups = Math.clamp(this.maxBackups, 1, 10_000);
+		this.fastScrollPages = Mth.clamp(this.fastScrollPages, MIN_FAST_SCROLL_PAGES, MAX_FAST_SCROLL_PAGES);
+		this.maxRememberedBooks = Mth.clamp(this.maxRememberedBooks, 10, 100_000);
+		this.maxBackups = Mth.clamp(this.maxBackups, 1, 10_000);
 	}
 
 	public void save() {

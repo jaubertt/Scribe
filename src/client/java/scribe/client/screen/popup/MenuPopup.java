@@ -4,7 +4,7 @@ import scribe.client.compat.Keys;
 import scribe.client.screen.BookStyle;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -45,7 +45,7 @@ public class MenuPopup extends Popup {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		BookStyle.paper(graphics, this.x, this.y, this.width, this.height);
 		int underMouse = this.rowAt(mouseX, mouseY);
 		int hovered = underMouse >= 0 ? underMouse : this.keyboardRow;

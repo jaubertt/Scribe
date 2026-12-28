@@ -1,7 +1,7 @@
 package scribe.client.screen;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -153,7 +153,7 @@ public final class CoverSymbols {
 		return false;
 	}
 
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		if (this.popup != null) {
 			graphics.nextStratum();
 			this.popup.render(graphics, mouseX, mouseY);

@@ -1,12 +1,13 @@
 package scribe.binding;
+import scribe.compat.ScribeComponents;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
+import scribe.compat.CustomModelData;
 import org.jspecify.annotations.Nullable;
 
 public record CoverDesign(@Nullable String corner, @Nullable String decoration, @Nullable String decorationLook,
@@ -166,7 +167,7 @@ public record CoverDesign(@Nullable String corner, @Nullable String decoration, 
 	}
 
 	public static CoverDesign of(ItemStack stack) {
-		CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+		CustomModelData data = ScribeComponents.get(stack, DataComponents.CUSTOM_MODEL_DATA);
 		if (data == null) {
 			return NONE;
 		}
@@ -184,9 +185,9 @@ public record CoverDesign(@Nullable String corner, @Nullable String decoration, 
 		}
 		if (design.isEmpty()) {
 			if (binding.isEmpty()) {
-				stack.remove(DataComponents.CUSTOM_MODEL_DATA);
+				ScribeComponents.remove(stack, DataComponents.CUSTOM_MODEL_DATA);
 			} else {
-				stack.set(DataComponents.CUSTOM_MODEL_DATA, binding.toModelData());
+				ScribeComponents.set(stack, DataComponents.CUSTOM_MODEL_DATA, binding.toModelData());
 			}
 			return;
 		}
@@ -208,7 +209,7 @@ public record CoverDesign(@Nullable String corner, @Nullable String decoration, 
 		for (int i = 0; i < size; i++) {
 			strings.add(parts[i]);
 		}
-		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(base.floats(), base.flags(), List.copyOf(strings), base.colors()));
+		ScribeComponents.set(stack, DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(base.floats(), base.flags(), List.copyOf(strings), base.colors()));
 	}
 
 	private static String orEmpty(@Nullable String value) {

@@ -1,13 +1,15 @@
 package scribe.server;
 
+import scribe.compat.ScribeComponents;
+
 import java.util.List;
 import scribe.BookSize;
 import scribe.RealAuthor;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponentType;
+import scribe.compat.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WritableBookContent;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WritableBookContent;
+import scribe.compat.WrittenBookContent;
 
 public final class BookPreview {
 	private static final List<DataComponentType<?>> KEPT = List.of(
@@ -23,12 +25,10 @@ public final class BookPreview {
 			return ItemStack.EMPTY;
 		}
 		ItemStack preview = new ItemStack(stack.getItem());
-		for (DataComponentType<?> type : KEPT) {
-			preview.copyFrom(type, stack);
-		}
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		copyKept(stack, preview);
+		WrittenBookContent written = ScribeComponents.get(stack, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (written != null) {
-			preview.set(DataComponents.WRITTEN_BOOK_CONTENT,
+			ScribeComponents.set(preview, DataComponents.WRITTEN_BOOK_CONTENT,
 				new WrittenBookContent(written.title(), written.author(), written.generation(), List.of(), written.resolved()));
 			RealAuthor.copyPenName(stack, preview);
 		}
@@ -36,12 +36,22 @@ public final class BookPreview {
 		return preview;
 	}
 
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void copyKept(ItemStack from, ItemStack to) {
+		for (DataComponentType type : KEPT) {
+			Object value = ScribeComponents.get(from, type);
+			if (value != null) {
+				ScribeComponents.set(to, type, value);
+			}
+		}
+	}
+
 	public static int pageCount(ItemStack stack) {
-		WrittenBookContent written = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+		WrittenBookContent written = ScribeComponents.get(stack, DataComponents.WRITTEN_BOOK_CONTENT);
 		if (written != null) {
 			return written.pages().size();
 		}
-		WritableBookContent writable = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+		WritableBookContent writable = ScribeComponents.get(stack, DataComponents.WRITABLE_BOOK_CONTENT);
 		return writable != null ? writable.pages().size() : 0;
 	}
 }

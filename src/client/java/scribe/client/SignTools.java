@@ -31,7 +31,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -265,7 +265,7 @@ public final class SignTools {
 		return shortcut == null ? name : Component.translatable("scribe.tooltip.with_shortcut", name, shortcut);
 	}
 
-	private static void drawNotice(Screen screen, GuiGraphicsExtractor graphics, Font font, Tools tools) {
+	private static void drawNotice(Screen screen, GuiGraphics graphics, Font font, Tools tools) {
 		if (tools.notice == null || Util.getMillis() >= tools.noticeUntil) {
 			return;
 		}

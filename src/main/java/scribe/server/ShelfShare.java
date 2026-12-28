@@ -7,13 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 
 public record ShelfShare(List<Integer> dyes, List<ItemStack> books) {
 	public static final String KEY = "scribe:shelf";
 	public static final ShelfShare NOTHING = new ShelfShare(List.of(), List.of());
 	public static final Codec<ShelfShare> CODEC = RecordCodecBuilder.create(fields -> fields.group(
 		Codec.INT.listOf().optionalFieldOf("dyes", List.of()).forGetter(ShelfShare::dyes),
-		ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("books", List.of()).forGetter(ShelfShare::books)
+		ItemStack.CODEC.listOf().optionalFieldOf("books", List.of()).forGetter(ShelfShare::books)
 	).apply(fields, ShelfShare::new));
 
 	public static ShelfShare of(Container shelf, boolean withBooks) {
@@ -27,6 +28,43 @@ public record ShelfShare(List<Integer> dyes, List<ItemStack> books) {
 			}
 		}
 		return new ShelfShare(dyes, books);
+	}
+
+	public static ShelfShare load(CompoundTag tag) {
+		List<Integer> dyes = new ArrayList<>();
+		List<ItemStack> books = new ArrayList<>();
+		if (tag.contains(KEY, 10)) {
+			CompoundTag dyeTag = tag.getCompound(KEY);
+			if (dyeTag != null) {
+				for (String key : dyeTag.getAllKeys()) {
+					dyes.add(dyeTag.getInt(key));
+				}
+			}
+		}
+		if (tag.contains("books", 9)) {
+			CompoundTag booksTag = tag.getCompound("books");
+			if (booksTag != null) {
+				for (String key : booksTag.getAllKeys()) {
+					books.add(ItemStack.of(booksTag.getCompound(key)));
+				}
+			}
+		}
+		return new ShelfShare(dyes, books);
+	}
+
+	public static void save(CompoundTag tag, ShelfShare share, boolean withBooks) {
+		CompoundTag dyeTag = new CompoundTag();
+		for (int i = 0; i < share.dyes.size(); i++) {
+			dyeTag.putInt("dye_" + i, share.dyes.get(i));
+		}
+		tag.put(KEY, dyeTag);
+		if (withBooks) {
+			CompoundTag booksTag = new CompoundTag();
+			for (int i = 0; i < share.books.size(); i++) {
+				booksTag.putString("book_" + i, share.books.get(i).getHoverName().getString());
+			}
+			tag.put("books", booksTag);
+		}
 	}
 
 	public int dye(int slot) {

@@ -2,7 +2,7 @@ package scribe.client.screen;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,15 +10,15 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
+import scribe.compat.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import scribe.compat.WrittenBookContent;
 import org.jspecify.annotations.Nullable;
 import scribe.binding.Binding;
 import scribe.binding.Bookbinding;
@@ -88,7 +88,7 @@ public class SignBookScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		boolean overSymbols = this.symbols.over(mouseX, mouseY);
 		int mx = overSymbols ? -1000 : mouseX;
 		int my = overSymbols ? -1000 : mouseY;
@@ -108,14 +108,14 @@ public class SignBookScreen extends Screen {
 		} else {
 			this.note(graphics, note);
 		}
-		super.extractRenderState(graphics, mx, my, a);
+		super.render(graphics, mx, my, a);
 		if (!overSymbols) {
 			this.tooltips(graphics, hover, mx, my);
 		}
 		this.symbols.render(graphics, mouseX, mouseY);
 	}
 
-	private void tooltips(GuiGraphicsExtractor graphics, SignForm.Hover hover, int mouseX, int mouseY) {
+	private void tooltips(GuiGraphics graphics, SignForm.Hover hover, int mouseX, int mouseY) {
 		List<Component> lines = this.form.tooltip(hover);
 		if (!lines.isEmpty()) {
 			boolean book = hover.choice() != null && SignForm.bookTooltip(hover.choice().row());
@@ -141,7 +141,7 @@ public class SignBookScreen extends Screen {
 		}
 	}
 
-	private void note(GuiGraphicsExtractor graphics, Component text) {
+	private void note(GuiGraphics graphics, Component text) {
 		List<FormattedCharSequence> lines = this.font.split(text, SignLayout.noteTextWidth());
 		Rect paper = this.layout.note(lines.size());
 		BookStyle.paper(graphics, paper.x(), paper.y(), paper.width(), paper.height());
@@ -162,7 +162,7 @@ public class SignBookScreen extends Screen {
 
 	static ItemStack previewBook(ItemStack bookAndQuill, CoverDesign design) {
 		ItemStack written = bookAndQuill.isEmpty() ? new ItemStack(Items.WRITTEN_BOOK) : bookAndQuill.transmuteCopy(Items.WRITTEN_BOOK, 1);
-		written.remove(DataComponents.WRITABLE_BOOK_CONTENT);
+		ScribeComponents.remove(written, WRITABLE_BOOK_CONTENT);
 		written.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0, List.of(), true));
 		CoverDesign before = CoverDesign.of(written);
 		CoverDesign kept = ServerBooks.signedDesign(written, SignForm.designDetails(design));

@@ -86,11 +86,11 @@ public final class PlacedLayout {
 		}
 
 		public static Optional<Place> fromTag(CompoundTag tag) {
-			Kind kind = Kind.byId(tag.getStringOr("kind", ""));
-			Direction facing = Direction.byName(tag.getStringOr("facing", ""));
-			int index = tag.getIntOr("index", -1);
-			int count = tag.getIntOr("count", -1);
-			int turn = tag.getIntOr("turn", Integer.MIN_VALUE);
+			Kind kind = tag.contains("kind", 8) ? Kind.byId(tag.getString("kind")) : null;
+			Direction facing = tag.contains("facing", 8) ? Direction.byName(tag.getString("facing")) : null;
+			int index = tag.contains("index") ? tag.getInt("index") : -1;
+			int count = tag.contains("count") ? tag.getInt("count") : -1;
+			int turn = tag.contains("turn") ? tag.getInt("turn") : Integer.MIN_VALUE;
 			if (kind == null || facing == null || facing.getAxis() == Direction.Axis.Y || count < 1 || count > kind.max || index < 0 || index >= count
 				|| Math.abs(turn) > (kind == Kind.PILE ? MAX_TURN : 0)) {
 				return Optional.empty();

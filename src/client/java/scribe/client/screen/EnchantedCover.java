@@ -11,17 +11,16 @@ import java.util.Random;
 import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.gui.GuiGraphics;
+import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
+import scribe.compat.ARGB;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import scribe.compat.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 import scribe.EnchantedBooks;
 import scribe.EnchantedMaker;
@@ -38,7 +37,7 @@ public final class EnchantedCover {
 	static final int TITLE_LINES = 5;
 	static final int PLAQUE_LEVEL = 5;
 	static final int TITLE_LINES_ON_PLAQUE = 4;
-	static final Identifier PLAQUE = Scribe.id("cover/enchanted/plaque");
+	static final ResourceLocation PLAQUE = Scribe.id("cover/enchanted/plaque");
 	static final int PLAQUE_FRAME = 5;
 	static final int PLAQUE_PAD_X = 6;
 	static final int PLAQUE_PAD_Y = 3;
@@ -117,7 +116,7 @@ public final class EnchantedCover {
 			return BookStyle.COVER_UNDYED;
 		}
 		EnchantColors colors = EnchantColors.get();
-		int base = stack.has(DataComponents.DYED_COLOR) ? ARGB.opaque(BookColors.of(stack))
+		int base = ScribeComponents.has(stack, DYED_COLOR) ? ARGB.opaque(BookColors.of(stack))
 			: colors.style() == EnchantColors.Style.RIBBON ? ColorsClient.RIBBON_COVER : BookStyle.COVER_UNDYED;
 		return ARGB.opaque(colors.bookColor(stack, base));
 	}
@@ -217,14 +216,14 @@ public final class EnchantedCover {
 	}
 
 	static String identity(ItemStack stack, boolean withMaker) {
-		ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+		ItemEnchantments stored = ScribeComponents.getOrDefault(stack, STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
 		List<String> parts = new ArrayList<>();
 		for (var entry : stored.entrySet()) {
 			parts.add(entry.getKey().unwrapKey().map(key -> key.identifier().toString()).orElse("?") + "=" + entry.getIntValue());
 		}
 		parts.sort(Comparator.naturalOrder());
 		StringBuilder out = new StringBuilder(String.join(";", parts));
-		Component name = stack.get(DataComponents.CUSTOM_NAME);
+		Component name = ScribeComponents.get(stack, CUSTOM_NAME);
 		out.append('|').append(name == null ? "" : name.getString());
 		if (withMaker) {
 			EnchantedMaker maker = EnchantedMaker.of(stack);
@@ -247,7 +246,7 @@ public final class EnchantedCover {
 		return LEVEL_DESIGNS.get(Math.clamp(level - ColorsClient.FIRST_CLASP, 0, LEVEL_DESIGNS.size() - 1));
 	}
 
-	Identifier strap() {
+	ResourceLocation strap() {
 		return this.clasp != null ? CoverView.STRAP : CoverView.STRAP_KEEPER;
 	}
 
@@ -287,7 +286,7 @@ public final class EnchantedCover {
 		return this.plaque != null ? this.plaque.y() + PLAQUE_FRAME + PLAQUE_PAD_Y : CoverView.textTop(this.title.size(), 0);
 	}
 
-	public void drawArt(GuiGraphicsExtractor graphics, int x, int y) {
+	public void drawArt(GuiGraphics graphics, int x, int y) {
 		int w = CoverView.WIDTH;
 		int h = CoverView.HEIGHT;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, CoverView.COVER, x, y, 0, 0, w, h, w, h, this.cover);
@@ -300,7 +299,7 @@ public final class EnchantedCover {
 		}
 	}
 
-	public void drawText(GuiGraphicsExtractor graphics, Font font, int x, int y) {
+	public void drawText(GuiGraphics graphics, Font font, int x, int y) {
 		int center = x + CoverView.TEXT_CENTER;
 		int row = y + this.textTop();
 		for (Line line : this.title) {
@@ -315,7 +314,7 @@ public final class EnchantedCover {
 		pressed(graphics, font, this.author, center, y + CoverView.AUTHOR_Y, this.tones[1], this.tones[2]);
 	}
 
-	private static void pressed(GuiGraphicsExtractor graphics, Font font, Component text, int center, int y, int color, int shadow) {
+	private static void pressed(GuiGraphics graphics, Font font, Component text, int center, int y, int color, int shadow) {
 		MutableComponent shaded = Component.empty().withStyle(Style.EMPTY.withShadowColor(shadow)).append(text);
 		graphics.text(font, shaded.getVisualOrderText(), center - font.width(shaded) / 2, y, color, false);
 	}

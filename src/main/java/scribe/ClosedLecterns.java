@@ -1,15 +1,18 @@
 package scribe;
 
+import scribe.compat.ScribeComponents;
+
 import scribe.access.LecternAccess;
 import scribe.access.LecternMenuAccess;
 import scribe.config.ScribeConfig;
 import scribe.network.Payloads;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import scribe.network.ScribeNet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -21,8 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public final class ClosedLecterns {
@@ -50,7 +51,7 @@ public final class ClosedLecterns {
 	}
 
 	public static boolean hasCover(ItemStack book) {
-		return book.has(DataComponents.WRITTEN_BOOK_CONTENT) || EnchantedBooks.is(book);
+		return ScribeComponents.has(book, DataComponents.WRITTEN_BOOK_CONTENT) || EnchantedBooks.is(book);
 	}
 
 	public static boolean toggle(Level level, BlockPos pos, LecternBlockEntity lectern, Player player) {
@@ -118,7 +119,7 @@ public final class ClosedLecterns {
 
 	public static boolean hasScribe(ServerPlayer player) {
 		try {
-			return ServerPlayNetworking.canSend(player, Payloads.LecternState.TYPE);
+			return ScribeNet.canSend(player, Payloads.LecternState.TYPE);
 		} catch (RuntimeException noConnection) {
 			return false;
 		}
@@ -165,18 +166,18 @@ public final class ClosedLecterns {
 
 	private static void tell(ServerPlayer player, int containerId, LecternBlockEntity lectern) {
 		if (hasScribe(player)) {
-			ServerPlayNetworking.send(player, state(containerId, lectern));
+			ScribeNet.send(player, state(containerId, lectern));
 		}
 	}
 
-	public static void save(ValueOutput output, boolean closed, boolean hasBook) {
-		if (closed && hasBook) {
-			output.putBoolean(KEY, true);
+	public static void save(CompoundTag tag, boolean closed, boolean hasBook) {
+		if (closed && hasBook && enabled()) {
+			tag.putBoolean(KEY, true);
 		}
 	}
 
-	public static boolean load(ValueInput input) {
-		return input.getBooleanOr(KEY, false);
+	public static boolean load(CompoundTag tag) {
+		return tag.contains(KEY, Tag.TAG_BYTE) && tag.getByte(KEY) != 0;
 	}
 
 	public static void share(CompoundTag tag, boolean closed, boolean hasBook) {

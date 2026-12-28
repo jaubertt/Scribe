@@ -1,7 +1,7 @@
 package scribe.client.compat;
 
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import scribe.compat.DataComponents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -12,15 +12,15 @@ public final class BookIcons {
 	private BookIcons() {
 	}
 
-	public static @Nullable Identifier model(ItemStack stack, @Nullable Identifier named) {
+	public static @Nullable ResourceLocation model(ItemStack stack, @Nullable ResourceLocation named) {
 		return model(stack, named, ScribeConfig.get().iconsShown() && ScribePack.selected());
 	}
 
-	public static @Nullable Identifier model(ItemStack stack, @Nullable Identifier named, boolean iconsShown) {
+	public static @Nullable ResourceLocation model(ItemStack stack, @Nullable ResourceLocation named, boolean iconsShown) {
 		if (!iconsShown || !isScribeBook(stack)) {
 			return named;
 		}
-		Identifier own = stack.get(DataComponents.ITEM_MODEL);
+		ResourceLocation own = ScribeComponents.get(stack, ITEM_MODEL);
 		return own != null ? own : named;
 	}
 

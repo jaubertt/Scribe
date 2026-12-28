@@ -1,17 +1,19 @@
 package scribe.binding;
 
+import scribe.compat.ScribeComponents;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.core.component.DataComponents;
+import scribe.compat.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
-import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import scribe.compat.CustomModelData;
+import scribe.compat.DyedItemColor;
+import net.minecraft.world.item.armortrim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 
 public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial> trim, @Nullable String clasp) {
@@ -58,11 +60,11 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 
 	public int strapColor() {
 		DyeColor dye = this.strapDye();
-		return (dye == null ? LEATHER_COLOR : dye.getTextureDiffuseColor()) & 0xFFFFFF;
+		return (dye == null ? LEATHER_COLOR : dye.getTextColor()) & 0xFFFFFF;
 	}
 
 	public static Binding of(ItemStack stack) {
-		CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+		CustomModelData data = ScribeComponents.get(stack, DataComponents.CUSTOM_MODEL_DATA);
 		if (data == null) {
 			return NONE;
 		}
@@ -74,7 +76,7 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 		ResourceKey<TrimMaterial> trim = null;
 		String material = data.getString(TRIM);
 		if (material != null && !material.isEmpty()) {
-			Identifier id = Identifier.tryParse(material);
+			ResourceLocation id = ResourceLocation.tryParse(material);
 			if (id != null) {
 				trim = ResourceKey.create(Registries.TRIM_MATERIAL, id);
 			}
@@ -86,9 +88,24 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 		CoverDesign.write(stack, this, CoverDesign.of(stack));
 	}
 
-	CustomModelData toModelData() {
+	public @Nullable DyeColor trimDye() {
+		return this.trim == null ? null : DyeColor.byName(this.trim.location().getPath(), null);
+	}
+
+	public Optional<String> trimName() {
+		return Optional.ofNullable(this.trim).map(key -> key.location().getPath());
+	}
+
+	public static ItemStack removeFrom(ItemStack stack) {
+		if (!of(stack).isEmpty()) {
+			CoverDesign.write(stack, NONE, CoverDesign.of(stack));
+		}
+		return stack;
+	}
+
+	public CustomModelData toModelData() {
 		List<String> strings = new ArrayList<>(2);
-		strings.add(this.trim == null ? "" : this.trim.identifier().toString());
+		strings.add(this.trim == null ? "" : this.trim.location().toString());
 		if (this.strap != null) {
 			strings.add(this.strap);
 		}
@@ -103,16 +120,5 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 			this.strap == null ? List.of() : List.of(true),
 			List.copyOf(strings),
 			this.strap == null ? List.of() : List.of(this.strapColor()));
-	}
-
-	public static ItemStack removeFrom(ItemStack stack) {
-		if (!of(stack).isEmpty()) {
-			CoverDesign.write(stack, NONE, CoverDesign.of(stack));
-		}
-		return stack;
-	}
-
-	public Optional<String> trimName() {
-		return Optional.ofNullable(this.trim).map(key -> key.identifier().getPath());
 	}
 }
