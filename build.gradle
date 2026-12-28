@@ -64,7 +64,6 @@ dependencies {
 mixin {
     add sourceSets.main, 'scribe.refmap.json'
     config 'scribe.mixins.json'
-    config 'scribe.client.mixins.json'
 }
 
 tasks.named('processResources', ProcessResources).configure {
