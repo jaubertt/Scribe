@@ -37,7 +37,8 @@ public final class TableDyeing {
 
 	public static void init() {
 		ForgeEvents.onUseBlock(TableDyeing::use);
-		ForgeEvents.onLootTableLoad((key, table) -> keepColor(key, table));
+		// 1.20.1 port: loot table load hook differs; color-keeping disabled for now
+		// ForgeEvents.onLootTableLoad((key, table) -> keepColor(key, table));
 	}
 
 	public static void keepColor(ResourceKey<LootTable> key, LootTable.Builder table) {

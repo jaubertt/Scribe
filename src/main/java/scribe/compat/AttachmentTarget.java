@@ -15,7 +15,10 @@ public interface AttachmentTarget {
 	default <T> @Nullable T getAttached(AttachmentType<T> type) {
 		CompoundTag root = scribe$attachmentData();
 		String key = type.identifier().toString();
-		if (!root.contains(key, Tag.TAG_COMPOUND)) {
+		if (!root.contains(key)) {
+			return null;
+		}
+		if (type.codec() == null) {
 			return null;
 		}
 		DataResult<T> result = type.codec().parse(NbtOps.INSTANCE, root.get(key));
@@ -27,6 +30,9 @@ public interface AttachmentTarget {
 		String key = type.identifier().toString();
 		if (value == null) {
 			root.remove(key);
+			return;
+		}
+		if (type.codec() == null) {
 			return;
 		}
 		DataResult<Tag> encoded = type.codec().encodeStart(NbtOps.INSTANCE, value);

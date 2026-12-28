@@ -43,12 +43,10 @@ public final class ReloadCommand {
 	}
 
 	public static Component reloaded(int players) {
-		return Component.translatableWithFallback("scribe.command.reload.done",
-			"Scribe settings read again from %s. Players with Scribe told: %s", FILE, players).withStyle(ChatFormatting.GREEN);
+		return Component.translatable("scribe.command.reload.done", FILE, players).withStyle(ChatFormatting.GREEN);
 	}
 
 	public static Component failed(String error) {
-		return Component.translatableWithFallback("scribe.command.reload.failed",
-			"Could not read %s, the settings stay as they were: %s", FILE, error);
+		return Component.translatable("scribe.command.reload.failed", FILE, error);
 	}
 }

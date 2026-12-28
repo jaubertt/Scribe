@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import org.jspecify.annotations.Nullable;
 import scribe.access.LecternMenuAccess;
 import scribe.config.ScribeConfig;
+import scribe.compat.ScribeComponents;
 import scribe.network.Payloads;
 
 public final class LecternLocks {
@@ -64,11 +65,11 @@ public final class LecternLocks {
 	}
 
 	public static @Nullable String writerOtherThan(LecternBlockEntity lectern, Player player, long now) {
-		if (!ScribeConfig.get().lecternEditingOn() || !lectern.getBook().has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+		if (!ScribeConfig.get().lecternEditingOn() || lectern.getBook() == null || !scribe.compat.ScribeComponents.has(lectern.getBook(), DataComponents.WRITABLE_BOOK_CONTENT)) {
 			return null;
 		}
 		Writer writer = valid(lectern, now);
-		return writer == null || writer.id().equals(player.getUUID()) ? null : writer.getName();
+		return writer == null || writer.id().equals(player.getUUID()) ? null : writer.name();
 	}
 
 	public static boolean refused(LecternBlockEntity lectern, ServerPlayer player) {
@@ -76,7 +77,7 @@ public final class LecternLocks {
 		if (writer == null) {
 			return false;
 		}
-		player.sendOverlayMessage(Component.translatableWithFallback("scribe.lectern.writing", "%s is writing in this book", writer));
+		player.displayClientMessage(Component.translatable("scribe.lectern.writing", writer), true);
 		return true;
 	}
 
@@ -89,7 +90,7 @@ public final class LecternLocks {
 	}
 
 	public static boolean applies(LecternBlockEntity lectern, ServerPlayer player) {
-		return ScribeConfig.get().lecternEditingOn() && lectern.getBook().has(DataComponents.WRITABLE_BOOK_CONTENT) && player.mayBuild();
+		return ScribeConfig.get().lecternEditingOn() && lectern.getBook() != null && scribe.compat.ScribeComponents.has(lectern.getBook(), DataComponents.WRITABLE_BOOK_CONTENT) && player.mayBuild();
 	}
 
 	public static String claim(LecternBlockEntity lectern, ServerPlayer player, int containerId, long now) {
@@ -99,7 +100,7 @@ public final class LecternLocks {
 			List<Reader> readers = READERS.computeIfAbsent(lectern, l -> new ArrayList<>());
 			readers.removeIf(reader -> reader.id().equals(player.getUUID()));
 			readers.add(new Reader(player, containerId));
-			return writer.getName();
+			return writer.name();
 		}
 		take(lectern, player, containerId, now);
 		if (held != null && !held.id().equals(player.getUUID())) {
@@ -116,7 +117,7 @@ public final class LecternLocks {
 			return true;
 		}
 		if (ScribeNet.canSend(player, Payloads.LecternWriter.TYPE)) {
-			ScribeNet.send(player, new Payloads.LecternWriter(containerId, writer.getName()));
+			ScribeNet.send(player, new Payloads.LecternWriter(containerId, writer.name()));
 		}
 		return false;
 	}
@@ -208,7 +209,7 @@ public final class LecternLocks {
 
 	public static @Nullable String writerOf(LecternBlockEntity lectern) {
 		Writer writer = valid(lectern, now(lectern));
-		return writer == null ? null : writer.getName();
+		return writer == null ? null : writer.name();
 	}
 
 	private static @Nullable Writer valid(LecternBlockEntity lectern, long now) {

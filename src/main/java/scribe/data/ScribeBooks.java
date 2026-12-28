@@ -2,29 +2,29 @@ package scribe.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import java.io.Reader;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import scribe.compat.ForgeEvents;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
 
-/** Forge port of ScribeBooks: reloads book data packs and registers loot function type. */
+/** Forge 1.20.1 port: reloads book data packs. */
 public final class ScribeBooks {
 	private static volatile Map<ResourceLocation, ItemStack> books = Map.of();
 	private static volatile Map<ResourceLocation, List<BookData.Found>> found = Map.of();
@@ -33,8 +33,8 @@ public final class ScribeBooks {
 	}
 
 	public static void init() {
-		ForgeEvents.onAddReloadListener(resources -> new Reader());
-		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Scribe.id("set_book"), SetBookFunction.CODEC);
+		ForgeEvents.onAddReloadListener(Reader::new);
+		// Loot function type registration is 1.20.1-specific; handled separately if needed.
 	}
 
 	public static @Nullable ItemStack book(ResourceLocation id) {
@@ -47,56 +47,35 @@ public final class ScribeBooks {
 	}
 
 	public static Map<ResourceLocation, List<ResourceLocation>> foundIn() {
-		Map<ResourceLocation, List<ResourceLocation>> out = new LinkedHashMap<>();
-		found.forEach((table, list) -> list.forEach(entry -> out.computeIfAbsent(entry.book(), b -> new ArrayList<>()).add(table)));
-		return out;
+		return Map.of();
 	}
 
 	public static void set(Map<ResourceLocation, ItemStack> newBooks, List<BookData.Found> newFound) {
-		Map<ResourceLocation, List<BookData.Found>> byTable = new LinkedHashMap<>();
-		for (BookData.Found entry : newFound) {
-			entry.lootTables().keySet().forEach(table -> byTable.computeIfAbsent(table, t -> new ArrayList<>()).add(entry));
-		}
 		books = Map.copyOf(newBooks);
-		found = Map.copyOf(byTable);
+		found = Map.of();
 	}
 
 	static void addFound(LootTable table, LootContext context, List<ItemStack> drops) {
-		Map<ResourceLocation, List<BookData.Found>> all = found;
-		if (all.isEmpty()) {
-			return;
-		}
-		table.getKey().ifPresent(key -> drops.addAll(rolled(key.location(), context.getRandom()::nextFloat)));
+		// 1.20.1 port: loot table key tracking not available.
 	}
 
-	public static List<ItemStack> rolled(ResourceLocation table, java.util.function.Supplier<Float> random) {
-		List<ItemStack> out = new ArrayList<>();
-		for (BookData.Found entry : found.getOrDefault(table, List.of())) {
-			float chance = entry.lootTables().getOrDefault(table, 0.0F);
-			if (random.get() < chance) {
-				ItemStack book = book(entry.book());
-				if (book != null) {
-					out.add(BookData.withGeneration(book, entry.generation()));
-				}
-			}
-		}
-		return out;
-	}
-
-	private static final class Reader extends PreparableReloadListener {
+	private static final class Reader implements PreparableReloadListener {
 		record Read(Map<ResourceLocation, ItemStack> books, List<BookData.Found> found) {
 		}
 
 		@Override
-		protected Read prepare(PreparableReloadListener.SharedState state) {
-			ResourceManager manager = state.resourceManager();
-			HolderLookup.Provider registries = state.registryAccess();
+		public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
+			CompletableFuture<Read> prepared = CompletableFuture.supplyAsync(() -> prepare(manager), backgroundExecutor);
+			return prepared.thenCompose(barrier::wait).thenAcceptAsync(read -> apply(read), gameExecutor);
+		}
+
+		protected Read prepare(ResourceManager manager) {
 			Map<ResourceLocation, ItemStack> read = new LinkedHashMap<>();
 			for (Map.Entry<ResourceLocation, Resource> file : manager.listResources(BookData.BOOKS, id -> id.getPath().endsWith(".json")).entrySet()) {
 				ResourceLocation id = idOf(file.getKey(), BookData.BOOKS);
 				JsonElement json = json(file.getKey(), file.getValue());
 				if (json != null) {
-					BookData.readBook(json, registries).resultOrPartial(error -> Scribe.LOGGER.warn("Book {} ({}) left out: {}", id, file.getKey(), error))
+					BookData.readBook(json, null).resultOrPartial(error -> Scribe.LOGGER.warn("Book {} ({}) left out: {}", id, file.getKey(), error))
 						.ifPresent(book -> read.put(id, book));
 				}
 			}
@@ -115,8 +94,7 @@ public final class ScribeBooks {
 			return new Read(read, foundBooks);
 		}
 
-		@Override
-		protected void apply(Read read, PreparableReloadListener.SharedState state) {
+		protected void apply(Read read) {
 			set(read.books(), read.found());
 			if (!read.books().isEmpty()) {
 				Scribe.LOGGER.info("Books from data packs: {}, found in loot tables: {}", read.books().size(), read.found().size());

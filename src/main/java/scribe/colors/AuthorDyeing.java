@@ -5,6 +5,7 @@ import java.util.Optional;
 import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,11 +20,11 @@ public final class AuthorDyeing {
 	}
 
 	public static Component onlyAuthorDyes() {
-		return Component.translatableWithFallback("scribe.author.only_dye", "Only the author can dye this book");
+		return Component.translatable("scribe.author.only_dye");
 	}
 
 	public static Component onlyAuthorWashes() {
-		return Component.translatableWithFallback("scribe.author.only_wash", "Only the author can wash this book");
+		return Component.translatable("scribe.author.only_wash");
 	}
 
 	static boolean dyesWrittenBook(ItemStack result) {
@@ -37,7 +38,7 @@ public final class AuthorDyeing {
 		if (result.isEmpty() || !dyesWrittenBook(result) || RealAuthor.mayRecolor(result, player)) {
 			return result;
 		}
-		player.sendOverlayMessage(onlyAuthorDyes());
+		player.displayClientMessage(onlyAuthorDyes(), true);
 		return ItemStack.EMPTY;
 	}
 
@@ -62,7 +63,7 @@ public final class AuthorDyeing {
 			return null;
 		}
 		if (!level.isClientSide()) {
-			player.sendOverlayMessage(onlyAuthorWashes());
+			player.displayClientMessage(onlyAuthorWashes(), true);
 		}
 		return InteractionResult.CONSUME;
 	}

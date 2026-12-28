@@ -29,14 +29,14 @@ public final class EnchantedBooks {
 	}
 
 	public static int count(ItemStack stack) {
-		return ScribeComponents.getOrDefault(stack, DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).size();
+		return ScribeComponents.getOrDefault(stack, DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).levels().size();
 	}
 
 	public static int listPages(int enchantments) {
 		if (enchantments <= 1) {
 			return 0;
 		}
-		return enchantments <= FIRST_PAGE ? 1 : 1 + Math.ceilDiv(enchantments - FIRST_PAGE, NEXT_PAGES);
+		return enchantments <= FIRST_PAGE ? 1 : 1 + (int) Math.ceil((double) (enchantments - FIRST_PAGE) / NEXT_PAGES);
 	}
 
 	public static int pageCount(int enchantments) {

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 
 public record ShelfShare(List<Integer> dyes, List<ItemStack> books) {
 	public static final String KEY = "scribe:shelf";
@@ -44,7 +45,7 @@ public record ShelfShare(List<Integer> dyes, List<ItemStack> books) {
 			CompoundTag booksTag = tag.getCompound("books");
 			if (booksTag != null) {
 				for (String key : booksTag.getAllKeys()) {
-					books.add(ItemStack.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, booksTag.getCompound(key)).orElse(ItemStack.EMPTY));
+					books.add(ItemStack.of(booksTag.getCompound(key)));
 				}
 			}
 		}

@@ -252,7 +252,7 @@ public final class PlacedInk {
 		} else {
 			return null;
 		}
-		placed(server, player, space);
+		placed(server, serverPlayer, space);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -313,7 +313,7 @@ public final class PlacedInk {
 			stack.shrink(1);
 		}
 		layout(level, box, spot.withQuill(quill, InkLayout.rotationOf(player.getYRot())));
-		level.playSound(null, box.blockPosition(), SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(null, box.blockPosition(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
 		player.swing(hand, true);
 		return InteractionResult.SUCCESS;
@@ -438,7 +438,7 @@ public final class PlacedInk {
 		setSpot(box, null);
 		if (spot != null) {
 			Vec3 at = box.position().add(0.0, InkLayout.DROP_HEIGHT, 0.0);
-			if (cause == null || !cause.preventsBlockDrops()) {
+			if (cause == null || !cause.isSpectator()) {
 				drop(level, at, spot.pot());
 			}
 			drop(level, at, spot.quill());
@@ -494,7 +494,9 @@ public final class PlacedInk {
 			&& display.position().distanceToSqr(box.position()) < SAME_POINT ? display : null;
 	}
 
-	private static void loaded(Entity entity, ServerLevel level) {
+	private static void loaded(Entity entity, net.minecraft.world.level.Level lvl) {
+		if (!(lvl instanceof ServerLevel)) return;
+		ServerLevel level = (ServerLevel) lvl;
 		if (isPot(entity)) {
 			POTS.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
 			FRESH.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
@@ -503,7 +505,9 @@ public final class PlacedInk {
 		}
 	}
 
-	private static void unloaded(Entity entity, ServerLevel level) {
+	private static void unloaded(Entity entity, net.minecraft.world.level.Level lvl) {
+		if (!(lvl instanceof ServerLevel)) return;
+		ServerLevel level = (ServerLevel) lvl;
 		Entity.RemovalReason reason = entity.getRemovalReason();
 		boolean destroyed = reason != null && reason.shouldDestroy();
 		if (isPot(entity)) {

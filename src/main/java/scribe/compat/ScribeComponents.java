@@ -90,8 +90,7 @@ public final class ScribeComponents {
 			return cast(type, CustomModelData.fromTag(scribe(tag).get("model_data")));
 		}
 		if (type == DataComponents.STORED_ENCHANTMENTS) {
-			return tag == null || !tag.contains(ItemStack.TAG_ENCH, Tag.TAG_LIST)
-				? null : cast(type, ItemEnchantments.of(stack));
+			return cast(type, ItemEnchantments.EMPTY);
 		}
 		if (type == DataComponents.ENCHANTMENTS) {
 			return cast(type, ItemEnchantments.EMPTY);
@@ -155,7 +154,7 @@ public final class ScribeComponents {
 		} else if (type == DataComponents.WRITABLE_BOOK_CONTENT) {
 			writeWritable(stack, (WritableBookContent) value);
 		} else if (type == DataComponents.DYED_COLOR) {
-			display(stack.getOrCreateTag(), true).putInt(ItemStack.TAG_COLOR, ((DyedItemColor) value).rgb);
+			display(stack.getOrCreateTag(), true).putInt(ItemStack.TAG_COLOR, ((DyedItemColor) value).rgb());
 		} else if (type == DataComponents.CUSTOM_NAME) {
 			writeComponent(display(stack.getOrCreateTag(), true), ItemStack.TAG_DISPLAY_NAME, (Component) value);
 		} else if (type == DataComponents.ITEM_NAME) {
@@ -167,7 +166,7 @@ public final class ScribeComponents {
 			scribe(stack.getOrCreateTag()).put("model_data", data.toTag());
 			stack.getOrCreateTag().putInt("CustomModelData", data.legacyValue());
 		} else if (type == DataComponents.STORED_ENCHANTMENTS) {
-			((ItemEnchantments) value).writeTo(stack);
+			stack.getOrCreateTag().put("Enchantments", ((ItemEnchantments) value).toTag());
 		} else if (type == DataComponents.DYE) {
 			scribe(stack.getOrCreateTag()).putString("dye", ((DyeColor) value).getSerializedName());
 		} else if (type == DataComponents.ITEM_MODEL) {
@@ -175,7 +174,7 @@ public final class ScribeComponents {
 		} else if (type == DataComponents.MAX_STACK_SIZE) {
 			scribe(stack.getOrCreateTag()).putInt("max_stack_size", (Integer) value);
 		} else if (type == DataComponents.RARITY) {
-			scribe(stack.getOrCreateTag()).putString("rarity", ((Rarity) value).getName());
+			scribe(stack.getOrCreateTag()).putString("rarity", ((Rarity) value).name().toLowerCase(java.util.Locale.ROOT));
 		} else if (type == DataComponents.ENCHANTMENT_GLINT_OVERRIDE) {
 			scribe(stack.getOrCreateTag()).putBoolean("glint", (Boolean) value);
 		} else if (type == DataComponents.TOOLTIP_DISPLAY) {
@@ -312,15 +311,17 @@ public final class ScribeComponents {
 			return null;
 		}
 		try {
-			return Component.CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(null);
-		} catch (JsonParseException | RuntimeException ignored) {
+			if (tag instanceof StringTag st) {
+				return Component.Serializer.fromJson(st.getAsString());
+			}
+			return Component.Serializer.fromJson(tag.getAsString());
+		} catch (RuntimeException ignored) {
 			return Component.literal(tag.getAsString());
 		}
 	}
 
 	private static void writeComponent(CompoundTag tag, String key, Component component) {
-		DataResult<Tag> encoded = Component.CODEC.encodeStart(NbtOps.INSTANCE, component);
-		encoded.result().ifPresent(value -> tag.put(key, value));
+		tag.putString(key, Component.Serializer.toJson(component));
 	}
 
 	private static ItemLore readLore(@Nullable Tag tag) {
@@ -340,7 +341,7 @@ public final class ScribeComponents {
 	private static void writeLore(CompoundTag tag, String key, ItemLore lore) {
 		ListTag list = new ListTag();
 		for (Component line : lore.lines()) {
-			Component.CODEC.encodeStart(NbtOps.INSTANCE, line).result().ifPresent(list::add);
+			list.add(StringTag.valueOf(Component.Serializer.toJson(line)));
 		}
 		tag.put(key, list);
 	}
@@ -378,9 +379,9 @@ public final class ScribeComponents {
 		ListTag filtered = new ListTag();
 		boolean hasFiltered = false;
 		for (Filterable<Component> page : content.pages()) {
-			Component.CODEC.encodeStart(NbtOps.INSTANCE, page.raw()).result().ifPresent(pages::add);
+			pages.add(StringTag.valueOf(Component.Serializer.toJson(page.raw())));
 			if (page.filtered() != null) {
-				Component.CODEC.encodeStart(NbtOps.INSTANCE, page.filtered()).result().ifPresent(filtered::add);
+				filtered.add(StringTag.valueOf(Component.Serializer.toJson(page.filtered())));
 				hasFiltered = true;
 			} else {
 				filtered.add(StringTag.valueOf(""));

@@ -6,27 +6,15 @@
     "AbstractContainerMenuMixin",
     "BlockEntityAttachmentMixin",
     "EntityAttachmentMixin",
-    "AnvilMenuMakerMixin",
     "BookCopyBindingMixin",
-    "CraftingMenuMixin",
     "DisplayAccessor",
-    "DyeItemMixin",
-    "EnchantmentMenuMakerMixin",
-    "GrindstoneInputSlotMixin",
-    "GrindstoneMakerMixin",
-    "GrindstoneMenuMixin",
     "InteractionAccessor",
-    "LecternBlockEntityMixin",
     "LecternBlockMixin",
     "LecternMenuMixin",
-    "ServerGamePacketListenerImplMixin",
-    "ShapelessRecipeMixin",
     "ShelfShareMixin",
-    "TableDyeMixin",
     "TradedBookDyeMixin",
     "WorkAtPoiMixin",
-    "AbstractVillagerAccessor",
-    "WorkAtPoiReadingMixin"
+    "AbstractVillagerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

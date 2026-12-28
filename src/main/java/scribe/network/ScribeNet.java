@@ -85,7 +85,7 @@ public final class ScribeNet {
 				.decoder(entry.decoder)
 				.consumerMainThread((msg, context) -> {
 					if (entry.serverHandler != null) {
-						NetworkEvent.Context ctx = context.get();
+						net.minecraftforge.network.NetworkEvent.Context ctx = ((java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context>) context).get();
 						ServerPlayer player = ctx.getSender();
 						if (player != null) {
 							entry.serverHandler.accept(msg, player);
@@ -100,7 +100,7 @@ public final class ScribeNet {
 				.consumerMainThread((msg, context) -> {
 					if (entry.clientHandler != null) {
 						entry.clientHandler.accept(msg);
-						context.get().setPacketHandled(true);
+						((java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context>) context).get().setPacketHandled(true);
 					}
 				})
 				.add();
@@ -136,6 +136,6 @@ public final class ScribeNet {
 
 	@SuppressWarnings("deprecation")
 	private static Connection connectionOf(ServerPlayer player) {
-		return player.connection != null ? player.connection.getConnection() : null;
+		return player.connection != null ? player.connection.connection : null;
 	}
 }

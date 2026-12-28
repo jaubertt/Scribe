@@ -11,11 +11,11 @@ public record Filterable<T>(T raw, @Nullable T filtered) {
 		return new Filterable<>(value, value);
 	}
 
-	public static <T> Filterable<T> filtered(T raw, @Nullable T filtered) {
+	public static <T> Filterable<T> of(T raw, @Nullable T filtered) {
 		return new Filterable<>(raw, filtered);
 	}
 
-	public Optional<T> filtered() {
+	public Optional<T> filteredOptional() {
 		return Optional.ofNullable(this.filtered);
 	}
 

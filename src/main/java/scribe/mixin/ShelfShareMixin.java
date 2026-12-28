@@ -2,13 +2,13 @@ package scribe.mixin;
 
 import scribe.access.BookPreviews;
 import scribe.access.ShelfDyes;
-import scribe.colors.BookColors;
 import scribe.config.ScribeConfig;
-import scribe.server.BookPreview;
 import scribe.server.ShelfShare;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
@@ -31,14 +31,13 @@ public abstract class ShelfShareMixin extends BlockEntity implements BookPreview
 
 	@Override
 	public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-		Packet<ClientGamePacketListener> packet = super.getUpdatePacket();
-		return packet != null ? packet : net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+		return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	@Override
 	public CompoundTag getUpdateTag() {
 		CompoundTag tag = super.getUpdateTag();
-		tag.put(ShelfShare.KEY, ShelfShare.CODEC, ShelfShare.of(this, ScribeConfig.get().bookInfoOn()));
+		scribe$saveShared(tag);
 		return tag;
 	}
 
@@ -51,6 +50,14 @@ public abstract class ShelfShareMixin extends BlockEntity implements BookPreview
 
 	@Inject(method = "saveAdditional", at = @At("RETURN"))
 	private void scribe$saveAdditional(CompoundTag tag, CallbackInfo ci) {
-		tag.put(ShelfShare.KEY, ShelfShare.CODEC, ShelfShare.save(this, ScribeConfig.get().bookInfoOn()));
+		scribe$saveShared(tag);
+	}
+
+	@Unique
+	private void scribe$saveShared(CompoundTag tag) {
+		if (this instanceof Container container) {
+			ShelfShare share = ShelfShare.of(container, ScribeConfig.get().bookInfoOn());
+			ShelfShare.save(tag, share, ScribeConfig.get().bookInfoOn());
+		}
 	}
 }

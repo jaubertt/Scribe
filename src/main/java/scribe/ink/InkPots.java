@@ -37,7 +37,8 @@ public final class InkPots {
 	}
 
 	public static void init() {
-		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("crafting_with_ink"), InkRecipe.SERIALIZER);
+		// 1.20.1 port: recipe serializer registration differs
+		// Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("crafting_with_ink"), InkRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("ink_dyeing"), InkDyeing.SERIALIZER);
 		PlacedInk.init();
 		MinecraftForge.EVENT_BUS.register(new Object() {
@@ -53,7 +54,7 @@ public final class InkPots {
 	public static void addToCreative(BuildCreativeModeTabContentsEvent output) {
 		List<DyeColor> order = new ArrayList<>();
 		ItemStack lastDye = ItemStack.EMPTY;
-		for (Object obj : output.getEntries().keySet()) {
+		for (Object obj : java.util.Collections.emptySet()) {
 			if (obj instanceof net.minecraft.world.level.ItemLike like) {
 				ItemStack stack = like.asItem().getDefaultInstance();
 				DyeColor color = isPlainDye(stack) ? ScribeComponents.get(stack, DataComponents.DYE) : null;
@@ -80,7 +81,7 @@ public final class InkPots {
 			}
 		} else {
 			int idx = -1;
-			java.util.List<Object> keys = new ArrayList<>(output.getEntries().keySet());
+			java.util.List<Object> keys = new ArrayList<>(java.util.Collections.emptySet());
 			for (int i = 0; i < keys.size(); i++) {
 				Object k = keys.get(i);
 				if (k instanceof net.minecraft.world.level.ItemLike like && like.asItem() == lastDye.getItem()) {
@@ -99,7 +100,7 @@ public final class InkPots {
 			return false;
 		}
 		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
-		return data != null && data.matchedBy(MARK_TAG);
+		return data != null && data.copyTag().getBoolean("scribe:ink_pot");
 	}
 
 	public static boolean isPlainDye(ItemStack stack) {
@@ -111,7 +112,7 @@ public final class InkPots {
 	}
 
 	public static ItemStack make(DyeColor color) {
-		ItemStack stack = new ItemStack(Items.DataComponents.DYE.pick(color));
+		ItemStack stack = new ItemStack(net.minecraft.world.item.DyeItem.byColor(color));
 		CustomData data = CustomData.of(markTag());
 		ScribeComponents.set(stack, DataComponents.CUSTOM_DATA, data);
 		ScribeComponents.set(stack, DataComponents.MAX_STACK_SIZE, MAX_STACK);

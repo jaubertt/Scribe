@@ -20,7 +20,7 @@ public final class ColorSetup {
 
 	public static void init() {
 		TableDye.register();
-		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Scribe.id("random_dye"), RandomDyeFunction.MAP_CODEC);
+		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Scribe.id("random_dye"), RandomDyeFunction.TYPE);
 		TableDyeing.init();
 		if (ModList.get().isLoaded(SHELF_VARIANTS_MOD)) {
 			// compat pack for Shelf Variants is loaded from data/scribe/ automatically

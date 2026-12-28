@@ -26,6 +26,6 @@ public class InkRecipe {
 	}
 
 	public static ItemStack assemble(List<Ingredient> ingredients, Ingredient ink, ItemStack result) {
-		return DyeCarry.crafted(result, ingredients, ink);
+		return DyeCarry.crafted(result, new net.minecraft.world.SimpleContainer(ingredients.toArray(new ItemStack[0])));
 	}
 }

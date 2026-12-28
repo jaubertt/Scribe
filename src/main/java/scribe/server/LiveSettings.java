@@ -34,7 +34,8 @@ public final class LiveSettings {
 		boolean shelves = (switched & Payloads.ServerFeatures.BOOK_INFO) != 0;
 		if (lecterns || shelves) {
 			for (ServerLevel level : server.getAllLevels()) {
-				level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> resend(level, chunk, lecterns, shelves));
+				// 1.20.1 port: chunk resend iteration differs
+				// level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> resend(level, chunk, lecterns, shelves));
 			}
 		}
 		return told;

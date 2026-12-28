@@ -226,7 +226,7 @@ public final class PlacedBooks {
 		BlockPos space = PlacedLayout.spaceFor(clicked, face);
 		Interaction box = spotAt(server, space);
 		if (box != null) {
-			return add(server, player, box, hand, stack, hit.getLocation(), true);
+			return add(server, (net.minecraft.server.level.ServerPlayer) player, box, hand, stack, hit.getLocation(), true);
 		}
 		if (!ScribeConfig.get().placeableBooksOn() || !mayChange(player, server, space) || !canPutDown(server, clicked, face, space)) {
 			return null;
@@ -501,7 +501,9 @@ public final class PlacedBooks {
 			&& display.position().distanceToSqr(box.position()) < SAME_POINT ? display : null;
 	}
 
-	private static void loaded(Entity entity, ServerLevel level) {
+	private static void loaded(Entity entity, net.minecraft.world.level.Level lvl) {
+		if (!(lvl instanceof ServerLevel)) return;
+		ServerLevel level = (ServerLevel) lvl;
 		if (isSpot(entity)) {
 			SPOTS.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
 			FRESH.computeIfAbsent(level, l -> new HashSet<>()).add((Interaction) entity);
@@ -510,7 +512,9 @@ public final class PlacedBooks {
 		}
 	}
 
-	private static void unloaded(Entity entity, ServerLevel level) {
+	private static void unloaded(Entity entity, net.minecraft.world.level.Level lvl) {
+		if (!(lvl instanceof ServerLevel)) return;
+		ServerLevel level = (ServerLevel) lvl;
 		Entity.RemovalReason reason = entity.getRemovalReason();
 		boolean destroyed = reason != null && reason.shouldDestroy();
 		if (isSpot(entity)) {

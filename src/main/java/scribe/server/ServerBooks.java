@@ -38,6 +38,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
 import scribe.compat.Filterable;
 import net.minecraft.util.StringUtil;
 import net.minecraft.Util;
@@ -81,7 +82,7 @@ public final class ServerBooks {
 		ScribeNet.registerServer(Payloads.SaveDesign.TYPE, (payload, context) -> saveDesign(context, (Payloads.SaveDesign) payload));
 		ScribeNet.registerServer(Payloads.SaveDetails.TYPE, (payload, context) -> saveDetails(context, (Payloads.SaveDetails) payload));
 		ScribeNet.registerServer(Payloads.CoverDesignerSave.TYPE, (payload, context) -> saveCoverDesigner(context, (Payloads.CoverDesignerSave) payload));
-		ForgeEvents.onPlayerLoggedIn(player -> {
+		ForgeEvents.onPlayerJoin(player -> {
 			if (ScribeNet.canSend(player, Payloads.ServerFeatures.TYPE)) {
 				ScribeNet.send(player, new Payloads.ServerFeatures(features()));
 			}
@@ -477,7 +478,7 @@ public final class ServerBooks {
 	}
 
 	public static MutableComponent onlyAuthorEdits() {
-		return Component.translatableWithFallback("scribe.author.only_edit", "Only the author can edit this cover");
+		return Component.translatable("scribe.author.only_edit");
 	}
 
 	public static Component designerMessage(DesignerResult result, ItemStack book) {
@@ -653,7 +654,7 @@ public final class ServerBooks {
 	}
 
 	private static Filterable<String> filterable(ServerPlayer player, FilteredText text) {
-		return player.isTextFilteringEnabled() ? Filterable.passThrough(text.filteredOrEmpty()) : Filterable.from(text);
+		return player.isTextFilteringEnabled() ? Filterable.passThrough(text.filteredOrEmpty()) : Filterable.of(text.raw(), text.filtered());
 	}
 
 	private static @Nullable LecternBlockEntity openLectern(ServerPlayer player, int containerId) {
@@ -720,11 +721,13 @@ public final class ServerBooks {
 
 	private static void lecternLeaves(ServerPlayer player, Payloads.LecternLeaves payload) {
 		Payloads.LecternLeavesTurned turned = lecternLeavesTurned(player, payload);
-		if (turned != null && player.containerMenu instanceof LecternMenu menu && ((LecternMenuAccess) menu).scribe$lectern() instanceof LecternBlockEntity lectern
-			&& mayShowTurn(player, player.level().getServer().getTickCount())) {
-			for (ServerPlayer viewer : player.serverLevel().players()) {
-				if (canSend(viewer, Payloads.LecternLeavesTurned.TYPE)) {
-					ScribeNet.send(viewer, turned);
+		if (turned != null && player.containerMenu instanceof LecternMenu menu) {
+			LecternBlockEntity lectern = ((LecternMenuAccess) menu).scribe$lectern();
+			if (lectern != null && mayShowTurn(player, player.server.getTickCount())) {
+				for (ServerPlayer viewer : player.serverLevel().players()) {
+					if (canSend(viewer, Payloads.LecternLeavesTurned.TYPE)) {
+						ScribeNet.send(viewer, turned);
+					}
 				}
 			}
 		}
@@ -779,7 +782,7 @@ public final class ServerBooks {
 	}
 
 	public static void tellWatchers(ServerPlayer reader, Payloads.ReadingState state) {
-		for (ServerPlayer viewer : player.serverLevel().players()) {
+		for (ServerPlayer viewer : reader.serverLevel().players()) {
 			if (viewer != reader && canSend(viewer, Payloads.ReadingState.TYPE)) {
 				ScribeNet.send(viewer, state);
 			}

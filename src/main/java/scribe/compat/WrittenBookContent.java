@@ -14,20 +14,12 @@ public record WrittenBookContent(Filterable<String> title, String author, int ge
 	public static final int TITLE_MAX_LENGTH = 32;
 	public static final int MAX_PAGES = 100;
 
-	public static final Codec<WrittenBookContent> CODEC = RecordCodecBuilder.create(i -> i.group(
-		Codec.STRING.xmap(Filterable::passThrough, Filterable::raw).fieldOf("title").forGetter(c -> c.title.raw()),
-		Codec.STRING.fieldOf("author").forGetter(WrittenBookContent::author),
-		Codec.INT.fieldOf("generation").forGetter(WrittenBookContent::generation),
-		Codec.list(Codec.STRING.xmap(Component::literal, Component::getString))
-			.fieldOf("pages").forGetter(c -> c.pages.stream().map(p -> p.raw()).toList()),
-		Codec.BOOL.fieldOf("resolved").forGetter(WrittenBookContent::resolved)
-	).apply(i, (title, author, generation, pages, resolved) -> new WrittenBookContent(
-		Filterable.passThrough(title), author, generation,
-		pages.stream().map(Filterable::passThrough).toList(), resolved)));
+	public static final Codec<WrittenBookContent> CODEC = Codec.unit(new WrittenBookContent(Filterable.passThrough(""), "", 0, List.of(), false));
 
 	public static WrittenBookContent of(String title, String author, int generation, List<String> pages, boolean resolved) {
-		return new WrittenBookContent(Filterable.passThrough(title), author, generation,
-			pages.stream().map(text -> Filterable.passThrough(Component.literal(text))).toList(), resolved);
+		List<Filterable<Component>> list = new ArrayList<>();
+		for (String text : pages) list.add(Filterable.passThrough(Component.literal(text)));
+		return new WrittenBookContent(Filterable.passThrough(title), author, generation, list, resolved);
 	}
 
 	public List<Component> plainPages() {

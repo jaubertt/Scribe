@@ -309,7 +309,7 @@ public final class LibrarianReading {
 	}
 
 	private static void tellWatchers(Villager villager, LibrarianReadingPayload state) {
-		for (ServerPlayer viewer : receivers(PlayerLookup.tracking(villager))) {
+		for (ServerPlayer viewer : villager.level().players().stream().filter(p -> p instanceof ServerPlayer).map(p -> (ServerPlayer)p).toList()) {
 			ScribeNet.send(viewer, state);
 		}
 	}
