@@ -1,16 +1,13 @@
 package scribe.client.screen;
 
-import scribe.client.screen.popup.Popup;
-import scribe.client.widget.CornerButton;
-import scribe.config.ScribeConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
+import scribe.client.screen.popup.Popup;
+import scribe.client.widget.CornerButton;
+import scribe.config.ScribeConfig;
 
 public abstract class BookScreen extends Screen {
 	private static final long NOTICE_MS = 2500;
@@ -45,7 +42,7 @@ public abstract class BookScreen extends Screen {
 	@Override
 	public void removed() {
 		super.removed();
-		this.minecraft.textInputManager().stopTextInput();
+		// TODO(1.20.1-port): stop text input if needed.
 	}
 
 	protected void addCornerButtons(boolean layoutToggle) {
@@ -120,8 +117,8 @@ public abstract class BookScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
-		super.renderBackground(graphics, mouseX, mouseY, a);
+	public void renderBackground(GuiGraphics graphics) {
+		super.renderBackground(graphics);
 		this.drawBook(graphics);
 	}
 
@@ -140,28 +137,26 @@ public abstract class BookScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		boolean overPopup = this.popup != null && this.popup.contains(mouseX, mouseY);
 		int mx = overPopup ? -1000 : mouseX;
 		int my = overPopup ? -1000 : mouseY;
-		super.render(graphics, mx, my, a);
-		this.extractPages(graphics, mx, my, a);
+		super.render(graphics, mx, my, partialTick);
+		this.extractPages(graphics, mx, my, partialTick);
 		Component shown = this.notice != null && Util.getMillis() < this.noticeUntil ? this.notice : this.lastingNotice();
 		if (shown != null) {
-			graphics.nextStratum();
 			int w = this.font.width(shown) + 10;
 			int x = this.geo.centerX() - w / 2;
 			int y = this.geo.top + 3;
 			BookStyle.paper(graphics, x, y, w, 13);
-			graphics.text(this.font, shown, x + 5, y + 3, BookStyle.INK, false);
+			graphics.drawString(this.font, shown, x + 5, y + 3, BookStyle.INK, false);
 		}
 		if (this.popup != null) {
-			graphics.nextStratum();
 			this.popup.render(graphics, mouseX, mouseY);
 		}
 	}
 
-	protected void extractPages(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+	protected void extractPages(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 	}
 
 	protected @Nullable Component lastingNotice() {
@@ -169,10 +164,10 @@ public abstract class BookScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (this.popup != null) {
-			if (this.popup.contains(event.x(), event.y())) {
-				this.popup.mouseClicked(event.x(), event.y(), event.button());
+			if (this.popup.contains(mouseX, mouseY)) {
+				this.popup.mouseClicked(mouseX, mouseY, button);
 				return true;
 			}
 			if (this.popup.modal()) {
@@ -181,54 +176,54 @@ public abstract class BookScreen extends Screen {
 			}
 			this.popup.clickedOutside();
 		}
-		return super.mouseClicked(event, doubleClick);
+		return super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+	public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
 		if (this.popup != null) {
-			if (this.popup.contains(x, y)) {
-				this.popup.mouseScrolled(x, y, scrollY);
+			if (this.popup.contains(mouseX, mouseY)) {
+				this.popup.mouseScrolled(mouseX, mouseY, delta);
 				return true;
 			}
 			if (this.popup.modal()) {
 				return true;
 			}
 		}
-		return super.mouseScrolled(x, y, scrollX, scrollY);
+		return super.mouseScrolled(mouseX, mouseY, delta);
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (this.popup != null) {
 			if (this.popupTakesInput()) {
-				if (this.popup.keyPressed(event)) {
+				if (this.popup.keyPressed(keyCode, scanCode, modifiers)) {
 					return true;
 				}
-				if (event.isEscape()) {
+				if (keyCode == 256) { // GLFW escape
 					this.closePopup();
 				}
 				return true;
 			}
-			if (event.isEscape()) {
+			if (keyCode == 256) {
 				this.closePopup();
 				return true;
 			}
 		}
-		return super.keyPressed(event);
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
-	public boolean charTyped(CharacterEvent event) {
+	public boolean charTyped(char codePoint, int modifiers) {
 		if (this.popupTakesInput()) {
-			this.popup.charTyped(event);
+			this.popup.charTyped(codePoint, modifiers);
 			return true;
 		}
-		return super.charTyped(event);
+		return super.charTyped(codePoint, modifiers);
 	}
 
 	@Override
-	public boolean isInGameUi() {
-		return true;
+	public boolean isPauseScreen() {
+		return false;
 	}
 }

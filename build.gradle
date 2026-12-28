@@ -51,7 +51,11 @@ def portedClient = [
     'scribe/client/screen/BookGeometry.java',
     'scribe/client/screen/BookStyle.java',
     'scribe/client/screen/WheelSteps.java',
-    'scribe/client/screen/UnsavedChangesScreen.java'
+    'scribe/client/screen/UnsavedChangesScreen.java',
+    'scribe/client/screen/DecorationCuts.java',
+    'scribe/client/screen/popup/Popup.java',
+    'scribe/client/widget/CornerButton.java',
+    'scribe/client/screen/BookScreen.java'
 ]
 sourceSets.main.java.srcDir 'src/client/java'
 sourceSets.main.resources.srcDir 'src/client/resources'
