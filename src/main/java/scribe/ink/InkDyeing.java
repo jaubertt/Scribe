@@ -1,100 +1,88 @@
 package scribe.ink;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.google.gson.JsonObject;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
-public class InkDyeing extends ShapelessRecipe {
-	public static final Codec<InkDyeing> CODEC = RecordCodecBuilder.create(i -> i.group(
-		Codec.INT.fieldOf("id").orElse(0).forGetter(r -> r.id),
-		DyeColor.CODEC.fieldOf("color").forGetter(r -> r.color),
-		Ingredient.CODEC.fieldOf("ingredients").forGetter(r -> r.ingredients)
-	).apply(i, InkDyeing::new));
+public class InkDyeing extends CustomRecipe {
+	public static final RecipeSerializer<InkDyeing> SERIALIZER = new Serializer();
 
-	public static final RecipeSerializer<InkDyeing> SERIALIZER = new RecipeSerializer<InkDyeing>() {
+	private final DyeColor color;
+
+	public InkDyeing(ResourceLocation id, DyeColor color) {
+		super(id, CraftingBookCategory.MISC);
+		this.color = color == null ? DyeColor.BLACK : color;
+	}
+
+	public DyeColor color() {
+		return this.color;
+	}
+
+	@Override
+	public boolean matches(CraftingContainer container, Level level) {
+		ItemStack pot = ItemStack.EMPTY;
+		ItemStack dye = ItemStack.EMPTY;
+		int count = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			ItemStack stack = container.getItem(i);
+			if (stack.isEmpty()) continue;
+			count++;
+			if (InkPots.isInk(stack)) {
+				pot = stack;
+			} else {
+				dye = stack;
+			}
+		}
+		if (count != 2 || pot.isEmpty() || !InkPots.isPlainDye(dye)) {
+			return false;
+		}
+		Object dyeComponent = scribe.compat.ScribeComponents.get(dye, scribe.compat.DataComponents.DYE);
+		Object potColor = InkPots.color(pot);
+		return dyeComponent != null && dyeComponent == potColor && dyeComponent == this.color;
+	}
+
+	@Override
+	public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+		return InkPots.make(this.color);
+	}
+
+	@Override
+	public boolean canCraftInDimensions(int width, int height) {
+		return width * height >= 2;
+	}
+
+	@Override
+	public RecipeSerializer<?> getSerializer() {
+		return SERIALIZER;
+	}
+
+	static class Serializer implements RecipeSerializer<InkDyeing> {
 		@Override
-		public InkDyeing fromJson(ResourceLocation location, com.google.gson.JsonObject json) {
-			int id = json.has("id") ? json.get("id").getAsInt() : 0;
-			DyeColor color = DyeColor.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json.get("color")).resultOrThrow();
-			Ingredient ingredients = Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json.get("ingredients")).resultOrThrow();
-			return new InkDyeing(id, color, ingredients);
+		public InkDyeing fromJson(ResourceLocation id, JsonObject json) {
+			String colorName = json.has("color") ? json.get("color").getAsString() : "black";
+			DyeColor color = DyeColor.byName(colorName, DyeColor.BLACK);
+			return new InkDyeing(id, color);
+		}
+
+		@Override
+		public @Nullable InkDyeing fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+			DyeColor color = DyeColor.byId(buf.readVarInt());
+			return new InkDyeing(id, color);
 		}
 
 		@Override
 		public void toNetwork(FriendlyByteBuf buf, InkDyeing recipe) {
-			buf.writeInt(recipe.id);
-			recipe.color.write(buf);
-			buf.writeBoolean(recipe.ingredients.test(net.minecraft.world.item.Items.DYE));
+			buf.writeVarInt(recipe.color.getId());
 		}
-
-		@Override
-		public InkDyeing fromNetwork(ResourceLocation location, FriendlyByteBuf buf) {
-			int id = buf.readInt();
-			DyeColor color = DyeColor.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, buf.readUtf()).resultOrThrow();
-			Ingredient ingredients = Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, buf.readUtf()).resultOrThrow();
-			return new InkDyeing(id, color, ingredients);
-		}
-
-		@Override
-		public ResourceLocation getId() {
-			return null;
-		}
-	};
-
-	private final int id;
-	private final DyeColor color;
-	private final Ingredient ingredients;
-
-	public InkDyeing(int id, DyeColor color, Ingredient ingredients) {
-		super(ingredients, new ItemStack(Items.INK_SACK));
-		this.id = id;
-		this.color = color;
-		this.ingredients = ingredients;
-	}
-
-	@Override
-	public boolean matches(NonNullList<ItemStack> ingredients, Level level) {
-		if (ingredients.size() != 2) {
-			return false;
-		}
-		ItemStack pot = ItemStack.EMPTY;
-		ItemStack dye = ItemStack.EMPTY;
-		for (ItemStack stack : ingredients) {
-			if (stack.isEmpty()) {
-				continue;
-			}
-			if (stack.is(Items.INK_SACK)) {
-				pot = stack;
-			} else if (stack.getItem() == Items.DYE) {
-				dye = stack;
-			}
-		}
-		if (pot.isEmpty() || dye.isEmpty()) {
-			return false;
-		}
-		return true;
-	}
-
-	@Override
-	public ItemStack assemble(NonNullList<ItemStack> ingredients) {
-		return new ItemStack(Items.INK_SACK);
-	}
-
-	@Override
-	public NonNullList<ItemStack> getRemainingItems() {
-		return NonNullList.withSize(2, ItemStack.EMPTY);
 	}
 }

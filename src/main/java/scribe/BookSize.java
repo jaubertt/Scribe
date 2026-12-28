@@ -51,7 +51,7 @@ public record BookSize(int pages, int chapters) {
 	public static void share(ItemStack book, ItemStack preview) {
 		BookSize size = of(book);
 		if (size != null) {
-			CustomData.update(DataComponents.CUSTOM_DATA, preview, tag -> scribe.compat.NbtCodec.store(tag, KEY, CODEC, size));
+			CustomData.update(DataComponents.CUSTOM_DATA, preview, tag -> { scribe.compat.NbtCodec.store(tag, KEY, CODEC, size); });
 		}
 	}
 

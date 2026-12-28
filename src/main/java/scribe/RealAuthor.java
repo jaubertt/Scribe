@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.Registry;
 import scribe.compat.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -62,7 +61,9 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	}
 
 	private static void write(ItemStack stack, RealAuthor author) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> scribe.compat.NbtCodec.store(tag, KEY, CODEC, author));
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+			scribe.compat.NbtCodec.store(tag, KEY, CODEC, author);
+		});
 	}
 
 	public static void copyPenName(ItemStack from, ItemStack preview) {
@@ -89,8 +90,8 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 
 	public static String realName(ItemStack book) {
 		RealAuthor author = of(book);
-		if (author != null && author.id() != null && !author.getName().isBlank()) {
-			return author.getName();
+		if (author != null && author.id() != null && !author.name().isBlank()) {
+			return author.name();
 		}
 		WrittenBookContent content = ScribeComponents.get(book, DataComponents.WRITTEN_BOOK_CONTENT);
 		return content == null ? "" : content.author();

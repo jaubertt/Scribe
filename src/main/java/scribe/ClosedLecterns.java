@@ -12,6 +12,7 @@ import scribe.network.ScribeNet;
 import net.minecraft.core.BlockPos;
 import scribe.compat.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;

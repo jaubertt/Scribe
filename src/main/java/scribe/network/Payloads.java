@@ -188,7 +188,7 @@ public final class Payloads {
 					if (!out.isEmpty() && out.charAt(out.length() - 1) != ' ') {
 						out.append(' ');
 					}
-				} else if (StringUtil.isAllowedChatCharacter(c)) {
+				} else if (net.minecraft.SharedConstants.isAllowedChatCharacter(c)) {
 					out.append(c);
 				}
 			}

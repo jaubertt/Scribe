@@ -98,11 +98,11 @@ public final class LibrarianLecterns {
 	}
 
 	public static boolean isLibrarian(Villager villager) {
-		return isLibrarian(villager.getVillagerData().getProfession());
+		return villager.getVillagerData().getProfession() == VillagerProfession.LIBRARIAN;
 	}
 
 	public static boolean isLibrarian(Holder<VillagerProfession> profession) {
-		return profession.is(VillagerProfession.LIBRARIAN);
+		return profession.unwrapKey().map(k -> k.location().getPath().equals("librarian")).orElse(false);
 	}
 
 	public static boolean startsWork(ServerLevel level, Villager villager, BehaviorControl<?> work) {

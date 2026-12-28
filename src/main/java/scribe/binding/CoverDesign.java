@@ -187,7 +187,7 @@ public record CoverDesign(@Nullable String corner, @Nullable String decoration, 
 			if (binding.isEmpty()) {
 				ScribeComponents.remove(stack, DataComponents.CUSTOM_MODEL_DATA);
 			} else {
-				stack.set(DataComponents.CUSTOM_MODEL_DATA, binding.toModelData());
+				ScribeComponents.set(stack, DataComponents.CUSTOM_MODEL_DATA, binding.toModelData());
 			}
 			return;
 		}

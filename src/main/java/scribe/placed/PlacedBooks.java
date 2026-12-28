@@ -137,30 +137,36 @@ public final class PlacedBooks {
 
 	public static ItemStack lightCopy(ItemStack book) {
 		ItemStack copy = BookPreview.of(book);
-		CustomData.update(DataComponents.CUSTOM_DATA, copy, tag -> tag.putBoolean(MARK, true));
+		CustomData.update(DataComponents.CUSTOM_DATA, copy, tag -> {
+			tag.putBoolean(MARK, true);
+			return tag;
+		});
 		return copy;
 	}
 
 	public static boolean isMarked(ItemStack stack) {
 		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
-		return data != null && data.matchedBy(MARK_TAG);
+		return data != null && data.matchedBy(TagKey.create(Registries.COMPONENT, new ResourceLocation(Scribe.MOD_ID, "placed_book")));
 	}
 
 	public static ItemStack shownCopy(ItemStack book, Place place) {
 		ItemStack copy = lightCopy(book);
-		CustomData.update(DataComponents.CUSTOM_DATA, copy, tag -> tag.put(PLACE, place.toTag()));
+		CustomData.update(DataComponents.CUSTOM_DATA, copy, tag -> {
+			tag.put(PLACE, place.save());
+			return tag;
+		});
 		return copy;
 	}
 
 	public static @Nullable Place placeOf(ItemStack copy) {
 		CustomData data = ScribeComponents.get(copy, DataComponents.CUSTOM_DATA);
-		if (data == null || !data.matchedBy(MARK_TAG)) {
+		if (data == null || !data.matchedBy(TagKey.create(Registries.COMPONENT, new ResourceLocation(Scribe.MOD_ID, "placed_book")))) {
 			return null;
 		}
-		return data.copyTag().getCompound(PLACE).flatMap(Place::fromTag).orElse(null);
+		return data.copyTag().getTag(PLACE).flatMap(Place::fromTag).orElse(null);
 	}
 
-	public static @Nullable Interaction spotAt(Level level, BlockPos space) {
+	public static @Nullable Interaction spotAt(ServerLevel level, BlockPos space) {
 		for (Interaction box : level.getEntitiesOfClass(Interaction.class, new AABB(space), PlacedBooks::isSpot)) {
 			if (!box.isRemoved() && box.blockPosition().equals(space)) {
 				return box;
@@ -169,7 +175,7 @@ public final class PlacedBooks {
 		return null;
 	}
 
-	public static boolean mayChange(Player player, Level level, BlockPos pos) {
+	public static boolean mayChange(Player player, ServerLevel level, BlockPos pos) {
 		return player.mayBuild() && level.mayInteract(player, pos);
 	}
 
@@ -214,16 +220,16 @@ public final class PlacedBooks {
 		}
 		BlockPos clicked = hit.getBlockPos();
 		BlockPos space = PlacedLayout.spaceFor(clicked, face);
-		Interaction box = spotAt(level, space);
+		Interaction box = spotAt(server, space);
 		if (box != null) {
-			return add(level, player, box, hand, stack, hit.getLocation(), true);
+			return add(server, player, box, hand, stack, hit.getLocation(), true);
 		}
-		if (!ScribeConfig.get().placeableBooksOn() || !mayChange(player, level, space) || !canPutDown(level, clicked, face, space)) {
+		if (!ScribeConfig.get().placeableBooksOn() || !mayChange(player, server, space) || !canPutDown(server, clicked, face, space)) {
 			return null;
 		}
 		ItemStack book = stack.split(1);
-		createSpot(level, space, kind, PlacedLayout.facingFor(kind, face, player.getDirection()), book);
-		putDown(level, player, space, true);
+		createSpot(server, space, kind, PlacedLayout.facingFor(kind, face, player.getDirection()), book);
+		putDown(server, player, space, true);
 		return InteractionResult.SUCCESS;
 	}
 

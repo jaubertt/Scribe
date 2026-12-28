@@ -50,6 +50,6 @@ public final class Clasp {
 	}
 
 	public static String stored(ResourceKey<TrimMaterial> material) {
-		return material.identifier().toString();
+		return material.location().toString();
 	}
 }

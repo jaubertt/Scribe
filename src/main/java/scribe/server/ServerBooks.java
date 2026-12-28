@@ -147,7 +147,7 @@ public final class ServerBooks {
 		texts.add(details.penName());
 		filter.processMessageBundle(texts).thenAccept(results -> {
 			boolean penOk = !results.getLast().isFiltered();
-			boolean subtitleOk = results.subList(0, results.size() - 1).stream().noneMatch(FilteredText::isFiltered);
+			boolean subtitleOk = results.subList(0, results.size() - 1).stream().noneMatch(result -> result.isFiltered());
 			then.accept(details.withText(penOk ? details.penName() : "", subtitleOk ? details.subtitle() : List.of()));
 		});
 	}
