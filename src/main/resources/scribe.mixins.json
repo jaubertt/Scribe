@@ -10,6 +10,7 @@
     "DisplayAccessor",
     "EntityAttachmentMixin",
     "InteractionAccessor",
+    "LecternBlockEntityMixin",
     "LecternBlockMixin",
     "LecternMenuMixin",
     "ShelfShareMixin",
