@@ -147,8 +147,8 @@ public class BookReaderScreen extends PagedBookScreen {
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (super.keyPressed(keyCode, scanCode, modifiers)) return true;
-		if (keyCode == 266) return this.turnPages(-1); // PageUp
-		if (keyCode == 267) return this.turnPages(1);  // PageDown
+		if (keyCode == 266 || keyCode == 263) return this.turnPages(-1); // PageUp / Left
+		if (keyCode == 267 || keyCode == 262) return this.turnPages(1);  // PageDown / Right
 		return false;
 	}
 }
