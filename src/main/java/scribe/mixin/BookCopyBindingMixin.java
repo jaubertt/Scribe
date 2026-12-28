@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(BookCloningRecipe.class)
 public abstract class BookCopyBindingMixin {
-	@ModifyReturnValue(method = "assemble(Lnet/minecraft/world/item/crafting/CraftingInput;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
+	@ModifyReturnValue(method = "assemble", at = @At("RETURN"))
 	private ItemStack scribe$copiesComeUnbound(ItemStack copy) {
 		return Binding.removeFrom(copy);
 	}
