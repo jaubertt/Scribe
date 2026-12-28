@@ -154,7 +154,7 @@ public final class ForgeEvents {
 			@SubscribeEvent
 			public void on(PlayerInteractEvent.RightClickItem e) {
 				InteractionResult result = cb.apply(e.getEntity(), e.getHand());
-				if (result != InteractionResult.PASS) {
+				if (result != null && result != InteractionResult.PASS) {
 					e.setCanceled(true);
 					e.setCancellationResult(result);
 				}
@@ -217,7 +217,7 @@ public final class ForgeEvents {
 			public void on(PlayerInteractEvent.RightClickBlock e) {
 				if (e.getEntity() != null) {
 					InteractionResult result = cb.apply(e.getEntity(), e.getLevel(), e.getHand(), e.getHitVec());
-					if (result != InteractionResult.PASS) {
+					if (result != null && result != InteractionResult.PASS) {
 						e.setCanceled(true);
 						e.setCancellationResult(result);
 					}
@@ -232,7 +232,11 @@ public final class ForgeEvents {
 			public void on(PlayerInteractEvent.EntityInteractSpecific e) {
 				Player player = e.getEntity();
 				if (player != null) {
-					e.setCancellationResult(cb.apply(player, e.getHand(), e.getTarget(), e.getLocalPos()));
+					InteractionResult result = cb.apply(player, e.getHand(), e.getTarget(), e.getLocalPos());
+					if (result != null && result != InteractionResult.PASS) {
+						e.setCanceled(true);
+						e.setCancellationResult(result);
+					}
 				}
 			}
 		});
