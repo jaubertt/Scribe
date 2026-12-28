@@ -31,7 +31,7 @@ public final class BookScreens {
 		// Only handle written books for now.
 		if (ScribeComponents.get(stack, scribe.compat.DataComponents.WRITTEN_BOOK_CONTENT) == null) return false;
 		try {
-			mc.setScreen(new BookViewScreen(new BookViewScreen.WrittenBookAccess(stack)));
+			mc.setScreen(new scribe.client.screen.BookReaderScreen(stack, hand));
 			return true;
 		} catch (RuntimeException e) {
 			Scribe.LOGGER.error("Could not open Scribe reader screen", e);
