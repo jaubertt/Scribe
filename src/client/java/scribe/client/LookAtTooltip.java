@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -78,7 +78,7 @@ public final class LookAtTooltip {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Scribe.id("look_at_book"), (graphics, delta) -> render(graphics));
 	}
 
-	private static void render(GuiGraphicsExtractor graphics) {
+	private static void render(GuiGraphics graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ScribeConfig config = ScribeConfig.get();
 		if (!config.lookAtShown() || OtherMods.lookAtBy() != null || minecraft.level == null || minecraft.player == null || minecraft.gameMode == null) {
@@ -367,7 +367,7 @@ public final class LookAtTooltip {
 		return out.toString();
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, Font font, List<Component> lines, float scale, int hud) {
+	private static void draw(GuiGraphics graphics, Font font, List<Component> lines, float scale, int hud) {
 		Box box = place(font, lines, graphics.guiWidth(), graphics.guiHeight(), scale, hud);
 		if (box == null) {
 			return;

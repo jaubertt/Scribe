@@ -47,7 +47,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -478,7 +478,7 @@ public class BookEditorScreen extends PagedBookScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		PageEditor editor = this.focusedOrCurrent();
 		if (editor != null) {
 			PageTextField f = editor.field();
@@ -494,7 +494,7 @@ public class BookEditorScreen extends PagedBookScreen {
 				entry.getValue().setSelected(entry.getKey() == mode);
 			}
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.render(graphics, mouseX, mouseY, a);
 	}
 
 	private int baseIndex() {
@@ -673,7 +673,7 @@ public class BookEditorScreen extends PagedBookScreen {
 	}
 
 	@Override
-	protected void drawBook(GuiGraphicsExtractor graphics) {
+	protected void drawBook(GuiGraphics graphics) {
 		if (this.onCover) {
 			this.coverView().drawArt(graphics, QuillCover.coverX(this.geo), this.geo.top);
 			return;
@@ -682,7 +682,7 @@ public class BookEditorScreen extends PagedBookScreen {
 	}
 
 	@Override
-	protected void extractPages(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractPages(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		if (this.onCover) {
 			this.coverView().drawText(graphics, this.font, QuillCover.coverX(this.geo), this.geo.top);
 			if (this.popup() == null && QuillCover.over(this.geo, mouseX, mouseY)) {

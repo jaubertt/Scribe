@@ -10,8 +10,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import scribe.Scribe;
 
@@ -42,7 +41,7 @@ public final class IndexView {
 		default void bookmarkMenu(int page, int x, int y) {
 		}
 
-		default void bookmarkTooltip(GuiGraphicsExtractor graphics, BookmarkStore.Bookmark bookmark, int mouseX, int mouseY) {
+		default void bookmarkTooltip(GuiGraphics graphics, BookmarkStore.Bookmark bookmark, int mouseX, int mouseY) {
 		}
 	}
 
@@ -63,7 +62,7 @@ public final class IndexView {
 		this.host = host;
 	}
 
-	public void render(GuiGraphicsExtractor graphics, Font font, BookGeometry geo, int mouseX, int mouseY) {
+	public void render(GuiGraphics graphics, Font font, BookGeometry geo, int mouseX, int mouseY) {
 		this.rows.clear();
 		this.bookmarkTop = Integer.MAX_VALUE;
 		int top = geo.textY();
@@ -86,7 +85,7 @@ public final class IndexView {
 		}
 	}
 
-	private void chaptersAndBookmarks(GuiGraphicsExtractor graphics, Font font, BookGeometry geo, int top, int bottom, int mouseX, int mouseY) {
+	private void chaptersAndBookmarks(GuiGraphics graphics, Font font, BookGeometry geo, int top, int bottom, int mouseX, int mouseY) {
 		int left = geo.textX(0);
 		int room = this.host.bookmarks().isEmpty()
 			? font.split(Component.translatable("scribe.index.no_bookmarks"), BookLimits.PAGE_WIDTH).size() * font.lineHeight
@@ -97,16 +96,16 @@ public final class IndexView {
 		this.bookmarks(graphics, font, left, y + BOOKMARKS_BELOW, bottom, mouseX, mouseY);
 	}
 
-	private void count(GuiGraphicsExtractor graphics, Font font, int centerX, int y) {
+	private void count(GuiGraphics graphics, Font font, int centerX, int y) {
 		Component text = Component.translatable("scribe.sign.stats", this.host.totalPages(), this.host.chapters().size());
 		BookStyle.centered(graphics, font, text, centerX, y, BookStyle.INK_SOFT);
 	}
 
-	private void title(GuiGraphicsExtractor graphics, Font font, Component text, int centerX, int y) {
+	private void title(GuiGraphics graphics, Font font, Component text, int centerX, int y) {
 		BookStyle.centered(graphics, font, text.copy().withStyle(ChatFormatting.BOLD), centerX, y, BookStyle.INK);
 	}
 
-	private int chapters(GuiGraphicsExtractor graphics, Font font, int x, int y, int bottom, int textBottom, int mouseX, int mouseY) {
+	private int chapters(GuiGraphics graphics, Font font, int x, int y, int bottom, int textBottom, int mouseX, int mouseY) {
 		List<Chapters.Chapter> chapters = this.host.chapters();
 		if (chapters.isEmpty()) {
 			return graphics.textWithWordWrap(font, this.noChapters(font, y, textBottom), x, y, BookLimits.PAGE_WIDTH, BookStyle.INK_SOFT, false);
@@ -137,7 +136,7 @@ public final class IndexView {
 		return Component.translatable("scribe.index.no_chapters_reading");
 	}
 
-	private void leaders(GuiGraphicsExtractor graphics, Font font, int x0, int x1, int y, String title, int page, boolean hot) {
+	private void leaders(GuiGraphics graphics, Font font, int x0, int x1, int y, String title, int page, boolean hot) {
 		int color = hot ? BookStyle.INK_HOVER : BookStyle.INK;
 		String number = Integer.toString(page);
 		int numberX = x1 - font.width(number);
@@ -149,7 +148,7 @@ public final class IndexView {
 		}
 	}
 
-	private void bookmarks(GuiGraphicsExtractor graphics, Font font, int x, int y, int bottom, int mouseX, int mouseY) {
+	private void bookmarks(GuiGraphics graphics, Font font, int x, int y, int bottom, int mouseX, int mouseY) {
 		List<BookmarkStore.Bookmark> bookmarks = this.host.bookmarks();
 		if (bookmarks.isEmpty()) {
 			graphics.textWithWordWrap(font, Component.translatable("scribe.index.no_bookmarks"), x, y, BookLimits.PAGE_WIDTH, BookStyle.INK_SOFT, false);
@@ -179,7 +178,7 @@ public final class IndexView {
 		this.scrollMarks(graphics, x + BookLimits.PAGE_WIDTH + 3, y, (end - this.bookmarkScroll) * BOOKMARK_ROW, this.bookmarkScroll > 0, end < bookmarks.size());
 	}
 
-	private void scrollMarks(GuiGraphicsExtractor graphics, int x, int y, int height, boolean above, boolean below) {
+	private void scrollMarks(GuiGraphics graphics, int x, int y, int height, boolean above, boolean below) {
 		if (above) {
 			graphics.fill(x, y, x + 3, y + 1, BookStyle.INK_SOFT);
 			graphics.fill(x + 1, y - 1, x + 2, y, BookStyle.INK_SOFT);

@@ -1,7 +1,7 @@
 package scribe.client.screen.popup;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
@@ -45,7 +45,7 @@ public abstract class Popup {
 		return mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
 	}
 
-	public abstract void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
+	public abstract void render(GuiGraphics graphics, int mouseX, int mouseY);
 
 	public void mouseClicked(double mouseX, double mouseY, int button) {
 	}

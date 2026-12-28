@@ -34,7 +34,7 @@ public abstract class ItemDisplayRendererMixin {
 		this.scribe$sprites = context.getSprites();
 	}
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Display$ItemDisplay;Lnet/minecraft/client/renderer/entity/state/ItemDisplayEntityRenderState;F)V",
+	@Inject(method = "render(Lnet/minecraft/world/entity/Display$ItemDisplay;Lnet/minecraft/client/renderer/entity/state/ItemDisplayEntityRenderState;F)V",
 		at = @At("RETURN"))
 	private void scribe$extract(Display.ItemDisplay entity, ItemDisplayEntityRenderState state, float partialTicks, CallbackInfo ci) {
 		Display.ItemDisplay.ItemRenderState item = entity.itemRenderState();

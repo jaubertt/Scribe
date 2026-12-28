@@ -19,11 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -260,7 +259,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	@Override
-	protected void extractPages(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractPages(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		if (!this.showsPages()) {
 			return;
 		}
@@ -367,7 +366,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 		return mouseX >= x && mouseX < x + RIBBON_WIDTH && mouseY >= y && mouseY < y + (marked ? RIBBON_HEIGHT : 8);
 	}
 
-	private void drawRibbons(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	private void drawRibbons(GuiGraphics graphics, int mouseX, int mouseY) {
 		BookmarkStore.Marks marks = this.marks();
 		if (marks == null || !this.ribbonsShown()) {
 			return;
@@ -403,7 +402,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 		}
 	}
 
-	protected void tooltip(GuiGraphicsExtractor graphics, Component text, int mouseX, int mouseY) {
+	protected void tooltip(GuiGraphics graphics, Component text, int mouseX, int mouseY) {
 		graphics.setTooltipForNextFrame(this.font, this.font.split(text, 200), mouseX, mouseY);
 	}
 
@@ -413,7 +412,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	@Override
-	public void bookmarkTooltip(GuiGraphicsExtractor graphics, BookmarkStore.Bookmark bookmark, int mouseX, int mouseY) {
+	public void bookmarkTooltip(GuiGraphics graphics, BookmarkStore.Bookmark bookmark, int mouseX, int mouseY) {
 		if (this.popup() == null) {
 			this.tooltip(graphics, this.bookmarkTooltip(bookmark), mouseX, mouseY);
 		}
@@ -427,7 +426,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 		return Component.literal(bookmark.name()).append(Component.literal("\n").append(page).withStyle(ChatFormatting.GRAY));
 	}
 
-	private void drawEdgeTab(GuiGraphicsExtractor graphics, EdgeTab tab) {
+	private void drawEdgeTab(GuiGraphics graphics, EdgeTab tab) {
 		int color = BookStyle.dye(tab.bookmark().color());
 		int dark = BookStyle.darker(color);
 		String[] rows = tab.right()

@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.TextCursorUtils;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -199,7 +199,7 @@ public final class InlineField {
 		return true;
 	}
 
-	public void render(GuiGraphicsExtractor graphics, Font font, int x, int y, int width, int color, @Nullable String hint, int hintColor) {
+	public void render(GuiGraphics graphics, Font font, int x, int y, int width, int color, @Nullable String hint, int hintColor) {
 		if (this.value.isEmpty() && hint != null && !this.focused) {
 			graphics.text(font, font.plainSubstrByWidth(hint, width), x, y, hintColor, false);
 			return;

@@ -22,7 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -309,7 +309,7 @@ public class SettingsScreen extends OptionsSubScreen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 			Font font = Minecraft.getInstance().font;
 			List<FormattedCharSequence> lines = font.split(this.getMessage(), this.getWidth());
 			int y = this.getY() + (this.getHeight() - lines.size() * font.lineHeight) / 2;

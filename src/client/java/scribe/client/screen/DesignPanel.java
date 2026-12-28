@@ -3,8 +3,7 @@ package scribe.client.screen;
 import java.util.List;
 import java.util.function.IntPredicate;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import scribe.compat.ARGB;
@@ -269,12 +268,12 @@ public final class DesignPanel {
 		return face == Face.PRESSED ? "_highlighted" : face == Face.REST ? "_disabled" : "";
 	}
 
-	public static void draw(GuiGraphicsExtractor graphics, Font font, int px, int py, CoverChoices choices, int cover, @Nullable Row focus,
+	public static void draw(GuiGraphics graphics, Font font, int px, int py, CoverChoices choices, int cover, @Nullable Row focus,
 		@Nullable Hit hover) {
 		draw(graphics, font, px, py, choices, cover, focus, hover, false, false);
 	}
 
-	public static void draw(GuiGraphicsExtractor graphics, Font font, int px, int py, CoverChoices choices, int cover, @Nullable Row focus,
+	public static void draw(GuiGraphics graphics, Font font, int px, int py, CoverChoices choices, int cover, @Nullable Row focus,
 		@Nullable Hit hover, boolean tickFocus, boolean tickHover) {
 		BookStyle.paper(graphics, px, py, WIDTH, HEIGHT);
 		int leather = CoverView.leather(cover);
@@ -334,7 +333,7 @@ public final class DesignPanel {
 		tick(graphics, font, px, py, choices.authorHidden(), tickFocus, tickHover);
 	}
 
-	private static void tick(GuiGraphicsExtractor graphics, Font font, int px, int py, boolean ticked, boolean focused, boolean hovered) {
+	private static void tick(GuiGraphics graphics, Font font, int px, int py, boolean ticked, boolean focused, boolean hovered) {
 		boolean pressed = ticked || hovered;
 		Rect button = tickButton();
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Scribe.id(BLANK + suffix(pressed ? Face.PRESSED : Face.NORMAL)), px + button.x(), py + button.y(),
@@ -365,12 +364,12 @@ public final class DesignPanel {
 		}
 	}
 
-	private static void label(GuiGraphicsExtractor graphics, Font font, int x, int y, Row row, Component value, boolean focused, boolean resting) {
+	private static void label(GuiGraphics graphics, Font font, int x, int y, Row row, Component value, boolean focused, boolean resting) {
 		Component name = row.label();
 		label(graphics, font, x, y, name, valueFits(font, row, name, value) ? value : null, focused, resting);
 	}
 
-	private static void label(GuiGraphicsExtractor graphics, Font font, int x, int y, Component name, @Nullable Component value, boolean focused,
+	private static void label(GuiGraphics graphics, Font font, int x, int y, Component name, @Nullable Component value, boolean focused,
 		boolean resting) {
 		graphics.text(font, name, x, y, resting ? BookStyle.INK_SOFT : BookStyle.INK, false);
 		int width = font.width(name);
@@ -382,7 +381,7 @@ public final class DesignPanel {
 		}
 	}
 
-	private static void metalwork(GuiGraphicsExtractor graphics, int px, int py, CoverChoices choices, int leather, IntPredicate pressed, boolean resting) {
+	private static void metalwork(GuiGraphics graphics, int px, int py, CoverChoices choices, int leather, IntPredicate pressed, boolean resting) {
 		String metal = resting || choices.buckle() == null ? "iron" : choices.buckle();
 		Integer strapColor = choices.strap();
 		int strap = strapColor == null ? leather : CoverView.leather(ARGB.opaque(strapColor));
@@ -402,7 +401,7 @@ public final class DesignPanel {
 		squares(graphics, px + PLAQUE_X, gy, METALWORK_CELL, 1, 1, i -> pressed.test(BUCKLES), (g, i, x, y, w, h) -> tile.draw(g, BUCKLES, x, y, w, h));
 	}
 
-	private static void hint(GuiGraphicsExtractor graphics, Font font, int px, int py) {
+	private static void hint(GuiGraphics graphics, Font font, int px, int py) {
 		Rect icon = hintIcon();
 		graphics.blit(RenderPipelines.GUI_TEXTURED, SMITHING_TABLE, px + icon.x(), py + icon.y(), 0, 0, HINT_ICON, HINT_ICON, HINT_ICON, HINT_ICON);
 		List<FormattedCharSequence> lines = hintLines(font);
@@ -412,7 +411,7 @@ public final class DesignPanel {
 		}
 	}
 
-	private static void decorationFoot(GuiGraphicsExtractor graphics, String decoration, String look, int cover, int x, int y, int w, int h) {
+	private static void decorationFoot(GuiGraphics graphics, String decoration, String look, int cover, int x, int y, int w, int h) {
 		int pictureWidth = CoverView.DECORATION_WIDTH / CoverView.DECORATION_CELL;
 		int pictureHeight = CoverView.DECORATION_HEIGHT / CoverView.DECORATION_CELL;
 		int u = (pictureWidth - FOOT) / 2;
@@ -427,10 +426,10 @@ public final class DesignPanel {
 
 	@FunctionalInterface
 	private interface Tile {
-		void draw(GuiGraphicsExtractor graphics, int index, int x, int y, int w, int h);
+		void draw(GuiGraphics graphics, int index, int x, int y, int w, int h);
 	}
 
-	private static void squares(GuiGraphicsExtractor graphics, int x, int y, int cell, int cols, int count, IntPredicate pressed, Tile tile) {
+	private static void squares(GuiGraphics graphics, int x, int y, int cell, int cols, int count, IntPredicate pressed, Tile tile) {
 		int step = cell - 1;
 		int lines = (count + cols - 1) / cols;
 		int inner = cell - 2;
@@ -471,19 +470,19 @@ public final class DesignPanel {
 		roundCorner(graphics, right, y, -1);
 	}
 
-	private static void roundCorner(GuiGraphicsExtractor graphics, int outer, int y, int inward) {
+	private static void roundCorner(GuiGraphics graphics, int outer, int y, int inward) {
 		int inner = outer + inward;
 		graphics.fill(outer, y, outer + 1, y + 2, BookStyle.PAPER_FILL);
 		graphics.fill(inner, y, inner + 1, y + 1, BookStyle.PAPER_FILL);
 		graphics.fill(inner, y + 1, inner + 1, y + 2, OUTLINE_INK);
 	}
 
-	private static void paperButton(GuiGraphicsExtractor graphics, int x, int y, Face face, int field, int middle) {
+	private static void paperButton(GuiGraphics graphics, int x, int y, Face face, int field, int middle) {
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Scribe.id(BLANK + suffix(face)), x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
 		miniSquare(graphics, x + FACE_X, y + FACE_Y + (face == Face.PRESSED ? 1 : 0), field, middle, face == Face.REST ? REST_FACE_ALPHA : 255);
 	}
 
-	private static void miniSquare(GuiGraphicsExtractor graphics, int x, int y, int field, int middle, int alpha) {
+	private static void miniSquare(GuiGraphics graphics, int x, int y, int field, int middle, int alpha) {
 		int ink = ARGB.color(alpha, OUTLINE_INK);
 		int last = SQUARE - 1;
 		graphics.fill(x, y, x + SQUARE, y + 1, ink);

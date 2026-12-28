@@ -7,9 +7,8 @@ import scribe.client.screen.WheelSteps;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -141,7 +140,7 @@ public class HelpPopup extends Popup {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		BookStyle.paper(graphics, this.x, this.y, this.width, this.height);
 		graphics.text(this.font, this.title, this.x + 6, this.y + 6, BookStyle.INK, false);
 		int rowY = this.y + 20;

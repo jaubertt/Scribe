@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import scribe.compat.ARGB;
@@ -325,11 +325,11 @@ public final class CoverText {
 		return null;
 	}
 
-	public void draw(GuiGraphicsExtractor graphics, int x, int y, int[] tones, int titleInk, @Nullable Field focus, @Nullable Field hover) {
+	public void draw(GuiGraphics graphics, int x, int y, int[] tones, int titleInk, @Nullable Field focus, @Nullable Field hover) {
 		this.draw(graphics, x, y, tones, titleInk, tones[2], focus, hover);
 	}
 
-	public void draw(GuiGraphicsExtractor graphics, int x, int y, int[] tones, int titleInk, int titleShadow, @Nullable Field focus, @Nullable Field hover) {
+	public void draw(GuiGraphics graphics, int x, int y, int[] tones, int titleInk, int titleShadow, @Nullable Field focus, @Nullable Field hover) {
 		Layout layout = this.layout();
 		PlaqueLook look = layout.plaque() != null ? this.plaqueLook() : null;
 		int titleColor = titleInk;
@@ -379,7 +379,7 @@ public final class CoverText {
 		}
 	}
 
-	private void pressed(GuiGraphicsExtractor graphics, FormattedCharSequence text, int x, int y, int color, int shadow, boolean faint) {
+	private void pressed(GuiGraphics graphics, FormattedCharSequence text, int x, int y, int color, int shadow, boolean faint) {
 		if (faint) {
 			graphics.text(this.font, text, x, y, ARGB.color(FAINT, color), false);
 			return;
@@ -388,7 +388,7 @@ public final class CoverText {
 		graphics.text(this.font, text, x, y, color, false);
 	}
 
-	private void frame(GuiGraphicsExtractor graphics, Layout layout, Field field, int x, int y, int color) {
+	private void frame(GuiGraphics graphics, Layout layout, Field field, int x, int y, int color) {
 		Rect frame = this.frame(layout, field);
 		if (frame != null) {
 			graphics.outline(x + frame.x(), y + frame.y(), frame.width(), frame.height(), color);

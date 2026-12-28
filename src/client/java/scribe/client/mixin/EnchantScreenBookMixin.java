@@ -6,7 +6,7 @@ import scribe.client.colors.JebBook;
 import scribe.client.colors.TableLeather;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
@@ -34,8 +34,8 @@ public abstract class EnchantScreenBookMixin extends AbstractContainerScreen<Enc
 		super(menu, inventory, title);
 	}
 
-	@WrapOperation(method = "extractBook", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;book(Lnet/minecraft/client/model/object/book/BookModel;Lnet/minecraft/resources/Identifier;FFFIIII)V"))
-	private void scribe$dyedBook(GuiGraphicsExtractor graphics, BookModel model, ResourceLocation texture, float scale, float open, float flip,
+	@WrapOperation(method = "extractBook", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;book(Lnet/minecraft/client/model/object/book/BookModel;Lnet/minecraft/resources/Identifier;FFFIIII)V"))
+	private void scribe$dyedBook(GuiGraphics graphics, BookModel model, ResourceLocation texture, float scale, float open, float flip,
 		int x0, int y0, int x1, int y1, Operation<Void> original) {
 		float partialTick = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float clock = this.minecraft.level == null ? 0.0F : this.minecraft.level.getGameTime() + partialTick;
@@ -45,7 +45,7 @@ public abstract class EnchantScreenBookMixin extends AbstractContainerScreen<Enc
 			return;
 		}
 		ScreenRectangle scissor = graphics.textRenderer().defaultParameters().scissor();
-		((GuiGraphicsExtractorAccess) graphics).scribe$guiRenderState()
+		((GuiGraphicsAccess) graphics).scribe$guiRenderState()
 			.addPicturesInPictureState(DyedBookPicture.of(model, texture, scale, open, flip, x0, y0, x1, y1, scissor, leather));
 	}
 

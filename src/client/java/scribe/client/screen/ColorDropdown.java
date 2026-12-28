@@ -3,7 +3,7 @@ package scribe.client.screen;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import scribe.compat.ARGB;
 import net.minecraft.world.item.DyeColor;
@@ -84,7 +84,7 @@ final class ColorDropdown {
 			.orElse(noneLabel);
 	}
 
-	void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		graphics.fill(this.x, this.y, this.x + this.width, this.y + this.height, BACKGROUND);
 		graphics.outline(this.x, this.y, this.width, this.height, BORDER);
 

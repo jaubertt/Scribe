@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(VillagerRenderer.class)
 public abstract class VillagerRendererMixin {
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V",
+	@Inject(method = "render(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V",
 		at = @At("TAIL"))
 	private void scribe$readingLibrarian(Villager villager, VillagerRenderState state, float partialTicks, CallbackInfo ci) {
 		LibrarianBookRenderer.extract(villager, state, partialTicks);

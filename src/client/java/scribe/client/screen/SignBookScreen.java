@@ -2,7 +2,7 @@ package scribe.client.screen;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -88,7 +88,7 @@ public class SignBookScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		boolean overSymbols = this.symbols.over(mouseX, mouseY);
 		int mx = overSymbols ? -1000 : mouseX;
 		int my = overSymbols ? -1000 : mouseY;
@@ -108,14 +108,14 @@ public class SignBookScreen extends Screen {
 		} else {
 			this.note(graphics, note);
 		}
-		super.extractRenderState(graphics, mx, my, a);
+		super.render(graphics, mx, my, a);
 		if (!overSymbols) {
 			this.tooltips(graphics, hover, mx, my);
 		}
 		this.symbols.render(graphics, mouseX, mouseY);
 	}
 
-	private void tooltips(GuiGraphicsExtractor graphics, SignForm.Hover hover, int mouseX, int mouseY) {
+	private void tooltips(GuiGraphics graphics, SignForm.Hover hover, int mouseX, int mouseY) {
 		List<Component> lines = this.form.tooltip(hover);
 		if (!lines.isEmpty()) {
 			boolean book = hover.choice() != null && SignForm.bookTooltip(hover.choice().row());
@@ -141,7 +141,7 @@ public class SignBookScreen extends Screen {
 		}
 	}
 
-	private void note(GuiGraphicsExtractor graphics, Component text) {
+	private void note(GuiGraphics graphics, Component text) {
 		List<FormattedCharSequence> lines = this.font.split(text, SignLayout.noteTextWidth());
 		Rect paper = this.layout.note(lines.size());
 		BookStyle.paper(graphics, paper.x(), paper.y(), paper.width(), paper.height());

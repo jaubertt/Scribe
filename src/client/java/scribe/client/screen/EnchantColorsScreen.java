@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -172,9 +172,9 @@ public class EnchantColorsScreen extends OptionsSubScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		ColorDropdown open = this.dropdown;
-		super.extractRenderState(graphics, open == null ? mouseX : -1, open == null ? mouseY : -1, a);
+		super.render(graphics, open == null ? mouseX : -1, open == null ? mouseY : -1, a);
 		if (open != null) {
 			graphics.nextStratum();
 			open.render(graphics, mouseX, mouseY);

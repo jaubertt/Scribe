@@ -11,8 +11,7 @@ import java.util.Random;
 import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -287,7 +286,7 @@ public final class EnchantedCover {
 		return this.plaque != null ? this.plaque.y() + PLAQUE_FRAME + PLAQUE_PAD_Y : CoverView.textTop(this.title.size(), 0);
 	}
 
-	public void drawArt(GuiGraphicsExtractor graphics, int x, int y) {
+	public void drawArt(GuiGraphics graphics, int x, int y) {
 		int w = CoverView.WIDTH;
 		int h = CoverView.HEIGHT;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, CoverView.COVER, x, y, 0, 0, w, h, w, h, this.cover);
@@ -300,7 +299,7 @@ public final class EnchantedCover {
 		}
 	}
 
-	public void drawText(GuiGraphicsExtractor graphics, Font font, int x, int y) {
+	public void drawText(GuiGraphics graphics, Font font, int x, int y) {
 		int center = x + CoverView.TEXT_CENTER;
 		int row = y + this.textTop();
 		for (Line line : this.title) {
@@ -315,7 +314,7 @@ public final class EnchantedCover {
 		pressed(graphics, font, this.author, center, y + CoverView.AUTHOR_Y, this.tones[1], this.tones[2]);
 	}
 
-	private static void pressed(GuiGraphicsExtractor graphics, Font font, Component text, int center, int y, int color, int shadow) {
+	private static void pressed(GuiGraphics graphics, Font font, Component text, int center, int y, int color, int shadow) {
 		MutableComponent shaded = Component.empty().withStyle(Style.EMPTY.withShadowColor(shadow)).append(text);
 		graphics.text(font, shaded.getVisualOrderText(), center - font.width(shaded) / 2, y, color, false);
 	}

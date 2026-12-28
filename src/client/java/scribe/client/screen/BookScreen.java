@@ -3,7 +3,7 @@ package scribe.client.screen;
 import scribe.client.screen.popup.Popup;
 import scribe.client.widget.CornerButton;
 import scribe.config.ScribeConfig;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -120,12 +120,12 @@ public abstract class BookScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+		super.renderBackground(graphics, mouseX, mouseY, a);
 		this.drawBook(graphics);
 	}
 
-	protected void drawBook(GuiGraphicsExtractor graphics) {
+	protected void drawBook(GuiGraphics graphics) {
 		int left = this.geo.left;
 		int top = this.geo.top;
 		if (this.geo.spread) {
@@ -140,11 +140,11 @@ public abstract class BookScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		boolean overPopup = this.popup != null && this.popup.contains(mouseX, mouseY);
 		int mx = overPopup ? -1000 : mouseX;
 		int my = overPopup ? -1000 : mouseY;
-		super.extractRenderState(graphics, mx, my, a);
+		super.render(graphics, mx, my, a);
 		this.extractPages(graphics, mx, my, a);
 		Component shown = this.notice != null && Util.getMillis() < this.noticeUntil ? this.notice : this.lastingNotice();
 		if (shown != null) {
@@ -161,7 +161,7 @@ public abstract class BookScreen extends Screen {
 		}
 	}
 
-	protected void extractPages(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractPages(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 	}
 
 	protected @Nullable Component lastingNotice() {

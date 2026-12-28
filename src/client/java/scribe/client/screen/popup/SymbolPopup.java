@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -260,7 +260,7 @@ public class SymbolPopup extends Popup {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		BookStyle.paper(graphics, this.x, this.y, this.width, this.height);
 		if (this.full) {
 			graphics.text(this.font, Component.translatable("scribe.symbols.title").copy().withStyle(ChatFormatting.BOLD), this.x + 5, this.y + 5, BookStyle.INK, false);
@@ -332,7 +332,7 @@ public class SymbolPopup extends Popup {
 		}
 	}
 
-	private void closeBox(GuiGraphicsExtractor graphics, boolean hovered) {
+	private void closeBox(GuiGraphics graphics, boolean hovered) {
 		int cx = this.closeX();
 		int cy = this.y + 3;
 		if (hovered) {
@@ -345,14 +345,14 @@ public class SymbolPopup extends Popup {
 		}
 	}
 
-	private void cell(GuiGraphicsExtractor graphics, String symbol, int cx, int cy, boolean hovered) {
+	private void cell(GuiGraphics graphics, String symbol, int cx, int cy, boolean hovered) {
 		if (hovered) {
 			graphics.fill(cx - 1, cy - 1, cx + CELL - 1, cy + CELL - 1, BookStyle.PAPER_HOVER);
 		}
 		graphics.text(this.font, symbol, cx + (CELL - this.font.width(symbol)) / 2, cy + 2, BookStyle.INK, false);
 	}
 
-	private void tabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	private void tabs(GuiGraphics graphics, int mouseX, int mouseY) {
 		int open = this.searching() ? -1 : this.category;
 		int hoveredTab = this.tabAt(mouseX, mouseY);
 		int w = tabWidth(this.columns);

@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
@@ -184,7 +184,7 @@ public class BookReaderScreen extends PagedBookScreen {
 	}
 
 	@Override
-	protected void drawBook(GuiGraphicsExtractor graphics) {
+	protected void drawBook(GuiGraphics graphics) {
 		if (this.onCover && this.coverView != null) {
 			this.coverView.drawArt(graphics, this.coverX(), this.geo.top);
 			return;
@@ -390,7 +390,7 @@ public class BookReaderScreen extends PagedBookScreen {
 			i -> i < this.legacy.size() ? Chapters.titleRuns(this.font, this.legacy.get(i), BookLimits.PAGE_WIDTH) : List.of());
 	}
 
-	private void drawChapterMarks(GuiGraphicsExtractor graphics) {
+	private void drawChapterMarks(GuiGraphics graphics) {
 		if (this.indexOpen || this.onCover) {
 			return;
 		}
@@ -411,7 +411,7 @@ public class BookReaderScreen extends PagedBookScreen {
 	}
 
 	@Override
-	protected void extractPages(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractPages(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		if (this.onCover && (this.coverView != null || this.enchantedCover != null)) {
 			if (this.coverView != null) {
 				this.coverView.drawText(graphics, this.font, this.coverX(), this.geo.top);
@@ -425,7 +425,7 @@ public class BookReaderScreen extends PagedBookScreen {
 		}
 		this.drawChapterMarks(graphics);
 		this.drawFlash(graphics);
-		this.visitText(graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR));
+		this.visitText(graphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR));
 		super.extractPages(graphics, mouseX, mouseY, a);
 	}
 
@@ -503,7 +503,7 @@ public class BookReaderScreen extends PagedBookScreen {
 		return this.geo != null && this.geo.spread ? index & ~1 : index;
 	}
 
-	private void drawFlash(GuiGraphicsExtractor graphics) {
+	private void drawFlash(GuiGraphics graphics) {
 		if (this.flashPage < 0 || this.indexOpen || this.onCover) {
 			return;
 		}

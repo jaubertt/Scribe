@@ -44,7 +44,7 @@ public abstract class LecternRendererMixin {
 	@Final
 	private static BookModel.State BOOK_STATE;
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/level/block/entity/LecternBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/LecternRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V", at = @At("RETURN"))
+	@Inject(method = "render(Lnet/minecraft/world/level/block/entity/LecternBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/LecternRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V", at = @At("RETURN"))
 	private void scribe$extract(LecternBlockEntity lectern, LecternRenderState state, float partialTicks, Vec3 camera,
 		ModelFeatureRenderer.CrumblingOverlay breakProgress, CallbackInfo ci) {
 		FabricRenderState data = (FabricRenderState) state;

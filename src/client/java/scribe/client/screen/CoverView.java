@@ -14,8 +14,7 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import scribe.compat.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -498,11 +497,11 @@ public final class CoverView {
 		return this.tones.clone();
 	}
 
-	public void drawArt(GuiGraphicsExtractor graphics, int x, int y) {
+	public void drawArt(GuiGraphics graphics, int x, int y) {
 		this.drawArt(graphics, x, y, true);
 	}
 
-	public void drawArt(GuiGraphicsExtractor graphics, int x, int y, boolean withPlaque) {
+	public void drawArt(GuiGraphics graphics, int x, int y, boolean withPlaque) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, COVER, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT, this.cover);
 		if (this.decoration != null) {
 			this.drawDecoration(graphics, x, y);
@@ -527,7 +526,7 @@ public final class CoverView {
 		}
 	}
 
-	private void drawDecoration(GuiGraphicsExtractor graphics, int x, int y) {
+	private void drawDecoration(GuiGraphics graphics, int x, int y) {
 		int dx = x + DECORATION_X;
 		int dy = y + DECORATION_Y;
 		int w = DECORATION_WIDTH / DECORATION_CELL;
@@ -579,7 +578,7 @@ public final class CoverView {
 		part.draw(true, u, zh, dx + zx, dy + DECORATION_HEIGHT - zh, zw, zh);
 	}
 
-	public void drawText(GuiGraphicsExtractor graphics, Font font, int x, int y) {
+	public void drawText(GuiGraphics graphics, Font font, int x, int y) {
 		int center = x + TEXT_CENTER;
 		int line = y + this.textTop();
 		Style bold = Style.EMPTY.withBold(true);
@@ -604,7 +603,7 @@ public final class CoverView {
 		}
 	}
 
-	private void pressed(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int center, int y, int color, int shadow) {
+	private void pressed(GuiGraphics graphics, Font font, FormattedCharSequence text, int center, int y, int color, int shadow) {
 		int x = center - font.width(text) / 2;
 		graphics.text(font, text, x + 1, y + 1, shadow, false);
 		graphics.text(font, text, x, y, color, false);

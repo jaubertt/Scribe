@@ -6,10 +6,9 @@ import scribe.client.screen.BookStyle;
 import scribe.client.widget.InlineField;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
@@ -75,7 +74,7 @@ public class BookmarkPopup extends Popup {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY) {
 		BookStyle.paper(graphics, this.x, this.y, this.width, this.height);
 		graphics.text(this.font, title(this.page), this.x + 5, this.y + 5, BookStyle.INK, false);
 		if (this.exists) {
