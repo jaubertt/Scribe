@@ -1,4 +1,5 @@
 package scribe.binding;
+
 import scribe.compat.ScribeComponents;
 
 import java.util.ArrayList;
@@ -87,9 +88,24 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 		CoverDesign.write(stack, this, CoverDesign.of(stack));
 	}
 
-	CustomModelData toModelData() {
+	public @Nullable DyeColor trimDye() {
+		return this.trim == null ? null : DyeColor.byName(this.trim.getValue().getPath(), null);
+	}
+
+	public Optional<String> trimName() {
+		return Optional.ofNullable(this.trim).map(key -> key.getValue().getPath());
+	}
+
+	public static ItemStack removeFrom(ItemStack stack) {
+		if (!of(stack).isEmpty()) {
+			CoverDesign.write(stack, NONE, CoverDesign.of(stack));
+		}
+		return stack;
+	}
+
+	public CustomModelData toModelData() {
 		List<String> strings = new ArrayList<>(2);
-		strings.add(this.trim == null ? "" : this.trim.identifier().toString());
+		strings.add(this.trim == null ? "" : this.trim.getValue().toString());
 		if (this.strap != null) {
 			strings.add(this.strap);
 		}
@@ -104,16 +120,5 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 			this.strap == null ? List.of() : List.of(true),
 			List.copyOf(strings),
 			this.strap == null ? List.of() : List.of(this.strapColor()));
-	}
-
-	public static ItemStack removeFrom(ItemStack stack) {
-		if (!of(stack).isEmpty()) {
-			CoverDesign.write(stack, NONE, CoverDesign.of(stack));
-		}
-		return stack;
-	}
-
-	public Optional<String> trimName() {
-		return Optional.ofNullable(this.trim).map(key -> key.identifier().getPath());
 	}
 }

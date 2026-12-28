@@ -98,7 +98,7 @@ public final class LibrarianLecterns {
 	}
 
 	public static boolean isLibrarian(Villager villager) {
-		return isLibrarian(villager.getVillagerData().profession());
+		return isLibrarian(villager.getVillagerData().getProfession());
 	}
 
 	public static boolean isLibrarian(Holder<VillagerProfession> profession) {

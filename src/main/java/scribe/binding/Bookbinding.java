@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import scribe.compat.WrittenBookContent;
-import net.minecraft.world.item.trim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 import scribe.Scribe;
 
@@ -25,7 +24,7 @@ public final class Bookbinding {
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Scribe.id("bookbinding"), BookbindingRecipe.SERIALIZER);
 	}
 
-	public static boolean isSupported(ResourceKey<TrimMaterial> material) {
+	public static boolean isSupported(ResourceKey<?> material) {
 		ResourceLocation id = material.location();
 		return ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace()) && MATERIALS.contains(id.getPath());
 	}

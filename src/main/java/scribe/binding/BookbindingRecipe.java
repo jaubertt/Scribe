@@ -1,23 +1,17 @@
 package scribe.binding;
 
-import scribe.compat.ScribeComponents;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import scribe.compat.DataComponents;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
-import net.minecraft.world.item.armortrim.TrimMaterial;
 import org.jspecify.annotations.Nullable;
 import scribe.config.ScribeConfig;
 
@@ -27,7 +21,7 @@ public final class BookbindingRecipe implements SmithingRecipe {
 		TRIM("trim"),
 		CLASP("clasp");
 
-		public static final Codec<Part> CODEC = Codec.STRING.codec().xmap(Part::values, part -> part.ordinal());
+		public static final Codec<Part> CODEC = Codec.STRING.xmap(part -> Part.values()[Integer.parseInt(part)], part -> String.valueOf(part.ordinal()));
 
 		private final String name;
 
@@ -46,14 +40,51 @@ public final class BookbindingRecipe implements SmithingRecipe {
 		Ingredient.CODEC.fieldOf("base").forGetter(r -> r.base),
 		Ingredient.CODEC.optionalFieldOf("addition").forGetter(r -> r.addition)
 	).apply(i, BookbindingRecipe::new));
-	public static final StreamCodec<ByteBuf, BookbindingRecipe> STREAM_CODEC = StreamCodec.composite(
-		ByteBufCodecs.VARINT.xmap(part -> part.ordinal(), ordinal -> Part.values()[ordinal]),
-		r -> r.part,
-		Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, r -> r.template,
-		Ingredient.CONTENTS_STREAM_CODEC, r -> r.base,
-		Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC, r -> r.addition,
-		BookbindingRecipe::new);
-	public static final RecipeSerializer<BookbindingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+	public static final RecipeSerializer<BookbindingRecipe> SERIALIZER = new RecipeSerializer<BookbindingRecipe>() {
+		@Override
+		public BookbindingRecipe fromJson(ResourceLocation location, com.google.gson.JsonObject json) {
+			Part part = Part.values()[json.has("part") ? json.get("part").getAsInt() : 0];
+			Ingredient template = Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json.get("template")).orElse(Ingredient.EMPTY);
+			Ingredient base = Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json.get("base")).resultOrThrow();
+			Ingredient addition = Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json.get("addition")).orElse(Ingredient.EMPTY);
+			return new BookbindingRecipe(part, template, base, addition);
+		}
+
+		@Override
+		public void toNetwork(FriendlyByteBuf buf, BookbindingRecipe recipe) {
+			recipe.part.ordinal().write(buf);
+			buf.writeBoolean(recipe.template.isPresent());
+			if (recipe.template.isPresent()) {
+				recipe.template.get().toNetwork(buf);
+			}
+			buf.writeBoolean(recipe.base.isPresent());
+			if (recipe.base.isPresent()) {
+				recipe.base.toNetwork(buf);
+			}
+			buf.writeBoolean(recipe.addition.isPresent());
+			if (recipe.addition.isPresent()) {
+				recipe.addition.get().toNetwork(buf);
+			}
+		}
+
+		@Override
+		public BookbindingRecipe fromNetwork(ResourceLocation location, FriendlyByteBuf buf) {
+			Part part = Part.values()[buf.readVarInt()];
+			boolean hasTemplate = buf.readBoolean();
+			Optional<Ingredient> template = hasTemplate ? Optional.of(Ingredient.CODEC.decode(buf).resultOrThrow()) : Optional.empty();
+			boolean hasBase = buf.readBoolean();
+			Ingredient base = hasBase ? Ingredient.CODEC.decode(buf).resultOrThrow() : Ingredient.EMPTY;
+			boolean hasAddition = buf.readBoolean();
+			Optional<Ingredient> addition = hasAddition ? Optional.of(Ingredient.CODEC.decode(buf).resultOrThrow()) : Optional.empty();
+			return new BookbindingRecipe(part, template, base, addition);
+		}
+
+		@Override
+		public ResourceLocation getId() {
+			return null;
+		}
+	};
 
 	private final Part part;
 	private final Optional<Ingredient> template;
@@ -76,10 +107,21 @@ public final class BookbindingRecipe implements SmithingRecipe {
 	}
 
 	@Override
+	public boolean isTemplateIngredient(ItemStack stack) {
+		return false;
+	}
+
+	@Override
 	public boolean matches(SmithingRecipeInput input, net.minecraft.world.level.Level level) {
 		return ScribeConfig.get().bookbindingOn() && this.fits(input);
 	}
 
+	@Override
+	public boolean isBaseIngredient(ItemStack stack) {
+		return this.base.test(stack);
+	}
+
+	@Override
 	public boolean fits(SmithingRecipeInput input) {
 		return this.next(input) != null;
 	}
@@ -162,6 +204,11 @@ public final class BookbindingRecipe implements SmithingRecipe {
 	}
 
 	@Override
+	public boolean isAdditionIngredient(ItemStack item) {
+		return this.addition.filter(ing -> ing.test(item)).isPresent();
+	}
+
+	@Override
 	public RecipeSerializer<BookbindingRecipe> getSerializer() {
 		return SERIALIZER;
 	}
@@ -177,15 +224,11 @@ public final class BookbindingRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	public net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
-		return net.minecraft.world.item.crafting.PlacementInfo.EMPTY;
-	}
-
-	@Override
 	public net.minecraft.world.item.crafting.display.List<net.minecraft.world.item.crafting.display.RecipeDisplay> display() {
 		return net.minecraft.world.item.crafting.display.List.of(
 			net.minecraft.world.item.crafting.display.RecipeDisplay.NO_OP,
 			net.minecraft.world.item.crafting.display.SlotDisplay.ItemSlotDisplay.create(Items.SMITHING_TABLE),
-			net.minecraft.world.item.crafting.display.RecipeDisplay.NO_OP);
+			net.minecraft.world.item.crafting.display.RecipeDisplay.NO_OP
+		);
 	}
 }

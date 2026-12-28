@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registry;
 import scribe.compat.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -20,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	public static final String KEY = Scribe.MOD_ID + ":author";
 	public static final Codec<RealAuthor> CODEC = RecordCodecBuilder.create(i -> i.group(
-		UUIDUtil.LENIENT_CODEC.optionalFieldOf("id").forGetter(author -> Optional.ofNullable(author.id())),
+			net.minecraft.core.UUIDUtil.STRING_CODEC.optionalFieldOf("id").forGetter(author -> Optional.ofNullable(author.id())),
 		Codec.STRING.optionalFieldOf("name", "").forGetter(RealAuthor::name),
 		Codec.BOOL.optionalFieldOf("pen_name", false).forGetter(RealAuthor::penName)
 	).apply(i, (id, name, penName) -> new RealAuthor(id.orElse(null), name, penName)));
@@ -96,7 +97,7 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	}
 
 	public static boolean isOperator(Player player) {
-		return Commands.LEVEL_GAMEMASTERS.check(player.permissions());
+		return player.hasPermissions(2); // LEVEL_GAMEMASTERS = 2
 	}
 
 	public static boolean guardsColor(ItemStack book) {
