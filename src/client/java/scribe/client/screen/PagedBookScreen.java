@@ -20,9 +20,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -184,14 +181,14 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 		int right = this.geo.textRightEdge();
 		this.firstButton = this.arrow(left, y, 10, "first", Component.translatable("scribe.button.first_page.tooltip"), this::turnToStart);
 		this.previousButton = this.arrow(left + 12, y, 7, "previous", Component.translatable("scribe.button.previous_page.tooltip"), () -> {
-			if (Keys.shiftHeldNow()) {
+			if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
 				this.turnToStart();
 			} else {
 				this.turnPages(-1);
 			}
 		});
 		this.nextButton = this.arrow(right - 15 - ARROW_PAD, y, 7, "next", Component.translatable("scribe.button.next_page.tooltip"), () -> {
-			if (Keys.shiftHeldNow()) {
+			if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
 				this.turnTo(this.pageCount() - 1);
 			} else {
 				this.turnPages(1);
@@ -289,7 +286,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 					for (Component line : BookCounts.pageNumberLines(page, this.pageCount(), BookCounts.words(texts), this.chapters().size())) {
 						tip.addAll(this.font.split(line, 170));
 					}
-					graphics.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+					graphics.renderTooltip(this.font, tip, mouseX, mouseY);
 				}
 			}
 			if (headers && page < texts.size()) {
@@ -382,13 +379,13 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 			int y = this.geo.ribbonY();
 			Optional<BookmarkStore.Bookmark> mark = marks.at(page);
 			if (mark.isPresent()) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Scribe.id(hot ? "ribbon/ribbon_highlighted" : "ribbon/ribbon"), x, y, RIBBON_WIDTH, RIBBON_HEIGHT,
+				graphics.blitSprite(Scribe.id(hot ? "ribbon/ribbon_highlighted" : "ribbon/ribbon"), x, y, RIBBON_WIDTH, RIBBON_HEIGHT,
 					BookStyle.dye(mark.get().color()));
 				if (hot && tips && !mark.get().name().isEmpty()) {
 					this.tooltip(graphics, this.bookmarkTooltip(mark.get()), mouseX, mouseY);
 				}
 			} else {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Scribe.id(hot ? "ribbon/stub_highlighted" : "ribbon/stub"), x, y, RIBBON_WIDTH, 4);
+				graphics.blitSprite(Scribe.id(hot ? "ribbon/stub_highlighted" : "ribbon/stub"), x, y, RIBBON_WIDTH, 4);
 				if (hot && tips) {
 					this.tooltip(graphics, Component.translatable("scribe.bookmark.add"), mouseX, mouseY);
 				}
@@ -403,7 +400,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	protected void tooltip(GuiGraphics graphics, Component text, int mouseX, int mouseY) {
-		graphics.setTooltipForNextFrame(this.font, this.font.split(text, 200), mouseX, mouseY);
+		graphics.renderTooltip(this.font, this.font.split(text, 200), mouseX, mouseY);
 	}
 
 	@Override
@@ -469,7 +466,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 			return false;
 		}
 		for (int slot = 0; slot < this.geo.slots(); slot++) {
-			if (this.overRibbon(slot, event.x(), event.y())) {
+			if (this.overRibbon(slot, mouseX, mouseY)) {
 				int page = this.basePage() + slot;
 				if (marks.at(page).isPresent()) {
 					this.openBookmarkPopup(page, this.geo.ribbonX(slot), this.geo.ribbonY() + 10);
@@ -480,8 +477,8 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 			}
 		}
 		for (EdgeTab tab : this.edgeTabs()) {
-			if (tab.contains(event.x(), event.y())) {
-				if (Keys.isRightClick(event.button())) {
+			if (tab.contains(mouseX, mouseY)) {
+				if ((button==1)) {
 					this.openBookmarkPopup(tab.bookmark().page(), tab.x(), tab.y());
 				} else {
 					this.showPage(tab.bookmark().page());
@@ -504,13 +501,13 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (this.popup() == null) {
-			if (this.indexOpen && this.index.mouseClicked(event.x(), event.y(), event.button())) {
+			if (this.indexOpen && this.index.mouseClicked(mouseX, mouseY, button)) {
 				return true;
 			}
 			for (int slot = 0; slot < this.geo.slots(); slot++) {
-				if (this.overPageNumber(slot, event.x(), event.y()) && Keys.isLeftClick(event.button())) {
+				if (this.overPageNumber(slot, mouseX, mouseY) && (button==0)) {
 					this.startJump(slot);
 					return true;
 				}
@@ -539,7 +536,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+	public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
 		if (this.popup() != null) {
 			return super.mouseScrolled(x, y, scrollX, scrollY);
 		}
@@ -555,7 +552,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 		if (config.wheelInverted()) {
 			amount = -amount;
 		}
-		double speed = Keys.fastModifierHeld() ? config.fastScrollPages : Keys.slowModifierHeld() ? 0.25 : 1.0;
+		double speed = net.minecraft.client.gui.screens.Screen.hasControlDown() ? config.fastScrollPages : net.minecraft.client.gui.screens.Screen.hasAltDown() ? 0.25 : 1.0;
 		this.scrollProgress += amount * speed;
 		int pages = (int) this.scrollProgress;
 		this.scrollProgress -= pages;
@@ -566,12 +563,12 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (this.popup() != null) {
 			return super.keyPressed(event);
 		}
 		if (this.jumpSlot >= 0) {
-			if (event.isEscape()) {
+			if ((keyCode==256)) {
 				this.endJump();
 			} else if (event.isConfirmation()) {
 				String value = this.jumpField.value();
@@ -586,13 +583,13 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 			}
 			return true;
 		}
-		if (this.indexOpen && event.isEscape()) {
+		if (this.indexOpen && (keyCode==256)) {
 			this.setIndexOpen(false);
 			return true;
 		}
-		if (Keys.alt(event) && !Keys.ctrl(event) && (Keys.isUp(event) || Keys.isDown(event))) {
+		if (((modifiers&4)!=0) && !((modifiers&2)!=0) && ((keyCode==265) || (keyCode==264))) {
 			int current = this.basePage() + (this.geo.spread ? 1 : 0);
-			int target = Keys.isUp(event) ? Chapters.previousChapterPage(this.chapters(), this.basePage()) : Chapters.nextChapterPage(this.chapters(), current);
+			int target = (keyCode==265) ? Chapters.previousChapterPage(this.chapters(), this.basePage()) : Chapters.nextChapterPage(this.chapters(), current);
 			if (target >= 0) {
 				this.showPage(target);
 				this.playPageTurn();
@@ -603,7 +600,7 @@ public abstract class PagedBookScreen extends BookScreen implements IndexView.Ho
 	}
 
 	@Override
-	public boolean charTyped(CharacterEvent event) {
+	public boolean charTyped(char codePoint, int modifiers) {
 		if (this.popup() == null && this.jumpSlot >= 0) {
 			this.jumpField.charTyped(event);
 			return true;
