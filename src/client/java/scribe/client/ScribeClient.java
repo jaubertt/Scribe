@@ -1,6 +1,10 @@
 package scribe.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.world.InteractionHand;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -17,7 +21,23 @@ public final class ScribeClient {
 
 	@SubscribeEvent
 	public static void onClientSetup(FMLClientSetupEvent event) {
-		// TODO(1.20.1-port): wire ported client subsystems here (screens, tooltips, keybinds, renderers).
 		Scribe.LOGGER.info("Scribe client setup (1.20.1 port, incremental)");
+	}
+
+	@Mod.EventBusSubscriber(modid = Scribe.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+	public static final class ForgeEvents {
+		private ForgeEvents() {}
+
+		@SubscribeEvent
+		public static void onRightClickItem(InputEvent.InteractionKeyMappingTriggered event) {
+			if (!event.isUseItem()) return;
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.player == null) return;
+			InteractionHand hand = event.getHand();
+			if (BookScreens.openReader(hand)) {
+				event.setCanceled(true);
+				event.setSwingHand(false);
+			}
+		}
 	}
 }

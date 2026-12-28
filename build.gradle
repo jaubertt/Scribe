@@ -46,6 +46,7 @@ def portedClient = [
     'scribe/client/ScribePack.java',
     'scribe/client/BookMotion.java',
     'scribe/client/BookNet.java',
+    'scribe/client/BookScreens.java',
     'scribe/client/colors/CoverTints.java',
     'scribe/client/compat/Keys.java',
     'scribe/client/memory/BookmarkStore.java',
