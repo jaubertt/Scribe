@@ -41,11 +41,17 @@ minecraft {
 }
 
 // Client sources: incremental 1.20.1 port (un-exclude files as they are ported)
+def portedClient = [
+    'scribe/client/ScribeClient.java',
+    'scribe/client/ScribePack.java',
+    'scribe/client/mixin/BookViewScreenAccessor.java'
+]
 sourceSets.main.java.srcDir 'src/client/java'
 sourceSets.main.resources.srcDir 'src/client/resources'
-sourceSets.main.java.exclude 'scribe/client/**', 'scribe/api/client/**'
-sourceSets.main.java.include 'scribe/client/ScribeClient.java'
-sourceSets.main.java.include 'scribe/client/ScribePack.java'
+sourceSets.main.java.exclude { f ->
+    def p = f.file.path.replace('\\', '/')
+    p.contains('src/client/java/') && !portedClient.any { p.endsWith(it) }
+}
 
 repositories {
     mavenCentral()
@@ -67,6 +73,7 @@ dependencies {
 mixin {
     add sourceSets.main, 'scribe.refmap.json'
     config 'scribe.mixins.json'
+    config 'scribe.client.mixins.json'
 }
 
 tasks.named('processResources', ProcessResources).configure {
