@@ -17,7 +17,12 @@ public final class BookNet {
 		ScribeNet.registerClient(Payloads.ServerFeatures.TYPE, msg -> features = msg);
 		ScribeNet.registerClient(Payloads.LecternState.TYPE, msg -> { /* TODO(1.20.1-port): sync lectern state */ });
 		ScribeNet.registerClient(Payloads.LecternWriter.TYPE, msg -> { /* TODO(1.20.1-port) */ });
-		ScribeNet.registerClient(Payloads.PageTurned.TYPE, msg -> { /* TODO(1.20.1-port) */ });
+		ScribeNet.registerClient(Payloads.PageTurned.TYPE, msg -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.screen instanceof LecternBookScreen screen) {
+				screen.setPageFromServer(msg.page());
+			}
+		});
 		ScribeNet.registerClient(Payloads.ReadingState.TYPE, msg -> { /* TODO(1.20.1-port) */ });
 		ScribeNet.registerClient(Payloads.LecternLeaves.TYPE, msg -> { /* TODO(1.20.1-port) */ });
 	}

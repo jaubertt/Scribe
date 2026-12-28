@@ -55,6 +55,13 @@ public class LecternBookScreen extends BookReaderScreen {
 		super.onClose();
 	}
 
+	public void setPageFromServer(int page) {
+		if (page >= 0 && page < this.pageCount()) {
+			this.currentPage = page;
+			this.updateNavigation();
+		}
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
