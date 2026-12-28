@@ -9,7 +9,6 @@
     "BookCopyBindingMixin",
     "DisplayAccessor",
     "InteractionAccessor",
-    "LecternBlockMixin",
     "LecternMenuMixin",
     "ShelfShareMixin",
     "TradedBookDyeMixin",

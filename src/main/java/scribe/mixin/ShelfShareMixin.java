@@ -41,7 +41,7 @@ public abstract class ShelfShareMixin extends BlockEntity implements BookPreview
 		return tag;
 	}
 
-	@Inject(method = "loadAdditional", at = @At("TAIL"))
+	@Inject(method = "load", at = @At("TAIL"))
 	private void scribe$loadAdditional(CompoundTag tag, CallbackInfo ci) {
 		if (this.level != null && this.level.isClientSide()) {
 			this.scribe$heard = ShelfShare.load(tag);
