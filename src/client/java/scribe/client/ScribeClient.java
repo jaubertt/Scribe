@@ -35,6 +35,12 @@ public final class ScribeClient {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null) return;
 			InteractionHand hand = event.getHand();
+			net.minecraft.world.item.ItemStack stack = mc.player.getItemInHand(hand);
+			if (BookScreens.openEditor(mc.player, stack, hand)) {
+				event.setCanceled(true);
+				event.setSwingHand(false);
+				return;
+			}
 			if (BookScreens.openReader(hand)) {
 				event.setCanceled(true);
 				event.setSwingHand(false);

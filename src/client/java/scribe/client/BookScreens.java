@@ -18,8 +18,11 @@ public final class BookScreens {
 	}
 
 	public static boolean openEditor(LocalPlayer player, ItemStack stack, InteractionHand hand) {
-		// TODO(1.20.1-port): wire Scribe BookEditorScreen once ported.
-		return false;
+		if (!ScribeConfig.get().editorOn()) return false;
+		if (ScribeComponents.get(stack, scribe.compat.DataComponents.WRITABLE_BOOK_CONTENT) == null) return false;
+		Minecraft mc = Minecraft.getInstance();
+		mc.setScreen(new scribe.client.screen.BookEditorScreen(player, stack, hand));
+		return true;
 	}
 
 	public static boolean openReader(InteractionHand hand) {

@@ -32,6 +32,12 @@ public class BookReaderScreen extends PagedBookScreen {
 		this.book = book;
 		this.hand = hand;
 		loadContent();
+		this.cover = BookStyle.cover(book);
+		var coverData = scribe.compat.ScribeComponents.get(book, scribe.compat.DataComponents.COVER);
+		if (coverData != null) {
+			this.material = coverData.material();
+			this.corner = coverData.corner();
+		}
 	}
 
 	protected void loadContent() {
