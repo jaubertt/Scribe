@@ -11,36 +11,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import org.jspecify.annotations.Nullable;
 import scribe.config.ScribeConfig;
 
 public final class BookbindingRecipe implements SmithingRecipe {
-	public enum Part {
-		STRAP("strap"),
-		TRIM("trim"),
-		CLASP("clasp");
-
-		public static final Codec<Part> CODEC = Codec.STRING.xmap(part -> Part.values()[Integer.parseInt(part)], part -> String.valueOf(part.ordinal()));
-
-		private final String name;
-
-		Part(String name) {
-			this.name = name;
-		}
-
-		public String getSerializedName() {
-			return this.name;
-		}
-	}
-
-	public static final MapCodec<BookbindingRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-		Part.CODEC.fieldOf("part").forGetter(r -> r.part),
-		Ingredient.CODEC.optionalFieldOf("template").forGetter(r -> r.template),
-		Ingredient.CODEC.fieldOf("base").forGetter(r -> r.base),
-		Ingredient.CODEC.optionalFieldOf("addition").forGetter(r -> r.addition)
-	).apply(i, BookbindingRecipe::new));
-
 	public static final RecipeSerializer<BookbindingRecipe> SERIALIZER = new RecipeSerializer<BookbindingRecipe>() {
 		@Override
 		public BookbindingRecipe fromJson(ResourceLocation location, com.google.gson.JsonObject json) {
@@ -85,6 +62,24 @@ public final class BookbindingRecipe implements SmithingRecipe {
 			return null;
 		}
 	};
+
+	public enum Part {
+		STRAP("strap"),
+		TRIM("trim"),
+		CLASP("clasp");
+
+		public static final Codec<Part> CODEC = Codec.STRING.xmap(part -> Part.values()[Integer.parseInt(part)], part -> String.valueOf(part.ordinal()));
+
+		private final String name;
+
+		Part(String name) {
+			this.name = name;
+		}
+
+		public String getSerializedName() {
+			return this.name;
+		}
+	}
 
 	private final Part part;
 	private final Optional<Ingredient> template;
@@ -230,5 +225,10 @@ public final class BookbindingRecipe implements SmithingRecipe {
 			net.minecraft.world.item.crafting.display.SlotDisplay.ItemSlotDisplay.create(Items.SMITHING_TABLE),
 			net.minecraft.world.item.crafting.display.RecipeDisplay.NO_OP
 		);
+	}
+
+	@Override
+	public ResourceLocation getId() {
+		return ResourceLocation.withDefaultPath(Scribe.MOD_ID, "bookbinding");
 	}
 }

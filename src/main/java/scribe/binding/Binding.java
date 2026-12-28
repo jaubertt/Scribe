@@ -60,7 +60,7 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 
 	public int strapColor() {
 		DyeColor dye = this.strapDye();
-		return (dye == null ? LEATHER_COLOR : dye.getTextureDiffuseColor()) & 0xFFFFFF;
+		return (dye == null ? LEATHER_COLOR : dye.getRGB()) & 0xFFFFFF;
 	}
 
 	public static Binding of(ItemStack stack) {
@@ -89,11 +89,11 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 	}
 
 	public @Nullable DyeColor trimDye() {
-		return this.trim == null ? null : DyeColor.byName(this.trim.getValue().getPath(), null);
+		return this.trim == null ? null : DyeColor.byName(this.trim.location(), null);
 	}
 
 	public Optional<String> trimName() {
-		return Optional.ofNullable(this.trim).map(key -> key.getValue().getPath());
+		return Optional.ofNullable(this.trim).map(key -> key.location().getPath());
 	}
 
 	public static ItemStack removeFrom(ItemStack stack) {
@@ -105,7 +105,7 @@ public record Binding(@Nullable String strap, @Nullable ResourceKey<TrimMaterial
 
 	public CustomModelData toModelData() {
 		List<String> strings = new ArrayList<>(2);
-		strings.add(this.trim == null ? "" : this.trim.getValue().toString());
+		strings.add(this.trim == null ? "" : this.trim.location().toString());
 		if (this.strap != null) {
 			strings.add(this.strap);
 		}
