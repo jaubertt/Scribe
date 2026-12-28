@@ -54,17 +54,17 @@ public record SavedDetails(String title, String subtitle, String penName) {
 			if (!before.copyTag().contains(KEY)) {
 				return false;
 			}
-			CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> { tag.remove(KEY); });
+			CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> { tag.remove(KEY); return tag; });
 			return true;
 		}
-		CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> { scribe.compat.NbtCodec.store(tag, KEY, CODEC, details); });
+		CustomData.update(DataComponents.CUSTOM_DATA, book, tag -> { scribe.compat.NbtCodec.store(tag, KEY, CODEC, details); return tag; });
 		return !before.equals(ScribeComponents.getOrDefault(book, DataComponents.CUSTOM_DATA, CustomData.EMPTY));
 	}
 
 	public static void remove(ItemStack book) {
 		CustomData data = ScribeComponents.get(book, DataComponents.CUSTOM_DATA);
 		if (data != null && data.copyTag().contains(KEY)) {
-			CustomData.update(DataComponents.CUSTOM_DATA, book, (CompoundTag tag) -> { tag.remove(KEY); });
+			CustomData.update(DataComponents.CUSTOM_DATA, book, (CompoundTag tag) -> { tag.remove(KEY); return tag; });
 		}
 	}
 }

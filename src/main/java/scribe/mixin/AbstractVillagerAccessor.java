@@ -1,6 +1,6 @@
 package scribe.mixin;
 
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.trading.MerchantOffers;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;

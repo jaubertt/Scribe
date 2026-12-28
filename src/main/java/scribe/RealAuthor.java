@@ -63,6 +63,7 @@ public record RealAuthor(@Nullable UUID id, String name, boolean penName) {
 	private static void write(ItemStack stack, RealAuthor author) {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
 			scribe.compat.NbtCodec.store(tag, KEY, CODEC, author);
+			return tag;
 		});
 	}
 

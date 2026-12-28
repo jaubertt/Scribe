@@ -39,7 +39,7 @@ public record DyedItemColor(int rgb, boolean showInTooltip) {
 			weight = 1;
 		}
 		for (DyeColor dye : dyes) {
-			float[] add = fromRgb(dye.getTextureDiffuseColor());
+			float[] add = fromRgb(dye.getTextColor());
 			r += add[0];
 			g += add[1];
 			b += add[2];

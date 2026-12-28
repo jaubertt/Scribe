@@ -140,6 +140,7 @@ public final class PlacedInk {
 			CompoundTag placed = new CompoundTag();
 			placed.putBoolean("open", spot.open());
 			tag.put(PLACED, placed);
+			return tag;
 		});
 		return copy;
 	}
@@ -149,7 +150,12 @@ public final class PlacedInk {
 		if (data == null) {
 			return null;
 		}
-		return data.copyTag().getCompound(PLACED).map(placed -> new Shown(placed.getBooleanOr("open", false))).orElse(null);
+		CompoundTag tag = data.copyTag();
+		if (!tag.contains(PLACED, 10)) {
+			return null;
+		}
+		CompoundTag placed = tag.getCompound(PLACED);
+		return new Shown(placed.getBoolean("open"));
 	}
 
 	public static boolean isPotCopy(ItemStack stack) {
@@ -158,7 +164,7 @@ public final class PlacedInk {
 
 	public static ItemStack quillCopy(InkSpot spot) {
 		ItemStack feather = new ItemStack(Items.FEATHER);
-		DyeColor color = spot.pot().get(DataComponents.DYE);
+		DyeColor color = ScribeComponents.get(spot.pot(), DataComponents.DYE);
 		if (color != null) {
 			ScribeComponents.set(feather, DataComponents.DYE, color);
 		}
@@ -166,6 +172,7 @@ public final class PlacedInk {
 			CompoundTag quill = new CompoundTag();
 			quill.putInt("rotation", spot.quillRotation());
 			tag.put(QUILL, quill);
+			return tag;
 		});
 		return feather;
 	}
@@ -183,7 +190,11 @@ public final class PlacedInk {
 		if (data == null) {
 			return 0;
 		}
-		return data.copyTag().getCompound(QUILL).map(quill -> InkLayout.normalize(quill .getInt("rotation", 0))).orElse(0);
+		CompoundTag tag = data.copyTag();
+		if (!tag.contains(QUILL, 10)) {
+			return 0;
+		}
+		return InkLayout.normalize(tag.getCompound(QUILL).getInt("rotation"));
 	}
 
 	public static boolean canPlace(Level level, BlockPos space) {
@@ -231,17 +242,17 @@ public final class PlacedInk {
 			return null;
 		}
 		BlockPos space = hit.getBlockPos().relative(hit.getDirection());
-		if (!PlacedBooks.mayChange(player, level, space)) {
+		if (!PlacedBooks.mayChange(player, server, space)) {
 			return null;
 		}
-		if (canPlace(level, space)) {
-			createPot(level, space, stack.split(1));
-		} else if (canAdd(level, space)) {
-			addBottle(level, space, stack.split(1));
+		if (canPlace(server, space)) {
+			createPot(server, space, stack.split(1));
+		} else if (canAdd(server, space)) {
+			addBottle(server, space, stack.split(1));
 		} else {
 			return null;
 		}
-		placed(level, player, space);
+		placed(server, player, space);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -281,12 +292,12 @@ public final class PlacedInk {
 			return InteractionResult.FAIL;
 		}
 		ItemStack pot = stack.copyWithCount(1);
-		if (!player.hasInfiniteMaterials()) {
+		if (!player.getAbilities().instabuild) {
 			stack.shrink(1);
 		}
 		addBottle(level, space, pot);
 		placed(level, player, space);
-		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		player.swing(InteractionHand.MAIN_HAND, true);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -297,15 +308,14 @@ public final class PlacedInk {
 		if (!PlacedBooks.mayChange(player, level, box.blockPosition())) {
 			return InteractionResult.FAIL;
 		}
-		SwingAnimation swing = stack.getInteractAnimation();
 		ItemStack quill = stack.copyWithCount(1);
-		if (!player.hasInfiniteMaterials()) {
+		if (!player.getAbilities().instabuild) {
 			stack.shrink(1);
 		}
 		layout(level, box, spot.withQuill(quill, InkLayout.rotationOf(player.getYRot())));
 		level.playSound(null, box.blockPosition(), SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
-		player.swing(hand, swing, true);
+		player.swing(hand, true);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -318,7 +328,7 @@ public final class PlacedInk {
 		drop(level, at.add(0.0, InkLayout.DROP_HEIGHT, 0.0), spot.quill());
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, box.blockPosition());
-		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		player.swing(InteractionHand.MAIN_HAND, true);
 		return InteractionResult.SUCCESS;
 	}
 

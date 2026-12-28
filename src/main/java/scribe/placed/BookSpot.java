@@ -19,12 +19,12 @@ public record BookSpot(Kind kind, Direction facing, List<ItemStack> books, List<
 	public static final UUID NO_DISPLAY = new UUID(0L, 0L);
 	private static final Codec<Kind> KIND_CODEC = Codec.STRING.comapFlatMap(name -> {
 		for (Kind kind : Kind.values()) {
-			if (kind.getName().toLowerCase(Locale.ROOT).equals(name)) {
+			if (kind.name().toLowerCase(Locale.ROOT).equals(name)) {
 				return DataResult.success(kind);
 			}
 		}
 		return DataResult.error(() -> "Not a kind of placed books: " + name);
-	}, kind -> kind.getName().toLowerCase(Locale.ROOT));
+	}, kind -> kind.name().toLowerCase(Locale.ROOT));
 
 	private record Saved(ItemStack book, UUID display) {
 		static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(

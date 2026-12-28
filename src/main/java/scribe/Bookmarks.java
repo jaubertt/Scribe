@@ -21,7 +21,8 @@ public final class Bookmarks {
 		if (data == null || data.isEmpty()) {
 			return 0;
 		}
-		return Math.max(0, data.copyTag() .getInt(KEY, 0));
+		var tag = data.copyTag();
+		return Math.max(0, tag.contains(KEY) ? tag.getInt(KEY) : 0);
 	}
 
 	public static void set(ItemStack stack, int page) {
@@ -38,6 +39,7 @@ public final class Bookmarks {
 			} else {
 				tag.putInt(KEY, clamped);
 			}
+			return tag;
 		});
 	}
 }

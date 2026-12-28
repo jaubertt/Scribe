@@ -39,12 +39,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import scribe.compat.CustomData;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -146,13 +146,13 @@ public final class PlacedBooks {
 
 	public static boolean isMarked(ItemStack stack) {
 		CustomData data = ScribeComponents.get(stack, DataComponents.CUSTOM_DATA);
-		return data != null && data.matchedBy(TagKey.create(Registries.COMPONENT, new ResourceLocation(Scribe.MOD_ID, "placed_book")));
+		return data != null && data.copyTag().getBoolean(MARK);
 	}
 
 	public static ItemStack shownCopy(ItemStack book, Place place) {
 		ItemStack copy = lightCopy(book);
 		CustomData.update(DataComponents.CUSTOM_DATA, copy, tag -> {
-			tag.put(PLACE, place.save());
+			tag.put(PLACE, place.toTag());
 			return tag;
 		});
 		return copy;
@@ -160,10 +160,14 @@ public final class PlacedBooks {
 
 	public static @Nullable Place placeOf(ItemStack copy) {
 		CustomData data = ScribeComponents.get(copy, DataComponents.CUSTOM_DATA);
-		if (data == null || !data.matchedBy(TagKey.create(Registries.COMPONENT, new ResourceLocation(Scribe.MOD_ID, "placed_book")))) {
+		if (data == null || !data.copyTag().getBoolean(MARK)) {
 			return null;
 		}
-		return data.copyTag().getTag(PLACE).flatMap(Place::fromTag).orElse(null);
+		CompoundTag tag = data.copyTag();
+		if (!tag.contains(PLACE, 10)) {
+			return null;
+		}
+		return Place.fromTag(tag.getCompound(PLACE)).orElse(null);
 	}
 
 	public static @Nullable Interaction spotAt(ServerLevel level, BlockPos space) {
@@ -229,7 +233,7 @@ public final class PlacedBooks {
 		}
 		ItemStack book = stack.split(1);
 		createSpot(server, space, kind, PlacedLayout.facingFor(kind, face, player.getDirection()), book);
-		putDown(server, player, space, true);
+		putDown(server, serverPlayer, space, true);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -254,7 +258,7 @@ public final class PlacedBooks {
 		return dropBook(server, serverPlayer, box, at);
 	}
 
-	private static InteractionResult attack(Player player, Level level, InteractionHand hand, Entity entity, @Nullable EntityHitResult hit) {
+	private static InteractionResult attack(Player player, Level level, InteractionHand hand, Entity entity, @Nullable Vec3 hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer) || !isSpot(entity)) {
 			return InteractionResult.PASS;
 		}
