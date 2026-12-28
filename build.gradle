@@ -49,7 +49,9 @@ def portedClient = [
     'scribe/client/mixin/BookViewScreenAccessor.java',
     'scribe/client/mixin/LecternScreenMixin.java',
     'scribe/client/screen/BookGeometry.java',
-    'scribe/client/screen/BookStyle.java'
+    'scribe/client/screen/BookStyle.java',
+    'scribe/client/screen/WheelSteps.java',
+    'scribe/client/screen/UnsavedChangesScreen.java'
 ]
 sourceSets.main.java.srcDir 'src/client/java'
 sourceSets.main.resources.srcDir 'src/client/resources'
