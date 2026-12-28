@@ -28,8 +28,10 @@ public final class BookScreens {
 		if (mc.player == null) return false;
 		ItemStack stack = mc.player.getItemInHand(hand);
 		if (stack.isEmpty()) return false;
-		// Only handle written books for now.
-		if (ScribeComponents.get(stack, scribe.compat.DataComponents.WRITTEN_BOOK_CONTENT) == null) return false;
+		boolean written = ScribeComponents.get(stack, scribe.compat.DataComponents.WRITTEN_BOOK_CONTENT) != null;
+		boolean writable = ScribeComponents.get(stack, scribe.compat.DataComponents.WRITABLE_BOOK_CONTENT) != null;
+		boolean enchanted = stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK);
+		if (!written && !writable && !enchanted) return false;
 		try {
 			mc.setScreen(new scribe.client.screen.BookReaderScreen(stack, hand));
 			return true;

@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.jspecify.annotations.Nullable;
 import scribe.BookLimits;
 import scribe.client.text.FormatCodes;
@@ -47,6 +49,21 @@ public class BookReaderScreen extends PagedBookScreen {
 				for (var f : w.pages()) {
 					this.pages.add(f.getString());
 				}
+			}
+		}
+		// Enchanted book (1.20.1): render enchantments as readable text.
+		if (this.pages.isEmpty() && this.book.is(Items.ENCHANTED_BOOK)) {
+			this.title = this.book.getHoverName().getString();
+			var enchants = EnchantmentHelper.getEnchantments(this.book);
+			if (enchants.isEmpty()) {
+				this.pages.add("");
+			} else {
+				StringBuilder sb = new StringBuilder();
+				for (var e : enchants.entrySet()) {
+					if (sb.length() > 0) sb.append("\n\n");
+					sb.append(e.getKey().getFullname(e.getValue()).getString());
+				}
+				this.pages.add(sb.toString());
 			}
 		}
 		if (this.pages.isEmpty()) this.pages.add("");
