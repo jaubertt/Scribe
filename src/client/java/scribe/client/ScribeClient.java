@@ -21,6 +21,7 @@ public final class ScribeClient {
 
 	@SubscribeEvent
 	public static void onClientSetup(FMLClientSetupEvent event) {
+		event.enqueueWork(BookNet::registerClientHandlers);
 		Scribe.LOGGER.info("Scribe client setup (1.20.1 port, incremental)");
 	}
 
